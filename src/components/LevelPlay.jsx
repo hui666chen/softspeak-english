@@ -210,7 +210,7 @@ export default function LevelPlay({
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, [idx, queue.length, cleared]);
+  }, [idx, initialQueue, cleared]);
 
   // Queue a gentle comeback round at the end of this level (max once per step!)
   const scheduleComeback = (stepObj) => {
