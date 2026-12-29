@@ -398,7 +398,7 @@ export default function LevelPlay({
             <span className="star-pop s3">⭐</span>
           </div>
 
-          <h2 className="celebrate-title">第 {level.levelNumber} 关 · 1 分钟轻松通关！</h2>
+          <h2 className="celebrate-title">1 分钟轻松通关！</h2>
           <p className="celebrate-sub">
             {level.emoji} {level.title}
           </p>
@@ -418,7 +418,7 @@ export default function LevelPlay({
                 className="btn-primary btn-big"
                 onClick={() => onSelectLevel(nextLevel.id)}
               >
-                ▶ 意犹未尽，再花 1 分钟闯第 {nextLevel.levelNumber} 关
+                ▶ 意犹未尽，再练 1 分钟
                 <ArrowRight size={17} />
               </button>
             )}

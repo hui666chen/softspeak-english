@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Map,
+  Coffee,
   BookMarked,
   MessageCircleHeart,
   Settings,
@@ -303,8 +303,8 @@ export default function App() {
               setActiveTab('map');
             }}
           >
-            <Map size={19} />
-            <span>闯关地图</span>
+            <Coffee size={19} />
+            <span>今日打卡</span>
           </button>
 
           <button
