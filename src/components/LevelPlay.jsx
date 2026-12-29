@@ -440,7 +440,7 @@ export default function LevelPlay({
         );
       } else {
         setTimeout(() => {
-          nudgeMascot('顺序差一丢丢～点上面词块退回重排，或找布丁要提示 🐾', 'lego-tray', true);
+          nudgeMascot('顺序差一丢丢～点上面词块退回重排，或找旺仔要提示 🐾', 'lego-tray', true);
         }, 160);
       }
     }
@@ -471,7 +471,7 @@ export default function LevelPlay({
     if (nextTile) {
       setHintTileId(nextTile.tileId);
       setMascotMood('nudge');
-      setMascotSpeech(`布丁递小抄 🐾：下一块点亮着的「${nextTile.en}」！`);
+      setMascotSpeech(`旺仔递小抄 🐾：下一块点亮着的「${nextTile.en}」！`);
       playSoftTap(state.soundEnabled);
     }
   };
@@ -670,7 +670,7 @@ export default function LevelPlay({
       recorderRef.current = handle;
       setIsRecording(true);
       setMascotMood('listening');
-      setMascotSpeech('布丁竖起耳朵认真听你配音呢 🐾');
+      setMascotSpeech('旺仔竖起耳朵认真听你配音呢 🐾');
     }
   };
 
@@ -821,7 +821,7 @@ export default function LevelPlay({
           </div>
 
           <div className="srs-pill-notice">
-            <Brain size={15} /> 艾宾浩斯曲线已存档：明天布丁会花 10 秒闪回这套骨架，彻底防遗忘！
+            <Brain size={15} /> 艾宾浩斯曲线已存档：明天旺仔会花 10 秒闪回这套骨架，彻底防遗忘！
           </div>
 
           <div className="daily-quote-box">💛 {dailyQuote}</div>
@@ -1167,7 +1167,7 @@ export default function LevelPlay({
             {!passed && (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <button type="button" className="btn-ghost" onClick={handleLegoHint}>
-                  <Lightbulb size={15} /> 找布丁要提示
+                  <Lightbulb size={15} /> 找旺仔要提示
                 </button>
                 {placedTiles.length > 0 && (
                   <button type="button" className="btn-ghost" onClick={() => setPlacedTiles([])}>

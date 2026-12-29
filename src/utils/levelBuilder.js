@@ -66,7 +66,7 @@ export function buildLevelChallenges(level, dueSrsCard = null) {
       isSrsReview: true,
       srsStage: dueSrsCard.stage || 1,
       badge: '🧠 遗忘曲线闪回 · 10 秒热身',
-      prompt: '布丁掐指一算，这句刚好到遗忘点啦！遮住英文还能自己掏出来吗？',
+      prompt: '旺仔掐指一算，这句刚好到遗忘点啦！遮住英文还能自己掏出来吗？',
       item: dueSrsCard,
     });
   }

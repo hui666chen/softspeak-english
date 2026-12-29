@@ -50,7 +50,7 @@ export default function LevelMap({
       : ORDERED_LEVELS.filter((l) => l.stageId === preferredStage);
 
   const puppyText = checkedToday
-    ? `今天印章已经稳稳盖好啦！想再花 2 分钟吃透「${todayCard.title}」，布丁随时陪你 🐾`
+    ? `今天印章已经稳稳盖好啦！想再花 2 分钟吃透「${todayCard.title}」，旺仔随时陪你 🐾`
     : dueSrsCount > 0
       ? `🧠 遗忘曲线提醒：先花 10 秒闪回 1 套老骨架，再一起练「${todayCard.title}」～`
       : pickRandom(HOME_GREETINGS, new Date().getDate());

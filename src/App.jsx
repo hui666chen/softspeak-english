@@ -205,7 +205,7 @@ export default function App() {
       reviewList: addOrUpdateReviewItem(
         prev.reviewList,
         item,
-        `对单词 “${word}” 多听了几遍，布丁帮你记下啦 🐾`
+        `对单词 “${word}” 多听了几遍，旺仔帮你记下啦 🐾`
       ),
     }));
     showToast(`📌 已帮记下 “${word}” 进小本本`);

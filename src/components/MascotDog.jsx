@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Animated cozy café white-puppy mascot ("布丁 / Mochi") with Duolingo-like expressive moods:
+ * Animated cozy café white-puppy mascot ("旺仔 / Wangzai") with Duolingo-like expressive moods:
  * mood: 'idle' | 'listening' | 'happy' | 'nudge' | 'party'
  */
 export default function MascotDog({ mood = 'idle', speech = '', compact = false }) {
