@@ -29,7 +29,7 @@ export function formatNextReviewLabel(nextReviewAt, stage = 0) {
 }
 
 /**
- * Record a freshly learned hero phrase or review outcome on the Ebbinghaus curve.
+ * Record a freshly learned hero pattern or review outcome on the Ebbinghaus curve.
  */
 export function recordSrsResult(srsBank = {}, phrase, rememberedCleanly = true) {
   if (!phrase || !phrase.en) return srsBank;
@@ -39,12 +39,10 @@ export function recordSrsResult(srsBank = {}, phrase, rememberedCleanly = true) 
 
   let nextStage;
   if (!prev) {
-    // First time learning today -> schedule 1-day Ebbinghaus check tomorrow!
     nextStage = rememberedCleanly ? 1 : 0;
   } else if (rememberedCleanly) {
     nextStage = Math.min(5, (prev.stage || 0) + 1);
   } else {
-    // Gentle drop back to catch forgetting before it fades (never harsh!)
     nextStage = Math.max(0, (prev.stage || 1) - 1);
   }
 
@@ -60,9 +58,12 @@ export function recordSrsResult(srsBank = {}, phrase, rememberedCleanly = true) 
       zh: phrase.zh || '',
       rhythm: phrase.rhythm || phrase.en,
       orderTip: phrase.orderTip || '',
-      blocks: phrase.blocks || [],
-      wordNotes: phrase.wordNotes || {},
-      emoji: phrase.emoji || '✨',
+      patternFormula: phrase.patternFormula || prev?.patternFormula || '',
+      patternZh: phrase.patternZh || prev?.patternZh || '',
+      drills: phrase.drills || prev?.drills || [],
+      blocks: phrase.blocks || prev?.blocks || [],
+      wordNotes: phrase.wordNotes || prev?.wordNotes || {},
+      emoji: phrase.emoji || prev?.emoji || '✨',
       stage: nextStage,
       reviewCount: (prev?.reviewCount || 0) + 1,
       lastReviewedAt: now,
@@ -71,9 +72,6 @@ export function recordSrsResult(srsBank = {}, phrase, rememberedCleanly = true) 
   };
 }
 
-/**
- * Return up to `limit` due phrases whose Ebbinghaus forgetting point has arrived.
- */
 export function getDueSrsPhrases(srsBank = {}, limit = 1) {
   const now = Date.now();
   return Object.values(srsBank)
@@ -82,9 +80,6 @@ export function getDueSrsPhrases(srsBank = {}, limit = 1) {
     .slice(0, limit);
 }
 
-/**
- * Return all learned phrases sorted by soonest review first (for Memory Vault display).
- */
 export function getAllSrsPhrases(srsBank = {}) {
   return Object.values(srsBank)
     .filter(Boolean)

@@ -183,8 +183,24 @@ export default function NotebookView({
                           gap: 10,
                         }}
                       >
-                        <div>
-                          <div style={{ fontSize: 16.5, fontWeight: 800 }}>{item.en}</div>
+                        <div style={{ flex: 1 }}>
+                          {item.patternFormula && (
+                            <div
+                              style={{
+                                display: 'inline-block',
+                                fontSize: 11,
+                                fontWeight: 700,
+                                color: '#8A5A17',
+                                background: 'var(--bg-butter)',
+                                padding: '2px 8px',
+                                borderRadius: 999,
+                                marginBottom: 4,
+                              }}
+                            >
+                              ⚡ {item.patternFormula}
+                            </div>
+                          )}
+                          <div style={{ fontSize: 16, fontWeight: 800 }}>{item.en}</div>
                           <div style={{ fontSize: 12.5, color: 'var(--ink-sub)', marginTop: 2 }}>
                             {item.zh}
                           </div>

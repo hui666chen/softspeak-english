@@ -2539,3 +2539,311 @@ button:focus:not(:focus-visible) {
   border-radius: 999px;
   transition: width 0.35s ease;
 }
+
+/* ================================================================
+   SoftSpeak v6.0 — Science-Backed Pattern Shadowing, 3x Substitution
+   Drills, Peek Hints, 3-Turn Roleplay Chat & Unit Switcher
+   ================================================================ */
+
+.pattern-hero-card {
+  background: linear-gradient(145deg, #fffdf8 0%, #fcf4e7 100%);
+  border: 1.5px solid #edd9bf;
+  border-radius: 18px;
+  padding: 13px 14px;
+}
+
+.pattern-formula-pill {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 12px;
+  background: var(--bg-butter);
+  color: #84520f;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.native-tip-box {
+  margin-top: 9px;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-sub);
+  background: rgba(255, 253, 249, 0.85);
+  border-radius: 12px;
+  padding: 8px 10px;
+  border: 1px dashed #e6d0b4;
+}
+
+.chunk-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chunk-pill-btn {
+  flex: 1 1 auto;
+  min-width: 96px;
+  background: #fffdf9;
+  border: 1.5px solid #e5d5c3;
+  box-shadow: 0 3px 0 #e2cfbc;
+  border-radius: 15px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.chunk-pill-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #e2cfbc;
+}
+
+.chunk-pill-btn.heard {
+  background: var(--bg-sage);
+  border-color: #9bc8ad;
+  box-shadow: 0 3px 0 #9bc8ad;
+}
+
+.chunk-en {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink-main);
+}
+
+.chunk-zh {
+  font-size: 11px;
+  color: var(--ink-sub);
+}
+
+.drill-dots-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.drill-dot-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  transition: all 0.2s ease;
+}
+
+.drill-dot-chip.active {
+  background: var(--bg-apricot);
+  border-color: var(--accent);
+  color: var(--accent-deep);
+}
+
+.drill-dot-chip.done {
+  background: var(--bg-sage);
+  border-color: #9bc8ad;
+  color: var(--sage-deep);
+}
+
+.peek-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--bg-butter);
+  color: #84520f;
+  font-size: 13.5px;
+  animation: popIn 0.25s ease;
+}
+
+/* ---------------- 3-Turn Connected Roleplay Chat ---------------- */
+.rp-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #faf5ee;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 10px;
+}
+
+.rp-msg {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.rp-msg.user {
+  justify-content: flex-end;
+}
+
+.rp-mini-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fffdf9;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.rp-bubble {
+  max-width: 84%;
+  border-radius: 15px;
+  padding: 8px 11px;
+  cursor: pointer;
+}
+
+.rp-bubble.npc {
+  background: #fffdf9;
+  border: 1px solid #ead8c6;
+  border-bottom-left-radius: 4px;
+}
+
+.rp-bubble.user {
+  background: var(--bg-sage);
+  border: 1px solid #aad4ba;
+  border-bottom-right-radius: 4px;
+}
+
+.rp-en {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-main);
+  line-height: 1.38;
+}
+
+.rp-zh {
+  font-size: 11.5px;
+  color: var(--ink-sub);
+  margin-top: 2px;
+}
+
+.rp-goal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--bg-butter);
+  border: 1px solid #ebd19a;
+  border-radius: 14px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #7d5214;
+}
+
+.rp-rescue-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fffdf9;
+  border: 1px solid #e2c58a;
+  color: #84520f;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.rp-reply-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rp-reply-card {
+  background: #fffdf9;
+  border: 1.5px solid #e5d5c3;
+  border-radius: 16px;
+  padding: 11px 13px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.rp-reply-card.selected {
+  background: #f2faf5;
+  border-color: var(--sage);
+  box-shadow: 0 4px 12px rgba(92, 145, 114, 0.12);
+}
+
+.rp-reply-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-apricot);
+  color: var(--accent-deep);
+}
+
+.rp-reply-card.selected .rp-reply-tag {
+  background: var(--bg-sage);
+  color: var(--sage-deep);
+}
+
+.trophy-drill-list {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed #e6d3be;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.trophy-drill-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #faf5ee;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-main);
+}
+
+.unit-mini-list {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #e2ccb5;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.unit-mini-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: #fffdf9;
+  border: 1.5px solid #ead8c6;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.unit-mini-btn:hover {
+  border-color: var(--accent);
+}
+
+.unit-mini-btn.active {
+  background: var(--bg-sage);
+  border-color: var(--sage);
+}

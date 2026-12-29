@@ -1,1772 +1,2556 @@
-// SoftSpeak v4.0 — Funny, Expressive, Witty Mini-Skits using ONLY 2-6 Simple Junior-High Words!
-// Built for real daily fun + seamless bridge into real-world foreign trade skits.
+// SoftSpeak v6.0 — Science-Backed CEFR A1→A2 Daily Practical (60%) + Foreign Trade (40%) Spiral Curriculum
+// Inspired by Speak (Pattern + Substitution Drills + Multi-Turn Roleplay), Pimsleur (Anticipation Recall),
+// Liulishuo (Chunk Shadowing + Blind Retell), Babbel/Busuu (CEFR Can-Do Syllabus + 10s Native Logic Tips),
+// and SpeakGuru (Zero-Freeze Rescue Hints).
+//
+// Vocabulary rule: 100% junior-high simple words, natural 6-10 word complete sentences that work in real life.
 
-export const CATEGORIES = [
-  { id: 'all', label: '全部小剧场', emoji: '🎬' },
-  { id: 'vibe', label: '美剧嘴替', emoji: '🎭' },
-  { id: 'mood', label: '摸鱼与吃货', emoji: '🦥' },
-  { id: 'street', label: '逛街与救急', emoji: '🛍️' },
-  { id: 'trade', label: '外贸名场面', emoji: '🌍' },
+export const STAGES = [
+  {
+    id: 'armor',
+    num: 1,
+    cefr: 'A1 生存防弹衣',
+    track: 'daily',
+    emoji: '🛡️',
+    title: '开口防弹衣',
+    subtitle: '听不懂请慢说、确认没听错、体面买时间，开口绝不冷场',
+    color: '#FDF2D7',
+    accent: '#9A6314',
+  },
+  {
+    id: 'life',
+    num: 2,
+    cefr: 'A1-A2 吃喝逛买',
+    track: 'daily',
+    emoji: '☕',
+    title: '吃喝逛买提需求',
+    subtitle: '点饮品改糖冰、逛街讲预算尺码、商品有问题礼貌退换',
+    color: '#FBE9DC',
+    accent: '#C7693F',
+  },
+  {
+    id: 'travel',
+    num: 3,
+    cefr: 'A2 出行与救急',
+    track: 'daily',
+    emoji: '✈️',
+    title: '出行住宿与救急',
+    subtitle: '酒店入住延时退房、问路算车程、突发状况清晰求助',
+    color: '#E8F3EC',
+    accent: '#3B7254',
+  },
+  {
+    id: 'social',
+    num: 4,
+    cefr: 'A2 自然闲聊',
+    track: 'daily',
+    emoji: '💬',
+    title: '自然社交聊得来',
+    subtitle: '自我介绍聊工作、自然约饭约咖啡、说出真实想法不冷场',
+    color: '#F2EBFB',
+    accent: '#634A94',
+  },
+  {
+    id: 'trade_pitch',
+    num: 5,
+    cefr: '外贸实战 · 上',
+    track: 'trade',
+    emoji: '🤝',
+    title: '外贸破冰与谈价',
+    subtitle: '展会留客、简单词讲透产品卖点、问目标价和优雅守底价',
+    color: '#E6F1FA',
+    accent: '#2D6086',
+  },
+  {
+    id: 'trade_deal',
+    num: 6,
+    cefr: '外贸实战 · 下',
+    track: 'trade',
+    emoji: '📦',
+    title: '样品、交期与跟单',
+    subtitle: '安排寄样、报生产海空运交期、稳住延期客、带老外吃火锅',
+    color: '#E5F5F0',
+    accent: '#226E5B',
+  },
 ];
 
-export const SCENARIOS = [
-  // ==================== 1. 美剧高频嘴替（超短 2~4 词，戏精感拉满！） ====================
+// Kept for backward compatibility with any components importing CATEGORIES
+export const CATEGORIES = [
+  { id: 'all', label: '全部课程', emoji: '🧭' },
+  ...STAGES.map((s) => ({ id: s.id, label: s.title, emoji: s.emoji })),
+];
+
+export const UNITS = [
+  // =========================================================================
+  // STAGE 1 · 🛡️ 开口防弹衣 (Daily 1-3)
+  // =========================================================================
   {
-    id: 'vibe-drama',
-    category: 'vibe',
-    type: 'phrases',
-    emoji: '🎭',
-    title: '美剧嘴替 5 连击',
-    subtitle: '甩锅、加油、催人下决定，3 个词演活美剧主角',
-    duration: '1 分钟',
-    phrases: [
+    id: 'armor-slower',
+    stageId: 'armor',
+    track: 'daily',
+    emoji: '🛡️',
+    title: '听不懂老外说话，大方请慢说',
+    canDo: '学会礼貌让对方放慢语速、重复或写下来',
+    duration: '2-3 分钟',
+    patternFormula: 'Sorry, could you [动作] for me?',
+    patternZh: '不好意思，您能帮我[做某事]吗？',
+    nativeTip:
+      '真实交流最怕听不懂装懂！老外语速快时，用「Sorry, could you...」开头既礼貌又大方，对方 99% 会微笑放慢语速配合你。',
+    hero: {
+      en: 'Sorry, could you say that a bit slower?',
+      zh: '不好意思，您能稍微说慢一点吗？',
+      rhythm: '**SOR**-ry, could you **SAY** that a bit **SLOW**-er?',
+      orderTip: '先礼貌道歉（Sorry），再用 could you 提请求，最后加上 a bit slower（慢一点点）。',
+      chunks: [
+        { en: 'Sorry,', zh: '不好意思，' },
+        { en: 'could you say that', zh: '您能把那句说得' },
+        { en: 'a bit slower?', zh: '稍微慢一点吗？' },
+      ],
+      blocks: [
+        { en: 'Sorry,', zh: '不好意思，', role: 'extra' },
+        { en: 'could you', zh: '您能否', role: 'who' },
+        { en: 'say that', zh: '说那句', role: 'action' },
+        { en: 'a bit slower?', zh: '稍微慢点？', role: 'what' },
+      ],
+      wordNotes: {
+        slower: { zh: '更慢一点', tip: 'a bit slower = 稍微慢一丢丢，听着特别客气！' },
+      },
+    },
+    drills: [
       {
-        context: '杯子不是你打翻的，理直气壮甩锅：',
-        en: 'Not my fault!',
-        zh: '这可不怪我！',
-        rhythm: '**NOT** my **FAULT**!',
-        orderTip: '美剧里最解气的 3 个词！fault = 过错。',
-        blankWord: 'fault',
-        blankChoices: ['fault', 'food', 'fast'],
-        blocks: [
-          { en: 'Not', zh: '不是', role: 'extra' },
-          { en: 'my fault!', zh: '我的错！', role: 'what' },
-        ],
+        sceneZh: '没听清对方刚报的数字，请再说一遍',
+        before: 'Sorry, could you ',
+        after: ', please?',
+        slot: 'say that again',
+        choices: ['say that again', 'eat that again', 'go home now'],
+        fullEn: 'Sorry, could you say that again, please?',
+        fullZh: '不好意思，请问能再说一遍吗？',
       },
       {
-        context: '朋友/搭子紧张不敢上台，握拳打气：',
-        en: 'You got this!',
-        zh: '你可以的，冲呀！',
-        rhythm: '**YOU** **GOT** **THIS**!',
-        orderTip: '比干巴巴的 Good luck 燃一百倍，3 词超提气！',
-        blankWord: 'got',
-        blankChoices: ['got', 'go', 'good'],
-        blocks: [
-          { en: 'You', zh: '你', role: 'who' },
-          { en: 'got this!', zh: '能搞定这事！', role: 'action' },
-        ],
+        sceneZh: '对方报了英文名或邮箱，请拼读一下',
+        before: 'Sorry, could you ',
+        after: ' for me?',
+        slot: 'spell your name',
+        choices: ['spell your name', 'buy your bag', 'open the door'],
+        fullEn: 'Sorry, could you spell your name for me?',
+        fullZh: '不好意思，能帮我拼一下您的名字吗？',
       },
       {
-        context: '朋友纠结喝奶茶还是咖啡纠结了十分钟：',
-        en: 'Make up your mind!',
-        zh: '快下决定别纠结啦！',
-        rhythm: '**MAKE** up your **MIND**!',
-        orderTip: '「make up your mind」= 下定决心，4 个初中词超有画面感！',
-        blankWord: 'mind',
-        blankChoices: ['mind', 'milk', 'moon'],
-        blocks: [
-          { en: 'Make up', zh: '下定', role: 'action' },
-          { en: 'your mind!', zh: '你的决心！', role: 'what' },
-        ],
-      },
-      {
-        context: '放心交给我吧，拍拍胸脯包在我身上：',
-        en: 'Leave it to me!',
-        zh: '交给我搞定！',
-        rhythm: '**LEAVE** it to **ME**!',
-        orderTip: '日常和外贸客户面前说这 4 个词，瞬间靠谱感拉满！',
-        blankWord: 'Leave',
-        blankChoices: ['Leave', 'Look', 'Love'],
-        blocks: [
-          { en: 'Leave it', zh: '把这事留给', role: 'action' },
-          { en: 'to me!', zh: '我吧！', role: 'who' },
-        ],
-      },
-      {
-        context: '突然想到一个点子，叫停一下：',
-        en: 'Wait a second!',
-        zh: '等等，停一下！',
-        rhythm: '**WAIT** a **SEC**-ond!',
-        orderTip: '3 个简单词，演戏、救场、思考全都能用！',
-        blankWord: 'second',
-        blankChoices: ['second', 'sugar', 'small'],
-        blocks: [
-          { en: 'Wait', zh: '等一下', role: 'action' },
-          { en: 'a second!', zh: '一秒钟！', role: 'time' },
-        ],
+        sceneZh: '地址或价格太难记，请对方写下来',
+        before: 'Sorry, could you ',
+        after: ' for me?',
+        slot: 'write that down',
+        choices: ['write that down', 'sleep right now', 'walk too fast'],
+        fullEn: 'Sorry, could you write that down for me?',
+        fullZh: '不好意思，能帮我把那个写下来吗？',
       },
     ],
+    roleplay: {
+      setting: '你在机场柜台领登机牌，伦敦地勤 Emma 语速飞快，你用刚学的防弹衣稳稳沟通！',
+      partner: { name: 'Emma', role: '伦敦机场地勤', avatar: '🛫' },
+      turns: [
+        {
+          npcEn: 'Welcome! Your flight leaves from Gate 24B in forty minutes, boarding starts soon.',
+          npcZh: '欢迎！您的航班 40 分钟后从 24B 登机口起飞，马上就开始登机了。',
+          goalZh: '她语速太快没听清，礼貌请她稍微说慢一点',
+          replies: [
+            {
+              en: 'Sorry, could you say that a bit slower?',
+              zh: '不好意思，您能稍微说慢一点吗？',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Sorry, could you say that again, please?',
+              zh: '不好意思，请问能再说一遍吗？',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Of course! Your gate is twenty-four B. And here is your boarding pass.',
+          npcZh: '当然可以！您的登机口是 24B。这是您的登机牌。',
+          goalZh: '怕记混登机口，顺手请她帮你写下来',
+          replies: [
+            {
+              en: 'Sorry, could you write that down for me?',
+              zh: '不好意思，能帮我把那个写下来吗？',
+              tag: '换词实战',
+            },
+            {
+              en: 'Got it! Gate twenty-four B, right?',
+              zh: '明白了！是 24B 登机口对吧？',
+              tag: '自然确认',
+            },
+          ],
+        },
+        {
+          npcEn: 'Sure, I wrote it right here on your ticket. Have a safe flight!',
+          npcZh: '好呀，我直接写在您的机票上了。祝您一路平安！',
+          goalZh: '开心道谢并告别',
+          replies: [
+            {
+              en: 'Thank you so much! You are so kind.',
+              zh: '太感谢啦！您人真好。',
+              tag: '温暖收尾',
+            },
+            {
+              en: 'Thanks a lot! Have a nice day.',
+              zh: '非常感谢！祝您今天愉快。',
+              tag: '礼貌告别',
+            },
+          ],
+        },
+      ],
+    },
   },
 
   {
-    id: 'vibe-chat',
-    category: 'vibe',
-    type: 'phrases',
-    emoji: '⚡',
-    title: '绝绝子接话 5 连击',
-    subtitle: '2~3 个词接住任何聊天，听起来像土生土长老外',
-    duration: '1 分钟',
-    phrases: [
+    id: 'armor-mean',
+    stageId: 'armor',
+    track: 'daily',
+    emoji: '🔍',
+    title: '只听懂一半？优雅确认没误会',
+    canDo: '用「您是指……吗？」把关键信息核对清楚',
+    duration: '2-3 分钟',
+    patternFormula: 'Wait, do you mean [你理解的意思]?',
+    patternZh: '等等，您的意思是[……]吗？',
+    nativeTip:
+      '老外说一大段只听懂两三个关键词时，别慌！用「Do you mean...」把你猜的重点复述一遍，既自然又能避免约错时间、听错价格的大坑。',
+    hero: {
+      en: 'Wait, do you mean we can pick it up today?',
+      zh: '等等，您的意思是我们今天就能来取吗？',
+      rhythm: '**WAIT**, do you **MEAN** we can **PICK** it up to-**DAY**?',
+      orderTip: '「do you mean」后面直接接一个正常语序的简单句，完全不用倒装！',
+      chunks: [
+        { en: 'Wait, do you mean', zh: '等等，您的意思是' },
+        { en: 'we can pick it up', zh: '我们可以取货' },
+        { en: 'today?', zh: '就在今天吗？' },
+      ],
+      blocks: [
+        { en: 'Wait,', zh: '等等，', role: 'extra' },
+        { en: 'do you mean', zh: '您是指', role: 'action' },
+        { en: 'we can pick it up', zh: '我们能去取', role: 'what' },
+        { en: 'today?', zh: '今天吗？', role: 'time' },
+      ],
+      wordNotes: {
+        mean: { zh: '意思是/指', tip: 'Do you mean...? 确认理解第一神句！' },
+        pick: { zh: '取/拿(pick up)', tip: 'pick it up = 去取件/取餐/接人' },
+      },
+    },
+    drills: [
       {
-        context: '对方说个好主意，你立刻点赞同意：',
-        en: 'Sounds good!',
-        zh: '听起来超赞！',
-        rhythm: '**SOUNDS** **GOOD**!',
-        orderTip: '只要 2 个词，万能同意神器！',
-        blankWord: 'Sounds',
-        blankChoices: ['Sounds', 'Sleeps', 'Stops'],
-        blocks: [
-          { en: 'Sounds', zh: '听起来', role: 'action' },
-          { en: 'good!', zh: '不错！', role: 'what' },
-        ],
+        sceneZh: '跟卖家或客户确认：这个价格包含运费吗？',
+        before: 'Wait, do you mean ',
+        after: '?',
+        slot: 'this price includes shipping',
+        choices: ['this price includes shipping', 'you like hot coffee', 'the weather is cold'],
+        fullEn: 'Wait, do you mean this price includes shipping?',
+        fullZh: '等等，您的意思是这个价格已经含运费了吗？',
       },
       {
-        context: '别人不小心碰掉你的笔一直道歉，你大方摆手：',
-        en: 'No big deal!',
-        zh: '小事一桩别在意！',
-        rhythm: '**NO** **BIG** **DEAL**!',
-        orderTip: '比 That\'s OK 潇洒一百倍！big deal = 大事。',
-        blankWord: 'deal',
-        blankChoices: ['deal', 'day', 'dog'],
-        blocks: [
-          { en: 'No', zh: '不算', role: 'extra' },
-          { en: 'big deal!', zh: '啥大事！', role: 'what' },
-        ],
+        sceneZh: '确认见面时间：您是指明天下午三点吗？',
+        before: 'Wait, do you mean ',
+        after: '?',
+        slot: 'three o\'clock tomorrow',
+        choices: ["three o'clock tomorrow", 'two cups of water', 'a big red apple'],
+        fullEn: "Wait, do you mean three o'clock tomorrow?",
+        fullZh: '等等，您是指明天三点整吗？',
       },
       {
-        context: '自己不小心发错表情包，笑着自嘲化解尴尬：',
-        en: 'My bad!',
-        zh: '我的锅哈哈！',
-        rhythm: '**MY** **BAD**!',
-        orderTip: '只有 2 个词，超可爱的认错小短语！',
-        blankWord: 'bad',
-        blankChoices: ['bad', 'bag', 'bed'],
-        blocks: [
-          { en: 'My', zh: '我的', role: 'who' },
-          { en: 'bad!', zh: '小锅！', role: 'what' },
-        ],
-      },
-      {
-        context: '朋友决定下雨天不去跑步改在家吃火锅：',
-        en: 'Good call!',
-        zh: '英明的决定！',
-        rhythm: '**GOOD** **CALL**!',
-        orderTip: '这里的 call 是“判断/决定”，夸人超地道！',
-        blankWord: 'call',
-        blankChoices: ['call', 'cold', 'cup'],
-        blocks: [
-          { en: 'Good', zh: '明智的', role: 'extra' },
-          { en: 'call!', zh: '决定！', role: 'what' },
-        ],
-        wordNotes: {
-          call: { zh: '决定/判断', tip: 'Good call 不是打电话，而是“好主意！”' },
-        },
-      },
-      {
-        context: '脑子卡顿两秒，从容给自己买点思考时间：',
-        en: 'Let me think.',
-        zh: '让我想一下。',
-        rhythm: '**LET** me **THINK**.',
-        orderTip: '开口卡壳绝不冷场，边说边笑超自然！',
-        blankWord: 'think',
-        blankChoices: ['think', 'thank', 'thing'],
-        blocks: [
-          { en: 'Let me', zh: '让我', role: 'action' },
-          { en: 'think.', zh: '想想。', role: 'what' },
-        ],
+        sceneZh: '在店里确认对方是不是要黑色小号',
+        before: 'Wait, do you mean ',
+        after: '?',
+        slot: 'the small size in black',
+        choices: ['the small size in black', 'walk to the park', 'close the window'],
+        fullEn: 'Wait, do you mean the small size in black?',
+        fullZh: '等等，您是指黑色的那个小号吗？',
       },
     ],
-  },
-
-  // ==================== 2. 摸鱼、吃货与吃瓜小剧场 ====================
-  {
-    id: 'mood-lazy',
-    category: 'mood',
-    type: 'dialogue',
-    emoji: '🦥',
-    title: '打工人摸鱼自救指南',
-    subtitle: '早上起不来、脑子关机、靠咖啡续命的真实瞬间',
-    duration: '1 分钟',
-    partner: { name: 'Mia', role: '摸鱼搭子', avatar: '🦥' },
-    turns: [
-      {
-        partnerLine: {
-          en: 'Wake up! Are you still in bed?',
-          zh: '快醒醒！你还在床上躺着呢？',
-          rhythm: '**WAKE** **UP**! Are you **STILL** in **BED**?',
-          orderTip: '「in bed」= 窝在床上，不用加 the！',
-          blocks: [
-            { en: 'Wake up!', zh: '醒醒！', role: 'action' },
-            { en: 'Are you still in bed?', zh: '你还在床上吗？', role: 'what' },
+    roleplay: {
+      setting: '你在干洗店/取件柜台问衣服好了没，店员 Leo 说了好几句，你一步步核对清楚！',
+      partner: { name: 'Leo', role: '门店小哥', avatar: '🛍️' },
+      turns: [
+        {
+          npcEn: 'Oh, your jacket is almost done! Just come back after three.',
+          npcZh: '哦，您的外套快弄好了！三点以后回来拿就行。',
+          goalZh: '确认一下是不是今天就能取走',
+          replies: [
+            {
+              en: 'Wait, do you mean we can pick it up today?',
+              zh: '等等，您的意思是我们今天就能来取吗？',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Sorry, could you say that a bit slower?',
+              zh: '不好意思，您能稍微说慢一点吗？',
+              tag: '复现第1课防弹衣',
+            },
           ],
         },
-        options: [
-          {
-            en: 'Five more minutes, please!',
-            zh: '求求再让我睡五分钟！',
-            rhythm: '**FIVE** **MORE** **MIN**-utes, **PLEASE**!',
-            orderTip: '每天早上的灵魂呐喊：「数字 + more + minutes」！',
-            blankWord: 'more',
-            blankChoices: ['more', 'most', 'much'],
-            blocks: [
-              { en: 'Five more', zh: '再来五个', role: 'time' },
-              { en: 'minutes,', zh: '分钟，', role: 'time' },
-              { en: 'please!', zh: '求求了！', role: 'extra' },
-            ],
-          },
-          {
-            en: "Don't talk to me yet.",
-            zh: '醒来前先别跟我说话哈哈。',
-            rhythm: "**DON'T** **TALK** to me **YET**.",
-            orderTip: '句尾加一个 yet，变成“暂时先别……”，又酷又好笑！',
-            blankWord: 'talk',
-            blankChoices: ['talk', 'take', 'time'],
-            blocks: [
-              { en: "Don't talk", zh: '先别说话', role: 'action' },
-              { en: 'to me yet.', zh: '对我，暂时。', role: 'who' },
-            ],
-          },
-          {
-            en: 'My brain is still off.',
-            zh: '我的脑子还没开机呢。',
-            rhythm: 'My **BRAIN** is **STILL** **OFF**.',
-            orderTip: '把脑子当开关一样说「is off」（关机状态），太形象了！',
-            blankWord: 'off',
-            blankChoices: ['off', 'out', 'old'],
-            blocks: [
-              { en: 'My brain', zh: '我的脑子', role: 'who' },
-              { en: 'is still off.', zh: '还关着机呢。', role: 'action' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'Haha, go get a big coffee first!',
-          zh: '哈哈，先去买杯大咖啡续命吧！',
-          rhythm: 'Ha-ha, go **GET** a **BIG** **COF**-fee **FIRST**!',
-          orderTip: '「go get」= 快去买/快去拿！',
-          blocks: [
-            { en: 'Haha, go get', zh: '哈哈，去买', role: 'action' },
-            { en: 'a big coffee first!', zh: '一杯大咖啡先！', role: 'what' },
+        {
+          npcEn: 'Yes, today at three! And the total is twenty dollars, all included.',
+          npcZh: '对，今天三点！总共 20 美元，全部包含在内。',
+          goalZh: '顺手确认这个价格是不是已经包含所有费用/运费',
+          replies: [
+            {
+              en: 'Wait, do you mean this price includes shipping?',
+              zh: '等等，您的意思是这个价格含运费吗？',
+              tag: '换词实战',
+            },
+            {
+              en: 'Great! Can I pay by card or phone now?',
+              zh: '太好了！我现在可以刷卡还是用手机付？',
+              tag: '自然追问',
+            },
           ],
         },
-        options: [
-          {
-            en: 'Coffee saved my life!',
-            zh: '咖啡真是救了我一命！',
-            rhythm: '**COF**-fee **SAVED** my **LIFE**!',
-            orderTip: '4 个词夸爆救命恩物，换成 Tea / Noodles 都成立！',
-            blankWord: 'saved',
-            blankChoices: ['saved', 'said', 'sent'],
-            blocks: [
-              { en: 'Coffee', zh: '咖啡', role: 'who' },
-              { en: 'saved', zh: '救了', role: 'action' },
-              { en: 'my life!', zh: '我一命！', role: 'what' },
-            ],
-          },
-          {
-            en: 'I need a huge cup!',
-            zh: '我需要超大杯！',
-            rhythm: 'I **NEED** a **HUGE** **CUP**!',
-            orderTip: '「huge」比 big 更夸张（超大杯），语气超好玩！',
-            blankWord: 'huge',
-            blankChoices: ['huge', 'hot', 'half'],
-            blocks: [
-              { en: 'I need', zh: '我需要', role: 'action' },
-              { en: 'a huge cup!', zh: '超大一杯！', role: 'what' },
-            ],
-          },
-          {
-            en: 'Good call! On my way.',
-            zh: '好主意！已经在路上了。',
-            rhythm: '**GOOD** **CALL**! On my **WAY**.',
-            orderTip: '「On my way」= 在路上了，迟到发微信第一神句！',
-            blocks: [
-              { en: 'Good call!', zh: '好决定！', role: 'extra' },
-              { en: 'On my way.', zh: '在路上了。', role: 'action' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'So much work today. Are you okay?',
-          zh: '今天活儿也太多了，你还顶得住吗？',
-          rhythm: 'So **MUCH** **WORK** to-**DAY**. Are you o-**KAY**?',
-          orderTip: '「So much + 不可数名词」= 也太多……了吧！',
-          blocks: [
-            { en: 'So much work today.', zh: '今天工作太多了。', role: 'what' },
-            { en: 'Are you okay?', zh: '你还好吗？', role: 'action' },
+        {
+          npcEn: 'Yes, all included, and card is totally fine! See you at three.',
+          npcZh: '对，全都包了，刷卡完全没问题！三点见。',
+          goalZh: '轻松确认并约好三点见',
+          replies: [
+            {
+              en: 'Sounds great! See you at three o\'clock.',
+              zh: '听起来太棒了！三点见。',
+              tag: '地道收尾',
+            },
+            {
+              en: 'Perfect! Thanks a lot for your help.',
+              zh: '完美！非常感谢你的帮忙。',
+              tag: '礼貌收尾',
+            },
           ],
         },
-        options: [
-          {
-            en: 'Is it Friday yet?',
-            zh: '现在到周五了吗？（魂穿打工人）',
-            rhythm: 'Is it **FRI**-day **YET**?',
-            orderTip: '欧美打工人周一就会灵魂发问的 4 词梗句！',
-            blankWord: 'Friday',
-            blankChoices: ['Friday', 'Food', 'Fine'],
-            blocks: [
-              { en: 'Is it', zh: '现在是', role: 'action' },
-              { en: 'Friday', zh: '星期五', role: 'time' },
-              { en: 'yet?', zh: '了吗？', role: 'extra' },
-            ],
-          },
-          {
-            en: 'I need a quick nap.',
-            zh: '我急需眯一小觉。',
-            rhythm: 'I **NEED** a **QUICK** **NAP**.',
-            orderTip: '「nap」就是白天打个小盹儿，3 个字母超可爱！',
-            blankWord: 'nap',
-            blankChoices: ['nap', 'name', 'nice'],
-            blocks: [
-              { en: 'I need', zh: '我需要', role: 'action' },
-              { en: 'a quick nap.', zh: '小睡一会儿。', role: 'what' },
-            ],
-          },
-          {
-            en: 'My brain is fried.',
-            zh: '我脑子快烧糊啦。',
-            rhythm: 'My **BRAIN** is **FRIED**.',
-            orderTip: 'fried 原意是“油炸的”，形容脑子转不动烧焦了超幽默！',
-            blocks: [
-              { en: 'My brain', zh: '我的脑子', role: 'who' },
-              { en: 'is fried.', zh: '已经烧糊了。', role: 'action' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: "Let's clock out on time tonight!",
-          zh: '今晚咱们一定准点下班溜走！',
-          rhythm: "Let's **CLOCK** **OUT** on **TIME** to-**NIGHT**!",
-          orderTip: '「clock out」= 打卡下班！「on time」= 准点。',
-          blocks: [
-            { en: "Let's clock out", zh: '咱们打卡下班', role: 'action' },
-            { en: 'on time tonight!', zh: '今晚准点！', role: 'time' },
-          ],
-        },
-        options: [
-          {
-            en: 'Yes! I am out at six.',
-            zh: '必须的！我六点准时闪人。',
-            rhythm: '**YES**! I am **OUT** at **SIX**.',
-            orderTip: '「I\'m out」= 我闪人啦/撤了，超潇洒！',
-            blocks: [
-              { en: 'Yes!', zh: '必须的！', role: 'extra' },
-              { en: 'I am out', zh: '我闪人', role: 'action' },
-              { en: 'at six.', zh: '在六点。', role: 'time' },
-            ],
-          },
-          {
-            en: 'Deal! No overtime today.',
-            zh: '一言为定！今天绝不加班。',
-            rhythm: '**DEAL**! **NO** **O**-ver-time to-**DAY**.',
-            orderTip: '「overtime」= 加班，记住了以后天天祝自己 No overtime！',
-            blocks: [
-              { en: 'Deal!', zh: '成交！', role: 'extra' },
-              { en: 'No overtime today.', zh: '今天不加班。', role: 'time' },
-            ],
-          },
-          {
-            en: 'Count me in!',
-            zh: '算我一个！',
-            rhythm: '**COUNT** me **IN**!',
-            orderTip: '聚餐、翘班喝奶茶、出去玩全都能用这 3 个词！',
-            blocks: [
-              { en: 'Count', zh: '算上', role: 'action' },
-              { en: 'me in!', zh: '我一个！', role: 'who' },
-            ],
-          },
-        ],
-      },
-    ],
+      ],
+    },
   },
 
   {
-    id: 'mood-foodie',
-    category: 'mood',
-    type: 'dialogue',
-    emoji: '🍢',
-    title: '深夜吃货减肥破功现场',
-    subtitle: '嘴上说减肥、鼻子闻着香，再吃最后一口！',
-    duration: '1 分钟',
-    partner: { name: 'Sam', role: '投喂狂魔', avatar: '🥟' },
-    turns: [
+    id: 'armor-check',
+    stageId: 'armor',
+    track: 'daily',
+    emoji: '⏱️',
+    title: '答不上来先买时间，体面晚点回',
+    canDo: '学会职场与生活最通用的「我查一下再回复您」',
+    duration: '2-3 分钟',
+    patternFormula: 'Let me [先去查/问的事] and get back to you.',
+    patternZh: '让我先[去查/问一下]，待会回复您。',
+    nativeTip:
+      '不管是朋友约饭、领导问进度，还是老外客户突然问价格/运费，千万别结巴！这句「Let me... and get back to you」全网商务人士每天都在用，一说就显得超专业。',
+    hero: {
+      en: 'Let me check my schedule and get back to you.',
+      zh: '让我看一下我的日程，待会回复你。',
+      rhythm: '**LET** me **CHECK** my **SCHED**-ule and get **BACK** to you.',
+      orderTip: '记住固定尾巴「get back to you」= 查完回头联系你！',
+      chunks: [
+        { en: 'Let me check', zh: '让我查看一下' },
+        { en: 'my schedule', zh: '我的日程安排' },
+        { en: 'and get back to you.', zh: '然后回复你。' },
+      ],
+      blocks: [
+        { en: 'Let me', zh: '让我', role: 'who' },
+        { en: 'check my schedule', zh: '查下我的日程', role: 'action' },
+        { en: 'and get back', zh: '再回复', role: 'what' },
+        { en: 'to you.', zh: '给你。', role: 'extra' },
+      ],
+      wordNotes: {
+        schedule: { zh: '日程/时间表', tip: '美音读 SKE-jool，英音读 SHE-jool，都对！' },
+      },
+    },
+    drills: [
       {
-        partnerLine: {
-          en: 'Hey! Want some fried chicken tonight?',
-          zh: '嘿！今晚要不要来点炸鸡？',
-          rhythm: '**HEY**! **WANT** some **FRIED** **CHICK**-en to-**NIGHT**?',
-          orderTip: '「fried chicken」= 炸鸡，听着就流口水！',
-          blocks: [
-            { en: 'Hey! Want', zh: '嘿！想要', role: 'action' },
-            { en: 'some fried chicken tonight?', zh: '今晚吃点炸鸡吗？', role: 'what' },
-          ],
-        },
-        options: [
-          {
-            en: 'Diet starts tomorrow!',
-            zh: '减肥明天再开始！',
-            rhythm: '**DI**-et **STARTS** to-**MOR**-row!',
-            orderTip: '全世界吃货统一暗号，3 个简单词爆笑破功！',
-            blankWord: 'tomorrow',
-            blankChoices: ['tomorrow', 'tired', 'toilet'],
-            blocks: [
-              { en: 'Diet', zh: '减肥', role: 'who' },
-              { en: 'starts', zh: '开始', role: 'action' },
-              { en: 'tomorrow!', zh: '在明天！', role: 'time' },
-            ],
-          },
-          {
-            en: 'Yes! I am so hungry.',
-            zh: '要！我简直饿坏了。',
-            rhythm: '**YES**! I am so **HUN**-gry.',
-            orderTip: 'so 加强语气，5 个词超级直白！',
-            blocks: [
-              { en: 'Yes!', zh: '要！', role: 'extra' },
-              { en: 'I am so hungry.', zh: '我好饿。', role: 'who' },
-            ],
-          },
-          {
-            en: 'Only if you share!',
-            zh: '除非你分我一半才吃！',
-            rhythm: '**ON**-ly if you **SHARE**!',
-            orderTip: '「Only if...」= 只有当你……才行，俏皮又好用！',
-            blocks: [
-              { en: 'Only if', zh: '只有当你', role: 'extra' },
-              { en: 'you share!', zh: '一起分着吃！', role: 'action' },
-            ],
-          },
-        ],
+        sceneZh: '外贸客户问新款式多少钱，先查报价再回',
+        before: 'Let me ',
+        after: ' and get back to you.',
+        slot: 'check the price',
+        choices: ['check the price', 'drink some tea', 'buy a ticket'],
+        fullEn: 'Let me check the price and get back to you.',
+        fullZh: '让我查一下价格，待会回复您。',
       },
       {
-        partnerLine: {
-          en: 'Here it is! Take a bite!',
-          zh: '端上来啦！快咬一口试试！',
-          rhythm: '**HERE** it **IS**! **TAKE** a **BITE**!',
-          orderTip: '「take a bite」= 咬一口尝尝！',
-          blocks: [
-            { en: 'Here it is!', zh: '来啦！', role: 'extra' },
-            { en: 'Take a bite!', zh: '快咬一口！', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: 'Whoa, it smells so good!',
-            zh: '哇，这也太香了吧！',
-            rhythm: '**WHOA**, it **SMELLS** so **GOOD**!',
-            orderTip: '闻着香说「smells good」，吃着香说「tastes good」！',
-            blankWord: 'smells',
-            blankChoices: ['smells', 'sleeps', 'sells'],
-            blocks: [
-              { en: 'Whoa,', zh: '哇，', role: 'extra' },
-              { en: 'it smells', zh: '它闻起来', role: 'action' },
-              { en: 'so good!', zh: '太香了！', role: 'what' },
-            ],
-          },
-          {
-            en: 'Not too spicy, right?',
-            zh: '不会太辣吧，对吗？',
-            rhythm: 'Not too **SPI**-cy, **RIGHT**?',
-            orderTip: '吃货探雷 4 词，句尾加 right? 撒娇式确认！',
-            blocks: [
-              { en: 'Not too spicy,', zh: '不会太辣，', role: 'what' },
-              { en: 'right?', zh: '对吧？', role: 'extra' },
-            ],
-          },
-          {
-            en: 'Yum! This is so good!',
-            zh: '啊呜好香！这也太好吃了！',
-            rhythm: '**YUM**! **THIS** is so **GOOD**!',
-            orderTip: '「Yum!」就是“哇好美味”，老外吃饭最爱脱口而出的感叹词！',
-            blocks: [
-              { en: 'Yum!', zh: '好香啊！', role: 'extra' },
-              { en: 'This is so good!', zh: '这个太好吃了！', role: 'action' },
-            ],
-          },
-        ],
+        sceneZh: '客户问 500 件有没有现货，先查库存',
+        before: 'Let me ',
+        after: ' and get back to you.',
+        slot: 'check our stock',
+        choices: ['check our stock', 'watch a movie', 'wash my hands'],
+        fullEn: 'Let me check our stock and get back to you.',
+        fullZh: '让我查一下我们的库存，待会回复您。',
       },
       {
-        partnerLine: {
-          en: 'There is one piece left. Want it?',
-          zh: '还剩最后一块啦，你要吃吗？',
-          rhythm: 'There is **ONE** **PIECE** **LEFT**. **WANT** it?',
-          orderTip: '「left」在这里不是“左边”，而是“剩下的”！',
-          blocks: [
-            { en: 'There is one piece left.', zh: '还剩最后一块。', role: 'what' },
-            { en: 'Want it?', zh: '要吗？', role: 'action' },
-          ],
-          wordNotes: {
-            left: { zh: '剩下的', tip: 'one piece left = 还剩最后一块！' },
-          },
-        },
-        options: [
-          {
-            en: 'Just one more bite!',
-            zh: '我就再吃最后一口！',
-            rhythm: '**JUST** **ONE** **MORE** **BITE**!',
-            orderTip: '吃货经典名言 4 个词，和 Five more minutes 一模一样的积木！',
-            blankWord: 'bite',
-            blankChoices: ['bite', 'book', 'bag'],
-            blocks: [
-              { en: 'Just', zh: '就', role: 'extra' },
-              { en: 'one more', zh: '再来一', role: 'what' },
-              { en: 'bite!', zh: '口！', role: 'what' },
-            ],
-          },
-          {
-            en: "I'm so full now!",
-            zh: '我吃得好撑呀！',
-            rhythm: "I'm so **FULL** **NOW**!",
-            orderTip: '「I\'m full」= 我吃饱了/撑死了，4 词超实用！',
-            blocks: [
-              { en: "I'm", zh: '我', role: 'who' },
-              { en: 'so full', zh: '太撑了', role: 'what' },
-              { en: 'now!', zh: '现在！', role: 'time' },
-            ],
-          },
-          {
-            en: 'You take it! All yours.',
-            zh: '你吃吧！全归你了。',
-            rhythm: '**YOU** **TAKE** it! **ALL** **YOURS**.',
-            orderTip: '「All yours」= 全归你，2 词大气让食！',
-            blocks: [
-              { en: 'You take it!', zh: '你拿着吃吧！', role: 'action' },
-              { en: 'All yours.', zh: '全归你。', role: 'what' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'Haha, worth it, right?',
-          zh: '哈哈，这顿胖得值吧？',
-          rhythm: 'Ha-ha, **WORTH** it, **RIGHT**?',
-          orderTip: '「worth it」= 值了！吃大餐、买好东西都爱说这 2 个词！',
-          blocks: [
-            { en: 'Haha, worth it,', zh: '哈哈，太值了，', role: 'action' },
-            { en: 'right?', zh: '对吧？', role: 'extra' },
-          ],
-        },
-        options: [
-          {
-            en: 'So worth it!',
-            zh: '太值啦！',
-            rhythm: '**SO** **WORTH** it!',
-            orderTip: '3 个词满血回应！',
-            blocks: [
-              { en: 'So', zh: '超级', role: 'extra' },
-              { en: 'worth it!', zh: '值得！', role: 'action' },
-            ],
-          },
-          {
-            en: 'Zero regrets! Haha.',
-            zh: '一点都不后悔！哈哈。',
-            rhythm: '**ZE**-ro re-**GRETS**! Ha-ha.',
-            orderTip: '「Zero regrets」= 绝不后悔，吃夜宵后的超酷宣言！',
-            blocks: [
-              { en: 'Zero', zh: '零', role: 'extra' },
-              { en: 'regrets!', zh: '后悔！', role: 'what' },
-            ],
-          },
-          {
-            en: 'Let us walk it off!',
-            zh: '走吧，散步消消食！',
-            rhythm: 'Let us **WALK** it **OFF**!',
-            orderTip: '「walk it off」= 走走路把热量消掉，画面感爆棚！',
-            blocks: [
-              { en: 'Let us', zh: '咱们', role: 'who' },
-              { en: 'walk it off!', zh: '散步消食吧！', role: 'action' },
-            ],
-          },
-        ],
+        sceneZh: '遇到特批折扣，先去请示老板',
+        before: 'Let me ',
+        after: ' and get back to you.',
+        slot: 'ask my boss',
+        choices: ['ask my boss', 'eat my lunch', 'find my shoes'],
+        fullEn: 'Let me ask my boss and get back to you.',
+        fullZh: '让我问一下老板，待会回复您。',
       },
     ],
+    roleplay: {
+      setting: '同事/老朋友 Mia 突然拉你明天一起见个朋友，你先优雅缓兵，再敲定联系时间！',
+      partner: { name: 'Mia', role: '热情搭子', avatar: '💬' },
+      turns: [
+        {
+          npcEn: 'Hey! Are you free for dinner with Alex tomorrow night?',
+          npcZh: '嘿！你明晚有空和 Alex 一起吃晚饭吗？',
+          goalZh: '还没看明天安排，先体面说查一下日程再回复',
+          replies: [
+            {
+              en: 'Let me check my schedule and get back to you.',
+              zh: '让我看一下日程，待会回复你。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Wait, do you mean tomorrow night at seven?',
+              zh: '等等，你是指明晚七点吗？',
+              tag: '复现第2课确认句',
+            },
+          ],
+        },
+        {
+          npcEn: 'Sure, no rush! When do you think you will know?',
+          npcZh: '好呀不着急！你大概什么时候能确定呢？',
+          goalZh: '给对方一个明确安心的回复时间',
+          replies: [
+            {
+              en: 'I will message you tonight before eight.',
+              zh: '我今晚八点前给你发消息。',
+              tag: '清晰给时间',
+            },
+            {
+              en: 'Let me ask my boss and get back to you soon.',
+              zh: '我先跟老板确认下加班不，很快回你。',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Awesome! Just send me a quick text later. Talk soon!',
+          npcZh: '太棒了！晚点发条消息给我就行，待会聊！',
+          goalZh: '爽快收尾告别',
+          replies: [
+            {
+              en: 'Sounds good! Talk to you tonight.',
+              zh: '听起来不错！今晚聊。',
+              tag: '自然收尾',
+            },
+            {
+              en: 'Sure thing! Thanks for waiting.',
+              zh: '没问题！谢谢你等我一下。',
+              tag: '礼貌收尾',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // =========================================================================
+  // STAGE 2 · ☕ 吃喝逛买提具体需求 (Daily 4-6)
+  // =========================================================================
+  {
+    id: 'life-order',
+    stageId: 'life',
+    track: 'daily',
+    emoji: '☕',
+    title: '点咖啡点餐，精准改糖冰与忌口',
+    canDo: '一口气说清想要的饮品/餐食 + 少糖/去冰/不辣等要求',
+    duration: '2-3 分钟',
+    patternFormula: 'Can I get [饮品/食物] with [要求], please?',
+    patternZh: '请问能给我来一份[……]，配[要求]吗？',
+    nativeTip:
+      '欧美咖啡馆和餐厅点单，最地道自然的开头就是「Can I get...」，后面加一个「with less sugar / with no ice」就能精准定制，比说 I want 礼貌顺耳一百倍！',
+    hero: {
+      en: 'Can I get an iced latte with less sugar, please?',
+      zh: '请问能给我来一杯少糖冰拿铁吗？',
+      rhythm: 'Can I **GET** an iced **LAT**-te with **LESS** **SU**-gar, **PLEASE**?',
+      orderTip: '先说主品（an iced latte），再加 with + 你的定制要求（less sugar），最后加 please！',
+      chunks: [
+        { en: 'Can I get', zh: '请问能给我来' },
+        { en: 'an iced latte', zh: '一杯冰拿铁' },
+        { en: 'with less sugar, please?', zh: '要少糖，谢谢？' },
+      ],
+      blocks: [
+        { en: 'Can I get', zh: '我能要', role: 'action' },
+        { en: 'an iced latte', zh: '一杯冰拿铁', role: 'what' },
+        { en: 'with less sugar,', zh: '少糖的，', role: 'extra' },
+        { en: 'please?', zh: '谢谢？', role: 'extra' },
+      ],
+      wordNotes: {
+        less: { zh: '少一点', tip: 'less sugar 少糖，less ice 少冰，万能！' },
+        latte: { zh: '拿铁咖啡', tip: '读 LAH-tay，不是中文“拉特”哦～' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '中国胃点冰茶但不要加冰块',
+        before: 'Can I get ',
+        after: ', please?',
+        slot: 'an iced tea with no ice',
+        choices: ['an iced tea with no ice', 'a big blue bus', 'two sunny days'],
+        fullEn: 'Can I get an iced tea with no ice, please?',
+        fullZh: '请问能给我来一杯去冰的冰茶吗？',
+      },
+      {
+        sceneZh: '点炒面但不要放辣椒',
+        before: 'Can I get ',
+        after: ', please?',
+        slot: 'fried noodles with no chili',
+        choices: ['fried noodles with no chili', 'a fast white train', 'ten new books'],
+        fullEn: 'Can I get fried noodles with no chili, please?',
+        fullZh: '请问能来一份不放辣的炒面吗？',
+      },
+      {
+        sceneZh: '结账时顺手要一个打包袋和小票',
+        before: 'Can I get ',
+        after: ', please?',
+        slot: 'a bag and a receipt',
+        choices: ['a bag and a receipt', 'a rain and a cloud', 'a bed and a wall'],
+        fullEn: 'Can I get a bag and a receipt, please?',
+        fullZh: '请问能给我一个袋子和一张小票吗？',
+      },
+    ],
+    roleplay: {
+      setting: '走进街角精品咖啡馆，阳光店员 Sam 正在柜台等你点单，还有追问堂食还是打包！',
+      partner: { name: 'Sam', role: '咖啡馆小哥', avatar: '☕' },
+      turns: [
+        {
+          npcEn: 'Hi there! Welcome in. What can I get for you today?',
+          npcZh: '嗨！欢迎光临。今天想喝点什么呀？',
+          goalZh: '用刚学的骨架点一杯定制糖度/冰量的饮品',
+          replies: [
+            {
+              en: 'Can I get an iced latte with less sugar, please?',
+              zh: '请问能来一杯少糖冰拿铁吗？',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Can I get an iced tea with no ice, please?',
+              zh: '请问能来一杯去冰的冰茶吗？',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Sure thing! Is that for here or to go? Anything else?',
+          npcZh: '没问题！这是在这里喝还是打包带走？还需要别的吗？',
+          goalZh: '回答要打包，顺便要个袋子或小票',
+          replies: [
+            {
+              en: 'To go, please. Can I get a bag and a receipt, please?',
+              zh: '带走谢谢。请问能给我一个袋子和一张小票吗？',
+              tag: '换词实战',
+            },
+            {
+              en: 'For here, please. That is all for now.',
+              zh: '在这里喝，谢谢。暂时就这些啦。',
+              tag: '简洁回答',
+            },
+          ],
+        },
+        {
+          npcEn: 'No problem! That comes to five dollars. You can tap your card here.',
+          npcZh: '没问题！一共 5 美元，您可以在这里碰一下刷卡。',
+          goalZh: '付款并礼貌道谢',
+          replies: [
+            {
+              en: 'Thanks! Can I pay by phone here?',
+              zh: '谢谢！我能用手机刷一下吗？',
+              tag: '实用追问',
+            },
+            {
+              en: 'Great, thank you so much!',
+              zh: '太好了，非常感谢！',
+              tag: '开心收尾',
+            },
+          ],
+        },
+      ],
+    },
   },
 
   {
-    id: 'mood-gossip',
-    category: 'mood',
-    type: 'dialogue',
-    emoji: '🍉',
-    title: '闺蜜吃瓜 & 彩虹屁',
-    subtitle: '听到劲爆消息惊呼、猛夸朋友好看，情绪价值拉满',
-    duration: '1 分钟',
-    partner: { name: 'Lily', role: '吃瓜闺蜜', avatar: '🍉' },
-    turns: [
-      {
-        partnerLine: {
-          en: 'Guess what! I have big news!',
-          zh: '你猜怎么着！我有个大瓜！',
-          rhythm: '**GUESS** **WHAT**! I have **BIG** **NEWS**!',
-          orderTip: '美剧爆料开场第一句：「Guess what!」（你猜怎么着！）',
-          blocks: [
-            { en: 'Guess what!', zh: '你猜怎么着！', role: 'action' },
-            { en: 'I have big news!', zh: '我有大消息！', role: 'what' },
-          ],
-        },
-        options: [
-          {
-            en: 'No way! Tell me everything!',
-            zh: '不是吧！快把细节全告诉我！',
-            rhythm: '**NO** **WAY**! **TELL** me **EV**-ery-thing!',
-            orderTip: '吃瓜最高级反应：「No way!」（不会吧/真的假的！）',
-            blankWord: 'way',
-            blankChoices: ['way', 'day', 'why'],
-            blocks: [
-              { en: 'No way!', zh: '不是吧！', role: 'extra' },
-              { en: 'Tell me everything!', zh: '快全告诉我！', role: 'action' },
-            ],
-          },
-          {
-            en: 'Wait, what happened?',
-            zh: '等等，发生啥事啦？',
-            rhythm: '**WAIT**, **WHAT** **HAP**-pened?',
-            orderTip: '「What happened?」= 怎么了/出啥事了？3 词吃瓜必备！',
-            blankWord: 'happened',
-            blankChoices: ['happened', 'happy', 'helped'],
-            blocks: [
-              { en: 'Wait,', zh: '等等，', role: 'extra' },
-              { en: 'what happened?', zh: '发生了什么？', role: 'action' },
-            ],
-          },
-          {
-            en: 'Spill it! I am ready.',
-            zh: '快倒豆子说出来！我准备好了。',
-            rhythm: '**SPILL** it! I am **READ**-y.',
-            orderTip: '「Spill it!」（快招来/快爆料），美剧女生聊天超高频！',
-            blocks: [
-              { en: 'Spill it!', zh: '快说快爆料！', role: 'action' },
-              { en: 'I am ready.', zh: '我准备好了。', role: 'who' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'I got a new haircut today! Look!',
-          zh: '我今天剪了个新发型！快看！',
-          rhythm: 'I **GOT** a **NEW** **HAIR**-cut to-**DAY**! **LOOK**!',
-          orderTip: '剪头发不用说 cut my hair，老外都说「got a haircut」！',
-          blocks: [
-            { en: 'I got a new haircut', zh: '我剪了新发型', role: 'action' },
-            { en: 'today! Look!', zh: '今天！快看！', role: 'time' },
-          ],
-        },
-        options: [
-          {
-            en: 'Wow, you look so good!',
-            zh: '哇，你也太好看了吧！',
-            rhythm: '**WOW**, you **LOOK** so **GOOD**!',
-            orderTip: '夸人万能彩虹屁 5 词，夸男女老外都超管用！',
-            blankWord: 'look',
-            blankChoices: ['look', 'like', 'land'],
-            blocks: [
-              { en: 'Wow,', zh: '哇，', role: 'extra' },
-              { en: 'you look', zh: '你看起来', role: 'action' },
-              { en: 'so good!', zh: '太好看了！', role: 'what' },
-            ],
-          },
-          {
-            en: 'I love your new style!',
-            zh: '我超爱你的新风格！',
-            rhythm: 'I **LOVE** your **NEW** **STYLE**!',
-            orderTip: '夸发型、夸穿搭都能用「I love your style!」',
-            blocks: [
-              { en: 'I love', zh: '我超爱', role: 'action' },
-              { en: 'your new style!', zh: '你的新风格！', role: 'what' },
-            ],
-          },
-          {
-            en: 'So cute! Fits you well.',
-            zh: '好可爱！特别适合你。',
-            rhythm: 'So **CUTE**! **FITS** you **WELL**.',
-            orderTip: '「Fits you well」既可夸衣服合身，也可夸造型适合你！',
-            blocks: [
-              { en: 'So cute!', zh: '太可爱了！', role: 'extra' },
-              { en: 'Fits you well.', zh: '超适合你。', role: 'action' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'And guess who liked my photo?',
-          zh: '而且你猜谁给我照片点赞了？',
-          rhythm: 'And **GUESS** **WHO** **LIKED** my **PHO**-to?',
-          orderTip: '点赞就叫「like a photo」，超简单！',
-          blocks: [
-            { en: 'And guess who', zh: '而且猜猜谁', role: 'who' },
-            { en: 'liked my photo?', zh: '点赞了我的照片？', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: 'No way! Really?',
-            zh: '不是吧！真的假的？',
-            rhythm: '**NO** **WAY**! **REAL**-ly?',
-            orderTip: '3 个词演活震惊吃瓜表情包！',
-            blankWord: 'Really',
-            blankChoices: ['Really', 'Ready', 'Right'],
-            blocks: [
-              { en: 'No way!', zh: '不会吧！', role: 'extra' },
-              { en: 'Really?', zh: '真的吗？', role: 'what' },
-            ],
-          },
-          {
-            en: 'Haha, I knew it!',
-            zh: '哈哈，我就知道！',
-            rhythm: 'Ha-ha, I **KNEW** it!',
-            orderTip: '「I knew it!」= 我早料到了！knew 的 k 不发音。',
-            blocks: [
-              { en: 'Haha,', zh: '哈哈，', role: 'extra' },
-              { en: 'I knew it!', zh: '我就知道！', role: 'action' },
-            ],
-          },
-          {
-            en: 'That is so funny!',
-            zh: '这也太好笑了吧！',
-            rhythm: '**THAT** is so **FUN**-ny!',
-            orderTip: '聊天必备笑声搭子 4 词！',
-            blocks: [
-              { en: 'That is', zh: '那真是', role: 'who' },
-              { en: 'so funny!', zh: '太搞笑了！', role: 'what' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'Haha! You always cheer me up.',
-          zh: '哈哈！你总能让我开心起来。',
-          rhythm: 'Ha-ha! You **AL**-ways **CHEER** me **UP**.',
-          orderTip: '「cheer someone up」= 逗某人开心！',
-          blocks: [
-            { en: 'Haha! You always', zh: '哈哈！你总是', role: 'who' },
-            { en: 'cheer me up.', zh: '让我开心起来。', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: 'Good for you!',
-            zh: '真替你开心！',
-            rhythm: '**GOOD** for **YOU**!',
-            orderTip: '听到朋友遇到好事，3 词送上真心祝福！',
-            blocks: [
-              { en: 'Good', zh: '真好', role: 'what' },
-              { en: 'for you!', zh: '替你开心！', role: 'who' },
-            ],
-          },
-          {
-            en: 'Anytime! Keep me posted.',
-            zh: '随时欢迎！有后续记得告诉我。',
-            rhythm: '**AN**-y-time! **KEEP** me **POS**-ted.',
-            orderTip: '「Keep me posted」= 有新进展随时发我（吃瓜和外贸都超好用）！',
-            blocks: [
-              { en: 'Anytime!', zh: '随时！', role: 'extra' },
-              { en: 'Keep me posted.', zh: '有后续告诉我。', role: 'action' },
-            ],
-          },
-          {
-            en: 'You are the best!',
-            zh: '你最棒啦！',
-            rhythm: 'You are the **BEST**!',
-            orderTip: '温暖夸夸收尾，4 词甜度爆表！',
-            blocks: [
-              { en: 'You are', zh: '你是', role: 'who' },
-              { en: 'the best!', zh: '最棒的！', role: 'what' },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-
-  // ==================== 3. 逛街、点咖啡与旅游救急 ====================
-  {
-    id: 'street-shop',
-    category: 'street',
-    type: 'dialogue',
+    id: 'life-shop',
+    stageId: 'life',
+    track: 'daily',
     emoji: '🛍️',
-    title: '社恐逛街 & 剁手现场',
-    subtitle: '礼貌躲推销、一眼心动直接“拿走我的钱”、嫌贵优雅溜走',
-    duration: '1 分钟',
-    partner: { name: 'Amy', role: '热情店员', avatar: '👗' },
-    turns: [
+    title: '逛街清晰提预算、尺码和款式',
+    canDo: '主动告诉店员自己想找什么，不再只会说 just looking',
+    duration: '2-3 分钟',
+    patternFormula: "I'm looking for something [具体要求].",
+    patternZh: '我在找一款[具体要求]的东西。',
+    nativeTip:
+      '想买东西又不知道那个物品英文叫啥？直接用万能词「something」兜底！后面接便宜一点、轻一点、小一码，逛街和帮老外客户选品都超管用。',
+    hero: {
+      en: "I'm looking for something a bit cheaper and lighter.",
+      zh: '我在找稍微便宜一点、轻便一点的款式。',
+      rhythm: "I'm **LOOK**-ing for **SOME**-thing a bit **CHEAP**-er and **LIGHT**-er.",
+      orderTip: '「a bit + 比较级」（a bit cheaper / a bit smaller）语气比 too expensive 委婉太多啦！',
+      chunks: [
+        { en: "I'm looking for", zh: '我正在找' },
+        { en: 'something', zh: '某款东西' },
+        { en: 'a bit cheaper and lighter.', zh: '稍微便宜轻便点的。' },
+      ],
+      blocks: [
+        { en: "I'm looking for", zh: '我在找', role: 'action' },
+        { en: 'something', zh: '某个款式', role: 'what' },
+        { en: 'a bit cheaper', zh: '稍微便宜点', role: 'extra' },
+        { en: 'and lighter.', zh: '且轻便的。', role: 'extra' },
+      ],
+      wordNotes: {
+        cheaper: { zh: '更便宜一点', tip: 'a bit cheaper = 稍微亲民一点的价位' },
+        lighter: { zh: '更轻便一点', tip: 'gh 不发音，读 LITE-er！' },
+      },
+    },
+    drills: [
       {
-        partnerLine: {
-          en: 'Welcome! Looking for anything special?',
-          zh: '欢迎！想找点什么特别的吗？',
-          rhythm: '**WEL**-come! **LOOK**-ing for **AN**-y-thing **SPE**-cial?',
-          orderTip: '店员热情迎上来时，保持微笑接住！',
-          blocks: [
-            { en: 'Welcome!', zh: '欢迎！', role: 'extra' },
-            { en: 'Looking for anything special?', zh: '在找什么特别的吗？', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: "I'm just looking, thanks!",
-            zh: '我就随便逛逛，谢谢！',
-            rhythm: "I'm just **LOOK**-ing, **THANKS**!",
-            orderTip: '社恐逛街金钟罩，4 个词瞬间清静！',
-            blankWord: 'looking',
-            blankChoices: ['looking', 'landing', 'liking'],
-            blocks: [
-              { en: "I'm just", zh: '我只是', role: 'who' },
-              { en: 'looking,', zh: '随便看看，', role: 'action' },
-              { en: 'thanks!', zh: '谢谢！', role: 'extra' },
-            ],
-          },
-          {
-            en: 'Ooh, that bag is cute!',
-            zh: '哇，那个包包好可爱！',
-            rhythm: '**OOH**, that **BAG** is **CUTE**!',
-            orderTip: '看到喜欢的东西自然感叹，完全不用复杂句！',
-            blocks: [
-              { en: 'Ooh,', zh: '哇，', role: 'extra' },
-              { en: 'that bag', zh: '那个包', role: 'who' },
-              { en: 'is cute!', zh: '真可爱！', role: 'what' },
-            ],
-          },
-          {
-            en: 'Can I try this on?',
-            zh: '我能试穿这件吗？',
-            rhythm: 'Can I **TRY** **THIS** **ON**?',
-            orderTip: '「try ... on」= 试穿！',
-            blocks: [
-              { en: 'Can I try', zh: '我能试穿', role: 'action' },
-              { en: 'this on?', zh: '这件吗？', role: 'what' },
-            ],
-          },
-        ],
+        sceneZh: '看中了一件外套，想找小一码的',
+        before: "I'm looking for something ",
+        after: '.',
+        slot: 'in a smaller size',
+        choices: ['in a smaller size', 'at six this morning', 'with hot soup'],
+        fullEn: "I'm looking for something in a smaller size.",
+        fullZh: '我在找小一码的同款。',
       },
       {
-        partnerLine: {
-          en: 'Try it! It is on sale today!',
-          zh: '快试试！今天正好打折呢！',
-          rhythm: '**TRY** it! It is on **SALE** to-**DAY**!',
-          orderTip: '听到「on sale」（打折），钱包就要捂不住啦！',
-          blocks: [
-            { en: 'Try it!', zh: '试试它！', role: 'action' },
-            { en: 'It is on sale today!', zh: '今天在打折！', role: 'time' },
-          ],
-        },
-        options: [
-          {
-            en: 'Does it look good?',
-            zh: '我穿起来好看吗？',
-            rhythm: 'Does it **LOOK** **GOOD**?',
-            orderTip: '照镜子问朋友/店员最常用的 4 个词！',
-            blankWord: 'look',
-            blankChoices: ['look', 'left', 'late'],
-            blocks: [
-              { en: 'Does it', zh: '它是否', role: 'who' },
-              { en: 'look good?', zh: '看着好看？', role: 'action' },
-            ],
-          },
-          {
-            en: 'How much is it now?',
-            zh: '打完折现在多少钱呀？',
-            rhythm: 'How **MUCH** is it **NOW**?',
-            orderTip: '句尾加个 now，一秒问清折后价！',
-            blocks: [
-              { en: 'How much', zh: '多少钱', role: 'what' },
-              { en: 'is it now?', zh: '现在？', role: 'time' },
-            ],
-          },
-          {
-            en: 'Any smaller size?',
-            zh: '还有再小一码的吗？',
-            rhythm: '**AN**-y **SMALL**-er **SIZE**?',
-            orderTip: '3 个词超省力问尺码！换 bigger 就是大一码！',
-            blocks: [
-              { en: 'Any', zh: '有没有', role: 'extra' },
-              { en: 'smaller size?', zh: '小一点的码？', role: 'what' },
-            ],
-          },
-        ],
+        sceneZh: '觉得颜色太暗，想找亮一点的颜色',
+        before: "I'm looking for something ",
+        after: '.',
+        slot: 'in a brighter color',
+        choices: ['in a brighter color', 'on a rainy day', 'for five minutes'],
+        fullEn: "I'm looking for something in a brighter color.",
+        fullZh: '我在找颜色稍微亮一点的。',
       },
       {
-        partnerLine: {
-          en: 'Only thirty dollars! Last one left!',
-          zh: '只要 30 美元！还是最后一件啦！',
-          rhythm: '**ON**-ly **THIR**-ty **DOL**-lars! **LAST** **ONE** **LEFT**!',
-          orderTip: '柜姐经典催单话术：「Last one left!」（最后一件啦！）',
-          blocks: [
-            { en: 'Only thirty dollars!', zh: '只要 30 美元！', role: 'what' },
-            { en: 'Last one left!', zh: '最后一件剩下了！', role: 'extra' },
-          ],
-        },
-        options: [
-          {
-            en: 'Take my money! I want it.',
-            zh: '快拿走我的钱！我要买！',
-            rhythm: '**TAKE** my **MON**-ey! I **WANT** it.',
-            orderTip: '老外看到心头好必玩的搞笑热梗「Take my money!」哈哈！',
-            blankWord: 'money',
-            blankChoices: ['money', 'music', 'morning'],
-            blocks: [
-              { en: 'Take my money!', zh: '快收钱！', role: 'action' },
-              { en: 'I want it.', zh: '我要了。', role: 'what' },
-            ],
-          },
-          {
-            en: "I'll take it!",
-            zh: '就买这件啦！',
-            rhythm: "I'll **TAKE** it!",
-            orderTip: '3 词酷飒买单！',
-            blocks: [
-              { en: "I'll", zh: '我会', role: 'who' },
-              { en: 'take it!', zh: '买下它！', role: 'action' },
-            ],
-          },
-          {
-            en: 'Still too pricey for me.',
-            zh: '对我来说还是有点贵啦（优雅溜）。',
-            rhythm: 'Still too **PRI**-cey for **ME**.',
-            orderTip: '「pricey」= 有点小贵，比 expensive 轻巧好读！',
-            blocks: [
-              { en: 'Still too pricey', zh: '还是太贵了', role: 'what' },
-              { en: 'for me.', zh: '对我来说。', role: 'who' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'Great pick! Here is your bag.',
-          zh: '眼光真好！这是您的袋子。',
-          rhythm: '**GREAT** **PICK**! **HERE** is your **BAG**.',
-          orderTip: '「Great pick!」= 挑得真好！',
-          blocks: [
-            { en: 'Great pick!', zh: '挑得真好！', role: 'extra' },
-            { en: 'Here is your bag.', zh: '这是你的袋子。', role: 'what' },
-          ],
-        },
-        options: [
-          {
-            en: 'Thanks! Love this shop.',
-            zh: '谢谢！超爱这家店。',
-            rhythm: '**THANKS**! **LOVE** this **SHOP**.',
-            orderTip: '4 词开心拎包走人！',
-            blocks: [
-              { en: 'Thanks!', zh: '谢谢！', role: 'extra' },
-              { en: 'Love this shop.', zh: '爱这家店。', role: 'action' },
-            ],
-          },
-          {
-            en: 'Can I pay by phone?',
-            zh: '能用手机刷吗？',
-            rhythm: 'Can I **PAY** by **PHONE**?',
-            orderTip: '出门逛街 5 词刚需！',
-            blocks: [
-              { en: 'Can I pay', zh: '我能付款吗', role: 'action' },
-              { en: 'by phone?', zh: '用手机？', role: 'what' },
-            ],
-          },
-          {
-            en: 'Thank you! Have a good day.',
-            zh: '谢谢！祝今天愉快。',
-            rhythm: '**THANK** you! Have a **GOOD** **DAY**.',
-            orderTip: '体面微笑告别！',
-            blocks: [
-              { en: 'Thank you!', zh: '谢谢！', role: 'extra' },
-              { en: 'Have a good day.', zh: '祝今天愉快。', role: 'action' },
-            ],
-          },
-        ],
+        sceneZh: '想给朋友挑一份不错的伴手礼',
+        before: "I'm looking for something ",
+        after: '.',
+        slot: 'nice as a gift',
+        choices: ['nice as a gift', 'fast on the road', 'heavy and wet'],
+        fullEn: "I'm looking for something nice as a gift.",
+        fullZh: '我在找适合当礼物送人的好东西。',
       },
     ],
+    roleplay: {
+      setting: '你在一家时尚买手店挑旅行包，热情店员 Amy 来帮忙推荐，你精准表达自己的需求！',
+      partner: { name: 'Amy', role: '买手店店员', avatar: '👗' },
+      turns: [
+        {
+          npcEn: 'Hi! Welcome to our shop. Are you looking for anything today?',
+          npcZh: '嗨！欢迎来到我们店。今天想找点什么吗？',
+          goalZh: '清楚说出你想找稍微便宜轻便一点的款式',
+          replies: [
+            {
+              en: "I'm looking for something a bit cheaper and lighter.",
+              zh: '我在找稍微便宜、轻便一点的款式。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: "I'm looking for something nice as a gift.",
+              zh: '我在找一份适合送人的精致礼物。',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'How about this travel bag? It is super light and on sale for thirty dollars!',
+          npcZh: '这款旅行包怎么样？超级轻便，今天特价只要 30 美元！',
+          goalZh: '挺心动的，再问问有没有更亮的颜色或更小的尺寸',
+          replies: [
+            {
+              en: "Ooh, I like it! I'm looking for something in a brighter color.",
+              zh: '哇挺喜欢的！我想看看有没有更亮一点的颜色。',
+              tag: '换词实战',
+            },
+            {
+              en: 'Nice! Can I try it on and check the mirror?',
+              zh: '好看！我能背上照照镜子吗？',
+              tag: '实战逛街',
+            },
+          ],
+        },
+        {
+          npcEn: 'We have cream white and sage green right here! Would you like to take one?',
+          npcZh: '我们这边有奶白色和鼠尾草绿！您想带一个走吗？',
+          goalZh: '爽快决定买下它',
+          replies: [
+            {
+              en: "Yes! I'll take the cream white one, please.",
+              zh: '要的！请帮我拿这个奶白色的吧。',
+              tag: '干脆买单',
+            },
+            {
+              en: 'Wait, let me think for one minute, thanks!',
+              zh: '等等，让我再考虑一分钟，谢谢！',
+              tag: '优雅缓兵',
+            },
+          ],
+        },
+      ],
+    },
   },
 
   {
-    id: 'street-sos',
-    category: 'street',
-    type: 'dialogue',
-    emoji: '✈️',
-    title: '出国旅游“救急不社死”',
-    subtitle: '手机没电、迷路找厕所、不要加冰、请说慢点，真能救命！',
-    duration: '1 分钟',
-    partner: { name: 'Leo', role: '热心路人/店员', avatar: '🧭' },
-    turns: [
+    id: 'life-change',
+    stageId: 'life',
+    track: 'daily',
+    emoji: '🔄',
+    title: '拿错/不合身？礼貌要求更换',
+    canDo: '遇到上错饮品、买错尺码或小瑕疵时，大方沟通不吃亏',
+    duration: '2-3 分钟',
+    patternFormula: 'Excuse me, could I change this to [想换成的]?',
+    patternZh: '不好意思，我能把这个换成[……]吗？',
+    nativeTip:
+      '很多中国朋友遇到上错饮品或买错号不好意思开口。记住「Excuse me, could I change this to...」，态度温柔有礼，老外店员都会非常乐意立刻帮你换！',
+    hero: {
+      en: 'Excuse me, could I change this to a warm one?',
+      zh: '不好意思，请问我能把这杯换成热的吗？',
+      rhythm: 'Ex-**CUSE** me, could I **CHANGE** this to a **WARM** one?',
+      orderTip: 'change A to B = 把 A 换成 B，用 one 代替刚提到的那杯/那件，超省词！',
+      chunks: [
+        { en: 'Excuse me,', zh: '不好意思打扰，' },
+        { en: 'could I change this', zh: '我能把这个换成' },
+        { en: 'to a warm one?', zh: '一杯热的吗？' },
+      ],
+      blocks: [
+        { en: 'Excuse me,', zh: '不好意思，', role: 'extra' },
+        { en: 'could I', zh: '我能否', role: 'who' },
+        { en: 'change this', zh: '把这个换成', role: 'action' },
+        { en: 'to a warm one?', zh: '热的？', role: 'what' },
+      ],
+      wordNotes: {
+        change: { zh: '更换/换成', tip: 'change this to... 换尺码换座位换口味全通用！' },
+      },
+    },
+    drills: [
       {
-        partnerLine: {
-          en: 'Hey, are you okay? Need help?',
-          zh: '嗨，你还好吗？需要帮忙吗？',
-          rhythm: '**HEY**, are you o-**KAY**? **NEED** **HELP**?',
-          orderTip: '遇到热心老外搭话，大胆求助！',
-          blocks: [
-            { en: 'Hey, are you okay?', zh: '嗨，你还好吗？', role: 'who' },
-            { en: 'Need help?', zh: '需要帮忙吗？', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: 'My phone is dead!',
-            zh: '我手机彻底没电关机了！',
-            rhythm: 'My **PHONE** is **DEAD**!',
-            orderTip: '老外说手机没电从来不说 no power，都说「is dead」（死机没电了），太生动啦！',
-            blankWord: 'dead',
-            blankChoices: ['dead', 'done', 'dark'],
-            blocks: [
-              { en: 'My phone', zh: '我的手机', role: 'who' },
-              { en: 'is dead!', zh: '没电关机了！', role: 'action' },
-            ],
-          },
-          {
-            en: 'I am lost! Can you help?',
-            zh: '我迷路啦！能帮我一下吗？',
-            rhythm: 'I am **LOST**! Can you **HELP**?',
-            orderTip: '「I am lost」= 我迷路了，旅游第一救命句！',
-            blankWord: 'lost',
-            blankChoices: ['lost', 'last', 'late'],
-            blocks: [
-              { en: 'I am lost!', zh: '我迷路了！', role: 'who' },
-              { en: 'Can you help?', zh: '能帮帮我吗？', role: 'action' },
-            ],
-          },
-          {
-            en: 'Where is the toilet, please?',
-            zh: '请问洗手间在哪里呀？',
-            rhythm: '**WHERE** is the **TOI**-let, **PLEASE**?',
-            orderTip: '真到内急时，5 个初中词直奔主题最管用！',
-            blocks: [
-              { en: 'Where is', zh: '在哪里', role: 'action' },
-              { en: 'the toilet, please?', zh: '洗手间，请问？', role: 'what' },
-            ],
-          },
-        ],
+        sceneZh: '衣服买小了，想换成中号（medium）',
+        before: 'Excuse me, could I change this to ',
+        after: '?',
+        slot: 'a medium size',
+        choices: ['a medium size', 'a cold rain', 'my old phone'],
+        fullEn: 'Excuse me, could I change this to a medium size?',
+        fullZh: '不好意思，我能把这件换成中号吗？',
       },
       {
-        partnerLine: {
-          en: 'Sure! Come inside. We have free Wi-Fi.',
-          zh: '没问题！快进店里来，我们有免费 Wi-Fi。',
-          rhythm: '**SURE**! **COME** in-**SIDE**. We have **FREE** **WI**-Fi.',
-          orderTip: '「come inside」= 进来坐坐！',
-          blocks: [
-            { en: 'Sure! Come inside.', zh: '当然！快进来。', role: 'action' },
-            { en: 'We have free Wi-Fi.', zh: '我们有免费 Wi-Fi。', role: 'what' },
-          ],
-        },
-        options: [
-          {
-            en: "What's the Wi-Fi code?",
-            zh: '请问 Wi-Fi 密码是多少？',
-            rhythm: "**WHAT'S** the **WI**-Fi **CODE**?",
-            orderTip: '4 词连网救急！',
-            blankWord: 'code',
-            blankChoices: ['code', 'cold', 'cup'],
-            blocks: [
-              { en: "What's", zh: '什么是', role: 'action' },
-              { en: 'the Wi-Fi code?', zh: 'Wi-Fi 密码？', role: 'what' },
-            ],
-          },
-          {
-            en: 'Can I charge my phone?',
-            zh: '我能在这充会儿电吗？',
-            rhythm: 'Can I **CHARGE** my **PHONE**?',
-            orderTip: '「charge my phone」= 给手机充电，出国太常用了！',
-            blocks: [
-              { en: 'Can I charge', zh: '我能充一下吗', role: 'action' },
-              { en: 'my phone?', zh: '我的手机？', role: 'what' },
-            ],
-          },
-          {
-            en: 'Thank you! You saved me.',
-            zh: '太谢谢了！你救了我一命。',
-            rhythm: '**THANK** you! You **SAVED** me.',
-            orderTip: '夸热心路人「You saved me」，对方超有成就感！',
-            blocks: [
-              { en: 'Thank you!', zh: '谢谢你！', role: 'extra' },
-              { en: 'You saved me.', zh: '你救了我。', role: 'action' },
-            ],
-          },
-        ],
+        sceneZh: '餐厅/飞机上想换一个靠窗的座位',
+        before: 'Excuse me, could I change this to ',
+        after: '?',
+        slot: 'a window seat',
+        choices: ['a window seat', 'a hot soup', 'a black bag'],
+        fullEn: 'Excuse me, could I change this to a window seat?',
+        fullZh: '不好意思，请问能帮我换成靠窗的座位吗？',
       },
       {
-        partnerLine: {
-          en: 'Want a drink while you wait?',
-          zh: '趁充电等着要不要喝一杯？',
-          rhythm: '**WANT** a **DRINK** while you **WAIT**?',
-          orderTip: '「while you wait」= 趁你等着的时候。',
-          blocks: [
-            { en: 'Want a drink', zh: '想喝点什么吗', role: 'action' },
-            { en: 'while you wait?', zh: '趁你等着的时候？', role: 'time' },
-          ],
-        },
-        options: [
-          {
-            en: 'Iced latte, no ice, please!',
-            zh: '冰拿铁，但千万别加冰（中国胃坚持）！',
-            rhythm: '**ICED** **LAT**-te, **NO** **ICE**, **PLEASE**!',
-            orderTip: '国外水里全是大冰块，学会「no ice」（去冰）或「warm water」（温水）超重要！',
-            blankWord: 'ice',
-            blankChoices: ['ice', 'item', 'idea'],
-            blocks: [
-              { en: 'Iced latte,', zh: '冰拿铁，', role: 'what' },
-              { en: 'no ice,', zh: '不要冰，', role: 'extra' },
-              { en: 'please!', zh: '谢谢！', role: 'extra' },
-            ],
-          },
-          {
-            en: 'Warm water, please.',
-            zh: '麻烦来杯温水就好。',
-            rhythm: '**WARM** **WA**-ter, **PLEASE**.',
-            orderTip: '3 词守护中国胃！',
-            blocks: [
-              { en: 'Warm water,', zh: '温水，', role: 'what' },
-              { en: 'please.', zh: '谢谢。', role: 'extra' },
-            ],
-          },
-          {
-            en: 'Half sugar milk tea, please.',
-            zh: '麻烦一杯半糖奶茶。',
-            rhythm: '**HALF** **SU**-gar **MILK** **TEA**, **PLEASE**.',
-            orderTip: '点奶茶 5 词搞定！',
-            blocks: [
-              { en: 'Half sugar', zh: '半糖', role: 'extra' },
-              { en: 'milk tea, please.', zh: '奶茶，谢谢。', role: 'what' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'Turn left outside, two minutes away!',
-          zh: '出门左转，走两分钟就到地铁站啦！',
-          rhythm: '**TURN** **LEFT** out-**SIDE**, **TWO** **MIN**-utes a-**WAY**!',
-          orderTip: '「turn left」= 左转，「turn right」= 右转！',
-          blocks: [
-            { en: 'Turn left outside,', zh: '出门左转，', role: 'action' },
-            { en: 'two minutes away!', zh: '两分钟就到！', role: 'time' },
-          ],
-        },
-        options: [
-          {
-            en: 'Please speak slowly, thanks!',
-            zh: '麻烦说慢一点，谢谢啦！',
-            rhythm: '**PLEASE** **SPEAK** **SLOW**-ly, **THANKS**!',
-            orderTip: '对方指路说太快，大方喊慢点完全不丢人！',
-            blocks: [
-              { en: 'Please', zh: '请', role: 'extra' },
-              { en: 'speak slowly,', zh: '慢点说，', role: 'action' },
-              { en: 'thanks!', zh: '谢谢！', role: 'extra' },
-            ],
-          },
-          {
-            en: 'Got it! Turn left, right?',
-            zh: '明白！左转对吧？',
-            rhythm: '**GOT** it! **TURN** **LEFT**, **RIGHT**?',
-            orderTip: '确认方向超搞笑又实用：「Turn left, right?」（左转，对吧？）',
-            blocks: [
-              { en: 'Got it!', zh: '明白了！', role: 'extra' },
-              { en: 'Turn left, right?', zh: '左转，对吧？', role: 'action' },
-            ],
-          },
-          {
-            en: 'Thanks a lot! You are so kind.',
-            zh: '太感谢啦！你人真好。',
-            rhythm: '**THANKS** a **LOT**! You are so **KIND**.',
-            orderTip: '温暖夸奖结束求助！',
-            blocks: [
-              { en: 'Thanks a lot!', zh: '非常感谢！', role: 'extra' },
-              { en: 'You are so kind.', zh: '你人真好。', role: 'who' },
-            ],
-          },
-        ],
+        sceneZh: '发现商品有点划痕，想换一个全新的',
+        before: 'Excuse me, could I change this for ',
+        after: '?',
+        slot: 'a new one',
+        choices: ['a new one', 'five dollars', 'last Friday'],
+        fullEn: 'Excuse me, could I change this for a new one?',
+        fullZh: '不好意思，请问能帮我换一个全新的吗？',
       },
     ],
+    roleplay: {
+      setting: '你在门店买了件卫衣，回家试穿有点紧，拿回店里找店员 Amy 礼貌换尺码！',
+      partner: { name: 'Amy', role: '门店客服', avatar: '🛍️' },
+      turns: [
+        {
+          npcEn: 'Hi again! How can I help you today?',
+          npcZh: '嗨又见面啦！今天有什么可以帮您的？',
+          goalZh: '礼貌提出想把这件换成中号或全新的',
+          replies: [
+            {
+              en: 'Excuse me, could I change this to a medium size?',
+              zh: '不好意思，请问我能把这件换成中号吗？',
+              tag: '换词实战',
+            },
+            {
+              en: 'Excuse me, could I change this for a new one?',
+              zh: '不好意思，请问能帮我换一件全新的吗？',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Of course! Do you have your receipt with you?',
+          npcZh: '当然可以！您带着购物小票吗？',
+          goalZh: '递上小票给对方确认',
+          replies: [
+            {
+              en: 'Yes, here is my receipt and the bag.',
+              zh: '带着呢，这是我的小票和袋子。',
+              tag: '自然回应',
+            },
+            {
+              en: 'Let me check my bag for a second. Here it is!',
+              zh: '让我翻一下包，找着啦在这里！',
+              tag: '地道口语',
+            },
+          ],
+        },
+        {
+          npcEn: 'All set! Here is your medium one. Anything else I can do for you?',
+          npcZh: '换好啦！这是您的中号。还有其他需要帮忙的吗？',
+          goalZh: '开心收下并道谢',
+          replies: [
+            {
+              en: 'No, that is all. Thank you so much!',
+              zh: '没有啦，就这些。太感谢您了！',
+              tag: '完美收尾',
+            },
+            {
+              en: 'Thanks a lot! I really love this shop.',
+              zh: '非常感谢！我超喜欢你们家店。',
+              tag: '高情商收尾',
+            },
+          ],
+        },
+      ],
+    },
   },
 
-  // ==================== 4. 外贸实战名场面小剧场（好玩、有戏、全用初中词！） ====================
+  // =========================================================================
+  // STAGE 3 · ✈️ 出行住宿与突发救急 (Daily 7-9)
+  // =========================================================================
   {
-    id: 'trade-booth',
-    category: 'trade',
-    type: 'dialogue',
+    id: 'travel-hotel',
+    stageId: 'travel',
+    track: 'daily',
+    emoji: '🏨',
+    title: '酒店办理入住 & 问早餐/退房',
+    canDo: '从报预订姓名到申请延时退房，出国住酒店全程自如',
+    duration: '2-3 分钟',
+    patternFormula: 'Hi, I have a booking under [名字].',
+    patternZh: '你好，我用[名字]预订了房间。',
+    nativeTip:
+      '不管是酒店入住还是网红餐厅订座，报预订信息全都是「I have a booking under...」（under = 登记在……名下），一开口就像经常出国旅游的老手！',
+    hero: {
+      en: 'Hi, I have a booking under the name Chen.',
+      zh: '你好，我用陈这个姓预订了房间。',
+      rhythm: '**HI**, I have a **BOOK**-ing **UN**-der the name **CHEN**.',
+      orderTip: 'booking = 预订（比 reservation 简单好读十倍，英美通用！）。',
+      chunks: [
+        { en: 'Hi, I have a booking', zh: '你好，我有一个预订' },
+        { en: 'under the name', zh: '登记在姓名' },
+        { en: 'Chen.', zh: '陈的名下。' },
+      ],
+      blocks: [
+        { en: 'Hi,', zh: '你好，', role: 'extra' },
+        { en: 'I have a booking', zh: '我有个预订', role: 'action' },
+        { en: 'under the name', zh: '在姓氏下', role: 'what' },
+        { en: 'Chen.', zh: '陈。', role: 'who' },
+      ],
+      wordNotes: {
+        booking: { zh: '预订', tip: '比 reservation 好读十倍，住酒店订餐厅都能用！' },
+        under: { zh: '在…名下', tip: 'under the name... = 登记在……名下' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '顺手问前台早餐几点开始',
+        before: 'Could you tell me ',
+        after: '?',
+        slot: 'what time breakfast starts',
+        choices: ['what time breakfast starts', 'where my shoes are', 'how old you are'],
+        fullEn: 'Could you tell me what time breakfast starts?',
+        fullZh: '请问您能告诉我早餐几点开始吗？',
+      },
+      {
+        sceneZh: '航班较晚，想申请下午两点再退房',
+        before: 'Is it possible to ',
+        after: '?',
+        slot: 'check out at two',
+        choices: ['check out at two', 'eat ten apples', 'fly to the moon'],
+        fullEn: 'Is it possible to check out at two?',
+        fullZh: '请问有可能下午两点再退房吗？',
+      },
+      {
+        sceneZh: '拎着行李箱，问电梯在哪里',
+        before: 'Could you tell me ',
+        after: '?',
+        slot: 'where the elevator is',
+        choices: ['where the elevator is', 'when summer ends', 'why birds sing'],
+        fullEn: 'Could you tell me where the elevator is?',
+        fullZh: '请问您能告诉我电梯在哪里吗？',
+      },
+    ],
+    roleplay: {
+      setting: '长途飞行终于到达酒店前台，温柔前台 Emma 正在迎接你办理入住！',
+      partner: { name: 'Emma', role: '酒店前台', avatar: '🏨' },
+      turns: [
+        {
+          npcEn: 'Good evening! Welcome to Maple Hotel. Are you checking in today?',
+          npcZh: '晚上好！欢迎来到枫叶酒店。您今天办理入住吗？',
+          goalZh: '报出你的预订姓名',
+          replies: [
+            {
+              en: 'Hi, I have a booking under the name Chen.',
+              zh: '你好，我用陈这个姓预订了房间。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Yes, I booked a room for three nights under Chen.',
+              zh: '是的，我用陈预订了三晚的房间。',
+              tag: '进阶自然版',
+            },
+          ],
+        },
+        {
+          npcEn: 'Found it! Room 508 on the fifth floor. Here are your key cards.',
+          npcZh: '查到啦！五楼 508 房间。这是您的房卡。',
+          goalZh: '问清楚早餐时间或电梯在哪',
+          replies: [
+            {
+              en: 'Thanks! Could you tell me what time breakfast starts?',
+              zh: '谢谢！请问早餐几点开始呀？',
+              tag: '换词实战',
+            },
+            {
+              en: 'Thank you! Could you tell me where the elevator is?',
+              zh: '谢谢！请问电梯在哪里呀？',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Breakfast is from seven to ten, and the elevator is right on your left!',
+          npcZh: '早餐是七点到十点，电梯就在您左手边！',
+          goalZh: '顺手确认能不能延时退房或开心道谢',
+          replies: [
+            {
+              en: 'Awesome! Also, is it possible to check out at two?',
+              zh: '太棒了！对了，请问有可能两点再退房吗？',
+              tag: '换词实战',
+            },
+            {
+              en: 'Got it! Thank you so much for your help.',
+              zh: '明白啦！非常感谢您的帮忙。',
+              tag: '轻松收尾',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
+    id: 'travel-time',
+    stageId: 'travel',
+    track: 'daily',
+    emoji: '🚕',
+    title: '问车程、问排队、问运输要多久',
+    canDo: '一套骨架搞定旅游问路程 + 餐厅等位 + 外贸问航期',
+    duration: '2-3 分钟',
+    patternFormula: 'How long does it take to [做某事]?',
+    patternZh: '[做某事]大概要花多长时间？',
+    nativeTip:
+      '这是英语里含金量最高的万能骨架之一！「How long does it take to + 动词」，旅游问去机场多久、吃饭等多久，以后外贸问空运/海运/生产要几天全靠它！',
+    hero: {
+      en: 'How long does it take to get to the airport?',
+      zh: '去机场大概要多长时间？',
+      rhythm: 'How **LONG** does it **TAKE** to **GET** to the **AIR**-port?',
+      orderTip: '把「How long does it take to」当成一整块积木记住，后面直接接动词！',
+      chunks: [
+        { en: 'How long does it take', zh: '需要花多长时间' },
+        { en: 'to get to', zh: '才能到达' },
+        { en: 'the airport?', zh: '机场？' },
+      ],
+      blocks: [
+        { en: 'How long', zh: '多久', role: 'time' },
+        { en: 'does it take', zh: '它需要花', role: 'action' },
+        { en: 'to get to', zh: '到达', role: 'what' },
+        { en: 'the airport?', zh: '机场？', role: 'extra' },
+      ],
+      wordNotes: {
+        take: { zh: '花费(时间)', tip: 'it takes ten minutes = 需要十分钟' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '问走路去地铁站需要几分钟',
+        before: 'How long does it take to ',
+        after: '?',
+        slot: 'walk to the station',
+        choices: ['walk to the station', 'drink cold milk', 'read a small map'],
+        fullEn: 'How long does it take to walk to the station?',
+        fullZh: '走路去车站大概需要多久？',
+      },
+      {
+        sceneZh: '网红餐厅门口问等位要多久',
+        before: 'How long does it take to ',
+        after: '?',
+        slot: 'get a table',
+        choices: ['get a table', 'make a coat', 'wash a cup'],
+        fullEn: 'How long does it take to get a table?',
+        fullZh: '等一张桌子大概要多久？',
+      },
+      {
+        sceneZh: '外贸实景：问空运过去需要几天',
+        before: 'How long does it take to ',
+        after: '?',
+        slot: 'ship by air',
+        choices: ['ship by air', 'play a game', 'cook white rice'],
+        fullEn: 'How long does it take to ship by air?',
+        fullZh: '空运过去大概需要多长时间？',
+      },
+    ],
+    roleplay: {
+      setting: '你退房准备去赶飞机，向酒店礼宾小哥 Leo 打听去机场怎么走最快、要多久！',
+      partner: { name: 'Leo', role: '酒店礼宾员', avatar: '🧭' },
+      turns: [
+        {
+          npcEn: 'Heading out now? Can I call a taxi for you?',
+          npcZh: '准备出发了吗？需要帮您叫辆出租车吗？',
+          goalZh: '先问清楚去机场大概需要多久',
+          replies: [
+            {
+              en: 'How long does it take to get to the airport?',
+              zh: '去机场大概要多长时间呀？',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'How long does it take to walk to the station?',
+              zh: '走路去车站大概要多久呀？',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'By taxi it takes about thirty minutes. Subway is faster during rush hour.',
+          npcZh: '打车大概 30 分钟。高峰期坐地铁会更快一点。',
+          goalZh: '问一下走路去地铁站远不远，或者直接让他叫车',
+          replies: [
+            {
+              en: 'Good to know! How long does it take to walk to the station?',
+              zh: '太好了！走路去地铁站要多久呀？',
+              tag: '换词实战',
+            },
+            {
+              en: 'I have a big bag, so a taxi is better for me.',
+              zh: '我箱子挺大的，对我来说还是打车方便些。',
+              tag: '真实表达',
+            },
+          ],
+        },
+        {
+          npcEn: 'Only five minutes on foot, or I can get a taxi in two minutes!',
+          npcZh: '走路只要 5 分钟，或者我两分钟内就能帮您叫到出租车！',
+          goalZh: '爽快决定并感谢他的贴心建议',
+          replies: [
+            {
+              en: 'Only five minutes? I will walk then! Thanks a lot.',
+              zh: '只要五分钟呀？那我走过去吧！多谢啦。',
+              tag: '自然决定',
+            },
+            {
+              en: 'Please call a taxi for me. Thank you so much!',
+              zh: '麻烦帮我叫辆车吧。非常感谢！',
+              tag: '礼貌请求',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
+    id: 'travel-sos',
+    stageId: 'travel',
+    track: 'daily',
+    emoji: '🆘',
+    title: '迷路/没电不社死，礼貌开口求助',
+    canDo: '用「不好意思打扰，我正想找……」瞬间赢得路人热心帮忙',
+    duration: '2-3 分钟',
+    patternFormula: "Sorry to bother you, I'm trying to [想办的事].",
+    patternZh: '不好意思打扰一下，我正想[办某件事]。',
+    nativeTip:
+      '路上拦陌生人问事，直接问「Where is...」有点突兀；先垫一句「Sorry to bother you」（不好意思打扰您一下），再说「I\'m trying to...」，老外听着超有教养，恨不得直接带你走过去！',
+    hero: {
+      en: "Sorry to bother you, I'm trying to find the subway.",
+      zh: '不好意思打扰一下，我正想找地铁站。',
+      rhythm: '**SOR**-ry to **BOTH**-er you, I\'m **TRY**-ing to **FIND** the **SUB**-way.',
+      orderTip: 'bother = 打扰，前面加 Sorry to 变成“不好意思打扰您”，职场找同事问事也能用！',
+      chunks: [
+        { en: 'Sorry to bother you,', zh: '不好意思打扰一下，' },
+        { en: "I'm trying to find", zh: '我正想找一下' },
+        { en: 'the subway.', zh: '地铁站。' },
+      ],
+      blocks: [
+        { en: 'Sorry to bother you,', zh: '不好意思打扰，', role: 'extra' },
+        { en: "I'm trying to", zh: '我正想', role: 'action' },
+        { en: 'find', zh: '找', role: 'action' },
+        { en: 'the subway.', zh: '地铁站。', role: 'what' },
+      ],
+      wordNotes: {
+        bother: { zh: '打扰/麻烦', tip: 'Sorry to bother you = 不好意思打扰啦！' },
+        subway: { zh: '地铁', tip: '美国常用 subway，英国常用 underground/tube' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '手机彻底没电了，进店借个插座充会儿电',
+        before: 'Sorry to bother you, ',
+        after: '?',
+        slot: 'could I charge my phone here',
+        choices: ['could I charge my phone here', 'do you sell hot soup', 'is it snowing outside'],
+        fullEn: 'Sorry to bother you, could I charge my phone here?',
+        fullZh: '不好意思打扰一下，我能在这给手机充会儿电吗？',
+      },
+      {
+        sceneZh: '想找附近一家便利店买点日用品',
+        before: "Sorry to bother you, I'm trying to ",
+        after: '.',
+        slot: 'find a convenience store',
+        choices: ['find a convenience store', 'cook a big fish', 'paint the blue wall'],
+        fullEn: "Sorry to bother you, I'm trying to find a convenience store.",
+        fullZh: '不好意思打扰一下，我正想找一家便利店。',
+      },
+      {
+        sceneZh: '上公交前确认这趟车去不去市中心',
+        before: 'Sorry to bother you, ',
+        after: '?',
+        slot: 'does this bus go downtown',
+        choices: ['does this bus go downtown', 'can I buy ten apples', 'are you very sleepy'],
+        fullEn: 'Sorry to bother you, does this bus go downtown?',
+        fullZh: '不好意思打扰一下，请问这趟公交车去市中心吗？',
+      },
+    ],
+    roleplay: {
+      setting: '手机只剩 2% 电量又有点找不到地铁口，你鼓起勇气向路边热心小哥 Leo 求助！',
+      partner: { name: 'Leo', role: '热心本地路人', avatar: '🧑‍🦱' },
+      turns: [
+        {
+          npcEn: 'Oh hey! You look a little lost. Need a hand?',
+          npcZh: '嗨！你看着好像有点迷路啦，需要搭把手吗？',
+          goalZh: '礼貌说明你正在找地铁站或便利店',
+          replies: [
+            {
+              en: "Sorry to bother you, I'm trying to find the subway.",
+              zh: '不好意思打扰一下，我正想找地铁站。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: "Sorry to bother you, I'm trying to find a convenience store.",
+              zh: '不好意思打扰一下，我正想找一家便利店。',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'No bother at all! Go straight, then turn left at the coffee shop.',
+          npcZh: '一点都不打扰！直走，然后在咖啡店那里左转就到了。',
+          goalZh: '顺手确认路线或问走路要几分钟',
+          replies: [
+            {
+              en: 'Got it! Turn left at the coffee shop, right?',
+              zh: '明白啦！在咖啡店那里左转，对吧？',
+              tag: '复现确认技巧',
+            },
+            {
+              en: 'How long does it take to walk there?',
+              zh: '走过去大概需要多长时间呀？',
+              tag: '复现第8课骨架',
+            },
+          ],
+        },
+        {
+          npcEn: 'Yes, just three minutes away! You cannot miss it.',
+          npcZh: '对，走三分钟就到啦！一眼就能看到。',
+          goalZh: '真诚感谢热心路人',
+          replies: [
+            {
+              en: 'Thank you so much! You really saved me today.',
+              zh: '太感谢啦！你今天真是帮了我大忙。',
+              tag: '温暖收尾',
+            },
+            {
+              en: 'Thanks a lot! Have a wonderful day.',
+              zh: '非常感谢！祝你今天过得愉快。',
+              tag: '礼貌告别',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // =========================================================================
+  // STAGE 4 · 💬 自然社交闲聊 (Daily 10-12)
+  // =========================================================================
+  {
+    id: 'social-intro',
+    stageId: 'social',
+    track: 'daily',
+    emoji: '👋',
+    title: '自然破冰介绍自己和工作',
+    canDo: '用简单词大方聊清自己是做什么的，还能顺手反问对方',
+    duration: '2-3 分钟',
+    patternFormula: 'I work in [行业], mostly helping with [日常工作].',
+    patternZh: '我做[行业]的，主要负责[具体工作]。',
+    nativeTip:
+      '老外聊天最爱问「What do you do?」（你是做什么工作的？）。别背生硬的职称，用「I work in..., mostly helping with...」像讲故事一样说清楚，轻松又加分！',
+    hero: {
+      en: 'I work in trade, mostly helping with product orders.',
+      zh: '我做外贸相关工作，主要负责产品订单。',
+      rhythm: 'I **WORK** in **TRADE**, **MOST**-ly **HELP**-ing with **PROD**-uct **OR**-ders.',
+      orderTip: 'mostly = 主要；helping with = 帮忙负责……，谦虚又专业！',
+      chunks: [
+        { en: 'I work in trade,', zh: '我做外贸行业，' },
+        { en: 'mostly helping with', zh: '主要负责协助' },
+        { en: 'product orders.', zh: '产品订单。' },
+      ],
+      blocks: [
+        { en: 'I work in trade,', zh: '我做外贸，', role: 'who' },
+        { en: 'mostly', zh: '主要', role: 'extra' },
+        { en: 'helping with', zh: '负责协助', role: 'action' },
+        { en: 'product orders.', zh: '产品订单。', role: 'what' },
+      ],
+      wordNotes: {
+        trade: { zh: '贸易/外贸', tip: 'I work in trade = 我做贸易/外贸的' },
+        mostly: { zh: '主要/大部分', tip: '结尾 t 轻轻带过，读 MOHS-tlee' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '告诉对方自己在一家工厂或贸易公司工作',
+        before: 'I work for ',
+        after: '.',
+        slot: 'a small factory in China',
+        choices: ['a small factory in China', 'a cup of warm tea', 'three sunny mornings'],
+        fullEn: 'I work for a small factory in China.',
+        fullZh: '我在中国一家小工厂工作。',
+      },
+      {
+        sceneZh: '补充说明自己主要帮客户找好货源',
+        before: 'I mostly ',
+        after: '.',
+        slot: 'help clients find good products',
+        choices: ['help clients find good products', 'sleep on the sofa', 'buy green apples'],
+        fullEn: 'I mostly help clients find good products.',
+        fullZh: '我主要帮客户寻找优质产品。',
+      },
+      {
+        sceneZh: '把话筒优雅递回去，反问对方做什么工作',
+        before: 'How about you? ',
+        after: '?',
+        slot: 'What kind of work do you do',
+        choices: ['What kind of work do you do', 'Where is the big bus', 'How much is this cup'],
+        fullEn: 'How about you? What kind of work do you do?',
+        fullZh: '那你呢？你是做什么工作的呀？',
+      },
+    ],
+    roleplay: {
+      setting: '在行业交流咖啡厅，健谈的外国朋友 Chris 主动跟你打招呼聊起工作！',
+      partner: { name: 'Chris', role: '外国行业朋友', avatar: '🧑‍💻' },
+      turns: [
+        {
+          npcEn: 'Hi! Nice to meet you. I am Chris from Canada. What do you do?',
+          npcZh: '嗨！很高兴认识你。我是来自加拿大的 Chris。你是做什么工作的呀？',
+          goalZh: '大方介绍自己的行业和主要负责的事',
+          replies: [
+            {
+              en: 'Nice to meet you! I work in trade, mostly helping with product orders.',
+              zh: '很高兴认识你！我做外贸，主要负责产品订单。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Hi Chris! I work for a small factory in China.',
+              zh: '嗨 Chris！我在中国一家工厂工作。',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Oh, cool! That sounds really busy and interesting.',
+          npcZh: '哇好酷！听起来既充实又很有意思。',
+          goalZh: '接住夸奖，并把话题自然抛回给对方',
+          replies: [
+            {
+              en: 'Yes, it keeps me busy! How about you? What kind of work do you do?',
+              zh: '对呀还挺忙的！那你呢？你是做什么工作的？',
+              tag: '换词实战',
+            },
+            {
+              en: 'Thanks! I mostly help clients find good products. How about you?',
+              zh: '谢谢！我主要帮客户找好产品。你呢？',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'I run a small online shop in Toronto! Maybe we can work together someday.',
+          npcZh: '我在多伦多经营一家线上小店！说不定以后我们还能合作呢。',
+          goalZh: '热情回应，留下好印象',
+          replies: [
+            {
+              en: 'That would be awesome! Let me add you on WhatsApp.',
+              zh: '那太棒了！让我加一下你的 WhatsApp 吧。',
+              tag: '顺手加好友',
+            },
+            {
+              en: 'Sounds great! Keep in touch anytime.',
+              zh: '听起来太赞了！随时保持联系哦。',
+              tag: '自然收尾',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
+    id: 'social-plan',
+    stageId: 'social',
+    track: 'daily',
+    emoji: '🍽️',
+    title: '轻松约饭、约咖啡、敲定时间',
+    canDo: '主动邀约朋友或客户碰面，自然确认双方都合拍的时间',
+    duration: '2-3 分钟',
+    patternFormula: "Are you free [时间]? Let's [一起做的事]!",
+    patternZh: '你[某个时间]有空吗？咱们一起[做某事]吧！',
+    nativeTip:
+      '邀约别人吃饭喝咖啡，老外超爱说「grab dinner / grab a coffee」（字面是“顺手吃顿饭/买杯咖啡”），听起来特别松弛没有压迫感，答应率超高！',
+    hero: {
+      en: "Are you free this Friday? Let's grab dinner together!",
+      zh: '你这周五有空吗？咱们一起去吃顿晚饭吧！',
+      rhythm: 'Are you **FREE** this **FRI**-day? Let\'s **GRAB** **DIN**-ner to-**GETH**-er!',
+      orderTip: '先问有空吗（Are you free...），紧接提议（Let\'s grab...），一气呵成！',
+      chunks: [
+        { en: 'Are you free', zh: '你有空吗' },
+        { en: 'this Friday?', zh: '这周五？' },
+        { en: "Let's grab dinner together!", zh: '咱们一起吃晚饭吧！' },
+      ],
+      blocks: [
+        { en: 'Are you free', zh: '你有空吗', role: 'action' },
+        { en: 'this Friday?', zh: '这周五？', role: 'time' },
+        { en: "Let's grab", zh: '咱们去吃', role: 'action' },
+        { en: 'dinner together!', zh: '晚饭吧！', role: 'what' },
+      ],
+      wordNotes: {
+        free: { zh: '有空的/免费的', tip: 'Are you free? 问时间有空吗超自然！' },
+        grab: { zh: '顺便买/吃', tip: 'grab coffee / grab lunch = 轻松喝杯咖啡/吃顿饭' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '约对方明天上午一起喝杯咖啡聊聊',
+        before: 'Are you free tomorrow morning? ',
+        after: '!',
+        slot: "Let's grab a coffee",
+        choices: ["Let's grab a coffee", "Let's close the shop", "Let's carry the box"],
+        fullEn: "Are you free tomorrow morning? Let's grab a coffee!",
+        fullZh: '你明天上午有空吗？咱们一起喝杯咖啡吧！',
+      },
+      {
+        sceneZh: '约客户今天下午两点简短聊一下',
+        before: 'Are you free at two today? ',
+        after: '.',
+        slot: "Let's have a quick chat",
+        choices: ["Let's have a quick chat", "Let's buy ten shoes", "Let's go to sleep"],
+        fullEn: "Are you free at two today? Let's have a quick chat.",
+        fullZh: '您今天两点有空吗？咱们简短聊一下。',
+      },
+      {
+        sceneZh: '对方提了个时间，你愉快表示那个时间很合适',
+        before: 'Sounds great! ',
+        after: '.',
+        slot: 'That time works well for me',
+        choices: ['That time works well for me', 'My phone is green', 'The bus is too big'],
+        fullEn: 'Sounds great! That time works well for me.',
+        fullZh: '听起来太棒了！那个时间我很方便。',
+      },
+    ],
+    roleplay: {
+      setting: '忙完一周工作，好朋友 Mia 发消息吐槽累坏了，你顺势约她周五吃饭放松！',
+      partner: { name: 'Mia', role: '好朋友', avatar: '🦥' },
+      turns: [
+        {
+          npcEn: 'Ugh, what a long week! I really need some good food soon.',
+          npcZh: '哎呀这周好漫长！我急需吃顿好的犒劳自己。',
+          goalZh: '顺势发出周五吃晚饭或喝咖啡的邀请',
+          replies: [
+            {
+              en: "Are you free this Friday? Let's grab dinner together!",
+              zh: '你这周五有空吗？咱们一起吃晚饭吧！',
+              tag: '今日主角骨架',
+            },
+            {
+              en: "Are you free tomorrow morning? Let's grab a coffee!",
+              zh: '你明天上午有空吗？咱们去喝杯咖啡吧！',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Ooh yes! How about meeting around seven near the mall?',
+          npcZh: '哇好呀！七点左右在商场附近碰面怎么样？',
+          goalZh: '爽快同意并说那个时间正合适',
+          replies: [
+            {
+              en: 'Sounds great! That time works well for me.',
+              zh: '听起来太棒了！那个时间我很方便。',
+              tag: '换词实战',
+            },
+            {
+              en: 'Deal! I will book a table for us.',
+              zh: '一言为定！我去帮咱们订个位子。',
+              tag: '贴心安排',
+            },
+          ],
+        },
+        {
+          npcEn: 'Awesome! I cannot wait. See you then!',
+          npcZh: '太赞了！我已经等不及啦，到时候见！',
+          goalZh: '开心期待见面',
+          replies: [
+            {
+              en: 'Me too! See you on Friday.',
+              zh: '我也是！周五见。',
+              tag: '自然收尾',
+            },
+            {
+              en: 'See you then! Have a good rest tonight.',
+              zh: '到时候见！今晚好好休息哦。',
+              tag: '温暖收尾',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
+    id: 'social-opinion',
+    stageId: 'social',
+    track: 'daily',
+    emoji: '💡',
+    title: '大方聊看法，不再只会说 Good',
+    canDo: '用「说实话，我喜欢/觉得……因为……」让聊天变丰富',
+    duration: '2-3 分钟',
+    patternFormula: 'To be honest, I really like [某事] because [原因].',
+    patternZh: '说实话，我挺喜欢[某事]，因为[原因]。',
+    nativeTip:
+      '想摆脱一聊就只会蹦「Good / Nice」的窘境？只要在观点前垫个「To be honest」（说实话），后面用「because + 3个简单词」补一句原因，聊天水平瞬间跳升一个台阶！',
+    hero: {
+      en: 'To be honest, I really like this one because it feels soft.',
+      zh: '说实话，我特别喜欢这款，因为它摸起来很软。',
+      rhythm: 'To be **HON**-est, I **REAL**-ly **LIKE** this one be-**CAUSE** it feels **SOFT**.',
+      orderTip: 'honest 的 h 不发音！读 ON-est，说起来特别地道。',
+      chunks: [
+        { en: 'To be honest,', zh: '说实话，' },
+        { en: 'I really like this one', zh: '我特别喜欢这款' },
+        { en: 'because it feels soft.', zh: '因为它手感很软。' },
+      ],
+      blocks: [
+        { en: 'To be honest,', zh: '说实话，', role: 'extra' },
+        { en: 'I really like', zh: '我特别喜欢', role: 'action' },
+        { en: 'this one', zh: '这一款', role: 'what' },
+        { en: 'because it feels soft.', zh: '因为手感很软。', role: 'extra' },
+      ],
+      wordNotes: {
+        honest: { zh: '诚实的(说实话)', tip: '字母 h 不发音！直接读 ON-est' },
+        because: { zh: '因为', tip: '用来把两个超短简单句连成流利大句的神器！' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '聊最喜欢的中国美食，自然给个小理由',
+        before: 'To be honest, ',
+        after: '.',
+        slot: "I really like hot pot because it's fun",
+        choices: [
+          "I really like hot pot because it's fun",
+          'the train is very green today',
+          'please close the big window',
+        ],
+        fullEn: "To be honest, I really like hot pot because it's fun.",
+        fullZh: '说实话，我特别喜欢吃火锅，因为吃着特别热闹好玩。',
+      },
+      {
+        sceneZh: '委婉告诉店员或卖家：有点超出自己预算',
+        before: 'To be honest, ',
+        after: '.',
+        slot: "it's a bit pricey for my budget",
+        choices: [
+          "it's a bit pricey for my budget",
+          'my cat sleeps every afternoon',
+          'the coffee cup is on the chair',
+        ],
+        fullEn: "To be honest, it's a bit pricey for my budget.",
+        fullZh: '说实话，这对我预算来说稍微贵了一点。',
+      },
+      {
+        sceneZh: '真心夸朋友或客户的方案很聪明',
+        before: 'To be honest, ',
+        after: '.',
+        slot: 'I think that is a really smart plan',
+        choices: [
+          'I think that is a really smart plan',
+          'the apple juice is too cold',
+          'we went home at five',
+        ],
+        fullEn: 'To be honest, I think that is a really smart plan.',
+        fullZh: '说实话，我觉得那个方案真的很聪明。',
+      },
+    ],
+    roleplay: {
+      setting: '闺蜜 Lily 挑了两款新包包拿不定主意，让你给个真实建议！',
+      partner: { name: 'Lily', role: '挑花眼的闺蜜', avatar: '🍉' },
+      turns: [
+        {
+          npcEn: 'I cannot pick between these two bags! Which one do you like?',
+          npcZh: '这两个包我都好纠结选不出来！你更喜欢哪一个？',
+          goalZh: '真诚说出你喜欢哪一款，并给一个简单理由',
+          replies: [
+            {
+              en: 'To be honest, I really like this one because it feels soft.',
+              zh: '说实话，我特别喜欢这款，因为它摸起来特别软。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'I like the lighter one because it matches everything.',
+              zh: '我喜欢浅色那个，因为特别百搭。',
+              tag: '自然推荐',
+            },
+          ],
+        },
+        {
+          npcEn: 'Ooh good point! Wait, it is eighty dollars. Do you think it is worth it?',
+          npcZh: '哇说得有道理！等等，要 80 美元呢，你觉得值吗？',
+          goalZh: '坦诚表达你对价格的看法',
+          replies: [
+            {
+              en: "To be honest, it's a bit pricey for my budget.",
+              zh: '说实话，按我的预算看稍微贵了一点点。',
+              tag: '换词实战',
+            },
+            {
+              en: 'If you use it every day, I think it is totally worth it!',
+              zh: '要是你天天都背，我觉得完全值啦！',
+              tag: '高情商建议',
+            },
+          ],
+        },
+        {
+          npcEn: 'Haha, thank you! You always give the best advice.',
+          npcZh: '哈哈谢谢你！你每次给的建议都太中肯啦。',
+          goalZh: '暖心回应闺蜜',
+          replies: [
+            {
+              en: 'Anytime! Happy to help you pick.',
+              zh: '随时呀！超开心帮你一起挑。',
+              tag: '温暖收尾',
+            },
+            {
+              en: 'Haha, let us grab a coffee after you pay!',
+              zh: '哈哈，买完单咱们去喝杯咖啡吧！',
+              tag: '复现第11课约喝',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // =========================================================================
+  // STAGE 5 · 🤝 外贸实战上：破冰、讲卖点与谈价 (Trade 13-16)
+  // =========================================================================
+  {
+    id: 'trade-hook',
+    stageId: 'trade_pitch',
+    track: 'trade',
     emoji: '🤝',
-    title: '展会“社牛”留客实战',
-    subtitle: '老外路过想走？用 4 个简单词把他笑眯眯留下来看样品！',
-    duration: '1 分钟',
-    partner: { name: 'David', role: '路过的海外买家', avatar: '🧑‍💼' },
-    turns: [
+    title: '展会优雅破冰，留住海外买家',
+    canDo: '3 秒亮明主营品类，自然把路过的老外采购留在展位前',
+    duration: '2-3 分钟',
+    patternFormula: 'We make [产品]. Would you like to check [诱饵]?',
+    patternZh: '我们做[产品]的。您想看看[爆款/样品]吗？',
+    nativeTip:
+      '老外逛展一天路过几百家摊位，最怕被硬拉。先用「We make...」3 个词亮清你是源头生产商，再温和问一句「Would you like to check our best seller?」，既专业又有礼貌！',
+    hero: {
+      en: 'We make home goods. Would you like to check our best seller?',
+      zh: '我们做家居用品的。您想看看我们的爆款吗？',
+      rhythm: 'We **MAKE** home **GOODS**. Would you **LIKE** to **CHECK** our **BEST** **SEL**-ler?',
+      orderTip: 'best seller = 最畅销的爆款，老外采购一听这两个词眼睛就会亮！',
+      chunks: [
+        { en: 'We make home goods.', zh: '我们生产家居用品。' },
+        { en: 'Would you like to check', zh: '您想了解一下' },
+        { en: 'our best seller?', zh: '我们的爆款吗？' },
+      ],
+      blocks: [
+        { en: 'We make home goods.', zh: '我们做家居用品。', role: 'who' },
+        { en: 'Would you like', zh: '您想要', role: 'action' },
+        { en: 'to check', zh: '看看', role: 'action' },
+        { en: 'our best seller?', zh: '我们的爆款吗？', role: 'what' },
+      ],
+      wordNotes: {
+        goods: { zh: '商品/货物', tip: 'home goods = 家居用品，超实用高频词！' },
+        seller: { zh: '畅销品(best seller)', tip: 'best seller = 卖得最火的爆款！' },
+      },
+    },
+    drills: [
       {
-        partnerLine: {
-          en: 'Oh, just walking by. Nice booth!',
-          zh: '哦我就路过瞅一眼，你们展位挺好看！',
-          rhythm: '**OH**, just **WALK**-ing **BY**. **NICE** **BOOTH**!',
-          orderTip: '「walking by」= 路过！老外准备走啦，快亮出你的留客绝招！',
-          blocks: [
-            { en: 'Oh, just walking by.', zh: '哦，只是路过。', role: 'action' },
-            { en: 'Nice booth!', zh: '展位真不错！', role: 'what' },
-          ],
-          wordNotes: {
-            booth: { zh: '展位', tip: '外贸展会必用第一词！' },
-          },
-        },
-        options: [
-          {
-            en: 'Wait, check this out!',
-            zh: '等等，快来看这个好东西！',
-            rhythm: '**WAIT**, **CHECK** **THIS** **OUT**!',
-            orderTip: '展会留客王牌 4 词：「check this out」（快瞧瞧这个），自然热情不生硬！',
-            blankWord: 'check',
-            blankChoices: ['check', 'charge', 'cheer'],
-            blocks: [
-              { en: 'Wait,', zh: '等等，', role: 'extra' },
-              { en: 'check this out!', zh: '快看看这个！', role: 'action' },
-            ],
-          },
-          {
-            en: 'Free gift for you!',
-            zh: '送您一个免费小礼物！',
-            rhythm: '**FREE** **GIFT** for **YOU**!',
-            orderTip: '没人能拒绝「Free gift」（免费小礼品），4 个词立马停步！',
-            blankWord: 'gift',
-            blankChoices: ['gift', 'good', 'got'],
-            blocks: [
-              { en: 'Free gift', zh: '免费小礼物', role: 'what' },
-              { en: 'for you!', zh: '送给您！', role: 'who' },
-            ],
-          },
-          {
-            en: 'Want some cold water?',
-            zh: '逛累了吧，来瓶冰水吗？',
-            rhythm: '**WANT** some **COLD** **WA**-ter?',
-            orderTip: '老外逛展渴得要命，4 词递水瞬间拉满好感！',
-            blocks: [
-              { en: 'Want', zh: '想要', role: 'action' },
-              { en: 'some cold water?', zh: '一点冰水吗？', role: 'what' },
-            ],
-          },
-        ],
+        sceneZh: '递上最新款实物样品让客户亲手试试',
+        before: 'Would you like to ',
+        after: '?',
+        slot: 'try our new sample',
+        choices: ['try our new sample', 'eat some hot soup', 'catch a morning bus'],
+        fullEn: 'Would you like to try our new sample?',
+        fullZh: '您想亲手试试我们的新款样品吗？',
       },
       {
-        partnerLine: {
-          en: 'Haha, okay! What is this one?',
-          zh: '哈哈行吧！那这款是啥呀？',
-          rhythm: 'Ha-ha, o-**KAY**! **WHAT** is **THIS** **ONE**?',
-          orderTip: '成功把客户留下来啦！现在把样品塞他手里！',
-          blocks: [
-            { en: 'Haha, okay!', zh: '哈哈好吧！', role: 'extra' },
-            { en: 'What is this one?', zh: '这款是什么？', role: 'what' },
-          ],
-        },
-        options: [
-          {
-            en: 'Touch it! Super soft.',
-            zh: '摸摸看！超级柔软舒服。',
-            rhythm: '**TOUCH** it! **SU**-per **SOFT**.',
-            orderTip: '外贸成交铁律：让客户亲手摸到样品！「Touch it!」2 词破冰！',
-            blankWord: 'Touch',
-            blankChoices: ['Touch', 'Talk', 'Take'],
-            blocks: [
-              { en: 'Touch it!', zh: '摸摸看！', role: 'action' },
-              { en: 'Super soft.', zh: '超级柔软。', role: 'what' },
-            ],
-          },
-          {
-            en: 'This one sells so fast!',
-            zh: '这款卖疯了超抢手！',
-            rhythm: '**THIS** one **SELLS** so **FAST**!',
-            orderTip: '不用难词！初中词「sells so fast」（卖得飞快）买家眼睛直接发亮！',
-            blocks: [
-              { en: 'This one', zh: '这一款', role: 'who' },
-              { en: 'sells so fast!', zh: '卖得飞快！', role: 'action' },
-            ],
-          },
-          {
-            en: 'Here is our new sample.',
-            zh: '这是我们最新款样品。',
-            rhythm: '**HERE** is our **NEW** **SAM**-ple.',
-            orderTip: '边递样品边说，5 词自信大方！',
-            blocks: [
-              { en: 'Here is', zh: '这是', role: 'action' },
-              { en: 'our new sample.', zh: '我们的新样品。', role: 'what' },
-            ],
-          },
-        ],
+        sceneZh: '主动提出给客户发一份电子产品目录',
+        before: 'Would you like me to ',
+        after: '?',
+        slot: 'send you our catalog',
+        choices: ['send you our catalog', 'open the hotel door', 'wash the coffee cup'],
+        fullEn: 'Would you like me to send you our catalog?',
+        fullZh: '您希望我把我们的产品目录发给您吗？',
       },
       {
-        partnerLine: {
-          en: 'Whoa, really nice! Do you have more colors?',
-          zh: '哇手感真棒！还有别的颜色吗？',
-          rhythm: '**WHOA**, **REAL**-ly **NICE**! Do you **HAVE** **MORE** **COL**-ors?',
-          orderTip: '客户开始主动问细节，说明心动啦！',
-          blocks: [
-            { en: 'Whoa, really nice!', zh: '哇，真不错！', role: 'extra' },
-            { en: 'Do you have more colors?', zh: '你们有更多颜色吗？', role: 'what' },
-          ],
-        },
-        options: [
-          {
-            en: 'Yes, we have ten colors!',
-            zh: '有的，我们有十种颜色！',
-            rhythm: '**YES**, we **HAVE** **TEN** **COL**-ors!',
-            orderTip: '直接亮数字最有说服力！',
-            blankWord: 'colors',
-            blankChoices: ['colors', 'coffee', 'codes'],
-            blocks: [
-              { en: 'Yes,', zh: '是的，', role: 'extra' },
-              { en: 'we have', zh: '我们有', role: 'action' },
-              { en: 'ten colors!', zh: '十种颜色！', role: 'what' },
-            ],
-          },
-          {
-            en: 'We can make your logo too!',
-            zh: '还能帮您印您的品牌 Logo 哦！',
-            rhythm: 'We can **MAKE** your **LO**-go **TOO**!',
-            orderTip: '海外买家最爱听 OEM 定制，用 6 个初中词就能轻松讲清！',
-            blocks: [
-              { en: 'We can make', zh: '我们可以做', role: 'action' },
-              { en: 'your logo too!', zh: '您的商标哦！', role: 'what' },
-            ],
-          },
-          {
-            en: 'Yes! And all in stock.',
-            zh: '有呀！而且全都有现货。',
-            rhythm: '**YES**! And **ALL** in **STOCK**.',
-            orderTip: '「in stock」（有现货）是老外最爱听的两个词！',
-            blocks: [
-              { en: 'Yes!', zh: '有的！', role: 'extra' },
-              { en: 'And all in stock.', zh: '而且全有现货。', role: 'what' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'Love it! Let me add you on WhatsApp.',
-          zh: '爱了爱了！让我加你 WhatsApp 吧。',
-          rhythm: '**LOVE** it! Let me **ADD** you on **WHATS**-App.',
-          orderTip: '收网时刻！客户主动要加你好友啦！',
-          blocks: [
-            { en: 'Love it!', zh: '太喜欢了！', role: 'extra' },
-            { en: 'Let me add you on WhatsApp.', zh: '让我加你 WhatsApp。', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: 'Sure! Scan my code here.',
-            zh: '好呀！扫我这个二维码。',
-            rhythm: '**SURE**! **SCAN** my **CODE** **HERE**.',
-            orderTip: '亮出手机二维码，5 个词干脆搞定！',
-            blocks: [
-              { en: 'Sure!', zh: '好的！', role: 'extra' },
-              { en: 'Scan my code here.', zh: '在这里扫我的码。', role: 'action' },
-            ],
-          },
-          {
-            en: "I'll send you prices tonight!",
-            zh: '今晚我就把报价发给您！',
-            rhythm: "I'll **SEND** you **PRI**-ces to-**NIGHT**!",
-            orderTip: '顺手约定今晚发报价，跟单闭环！',
-            blocks: [
-              { en: "I'll send you", zh: '我发给您', role: 'action' },
-              { en: 'prices tonight!', zh: '今晚报价！', role: 'time' },
-            ],
-          },
-          {
-            en: 'Great! Enjoy the show.',
-            zh: '太好了！祝您逛展愉快。',
-            rhythm: '**GREAT**! En-**JOY** the **SHOW**.',
-            orderTip: '4 词礼貌送客！',
-            blocks: [
-              { en: 'Great!', zh: '太好了！', role: 'extra' },
-              { en: 'Enjoy the show.', zh: '祝逛展愉快。', role: 'action' },
-            ],
-          },
-        ],
+        sceneZh: '精准切入需求，问买家今天主要在找什么产品',
+        before: 'What kind of products ',
+        after: '?',
+        slot: 'are you looking for today',
+        choices: ['are you looking for today', 'did you eat for lunch', 'are sleeping right now'],
+        fullEn: 'What kind of products are you looking for today?',
+        fullZh: '请问您今天主要在找哪一类产品呀？',
       },
     ],
+    roleplay: {
+      setting: '广交会现场人头攒动！美国采购商 David 放慢脚步瞅了一眼你的展位，快礼貌接住！',
+      partner: { name: 'David', role: '美国采购商', avatar: '🧑‍💼' },
+      turns: [
+        {
+          npcEn: 'Oh, nice booth! I am just walking by and checking new suppliers.',
+          npcZh: '哦，展位真不错！我正随便逛逛看看新供应商。',
+          goalZh: '亮明主营产品，邀请他看一眼爆款或样品',
+          replies: [
+            {
+              en: 'We make home goods. Would you like to check our best seller?',
+              zh: '我们做家居用品的。您想看看我们的爆款吗？',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Welcome! What kind of products are you looking for today?',
+              zh: '欢迎！请问您今天主要在找哪类产品呀？',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Sure, let me take a look! I mostly buy travel cups and storage boxes.',
+          npcZh: '好呀我看看！我主要采购旅行杯和收纳盒。',
+          goalZh: '顺手递样品给他体验，或者问他要不要发电子目录',
+          replies: [
+            {
+              en: 'Awesome! Would you like to try our new sample?',
+              zh: '太巧了！您想亲手试试我们的新款样品吗？',
+              tag: '换词实战',
+            },
+            {
+              en: 'We make both! Would you like me to send you our catalog?',
+              zh: '这两类我们都做！您想让我发份目录给您吗？',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Yes please! Here is my card. Send it to my WhatsApp tonight.',
+          npcZh: '太好了请发我！这是我名片，今晚发我 WhatsApp 吧。',
+          goalZh: '自信承诺今晚发送，圆满留资',
+          replies: [
+            {
+              en: 'Sure! I will send you our catalog and prices tonight.',
+              zh: '好的！今晚我就把目录和报价发给您。',
+              tag: '跟单闭环',
+            },
+            {
+              en: 'Great! Nice meeting you, and enjoy the show.',
+              zh: '太好了！很高兴认识您，祝您逛展愉快。',
+              tag: '体面送客',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
+    id: 'trade-sell',
+    stageId: 'trade_pitch',
+    track: 'trade',
+    emoji: '✨',
+    title: '用简单词讲透产品卖点与定制',
+    canDo: '不用生僻专业词，照样把材质优势、现货和 OEM 贴牌讲清楚',
+    duration: '2-3 分钟',
+    patternFormula: "The best part is that it's [优点], and we can [服务].",
+    patternZh: '最棒的是它[优点]，而且我们可以[帮您定制]。',
+    nativeTip:
+      '很多外贸新人觉得必须背很难的工业术语才能卖货，大错特错！老外买家最爱听简单直白的话：轻便（light）、结实（strong）、有现货（in stock）、能印 Logo（print your logo）。',
+    hero: {
+      en: "The best part is that it's light, and we can print your logo.",
+      zh: '最棒的是它很轻便，而且我们可以帮您印商标。',
+      rhythm: 'The **BEST** part is that it\'s **LIGHT**, and we can **PRINT** your **LO**-go.',
+      orderTip: '「The best part is...」（最厉害的一点是……）用来抓买家注意力无敌好用！',
+      chunks: [
+        { en: 'The best part is', zh: '最棒的一点是' },
+        { en: "that it's light,", zh: '它非常轻便，' },
+        { en: 'and we can print your logo.', zh: '还能印您的商标。' },
+      ],
+      blocks: [
+        { en: 'The best part is', zh: '最棒的是', role: 'extra' },
+        { en: "that it's light,", zh: '它很轻便，', role: 'what' },
+        { en: 'and we can', zh: '而且我们能', role: 'who' },
+        { en: 'print your logo.', zh: '印您的商标。', role: 'action' },
+      ],
+      wordNotes: {
+        print: { zh: '印刷/印制', tip: 'print your logo = 帮您把商标印在产品上' },
+        logo: { zh: '商标/Logo', tip: '读 LOW-go，外贸定制最高频词！' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '强调产品很结实，而且全部有现货',
+        before: 'The best part is that ',
+        after: '.',
+        slot: "it's strong and in stock",
+        choices: ["it's strong and in stock", "it's late for dinner", "it's raining outside"],
+        fullEn: "The best part is that it's strong and in stock.",
+        fullZh: '最棒的是它特别结实，而且有现货。',
+      },
+      {
+        sceneZh: '告诉买家：颜色和包装盒都可以按他们品牌定制',
+        before: 'We can ',
+        after: ' to match your brand.',
+        slot: 'change the color and box',
+        choices: ['change the color and box', 'walk to the station', 'drink warm water'],
+        fullEn: 'We can change the color and box to match your brand.',
+        fullZh: '我们可以按您的品牌风格定制颜色和包装盒。',
+      },
+      {
+        sceneZh: '告诉买家这款在欧美市场卖得飞快',
+        before: 'This model ',
+        after: ' in the US and Europe.',
+        slot: 'sells really fast',
+        choices: ['sells really fast', 'sleeps all day', 'reads ten books'],
+        fullEn: 'This model sells really fast in the US and Europe.',
+        fullZh: '这一款在美国和欧洲市场卖得飞快。',
+      },
+    ],
+    roleplay: {
+      setting: '采购商 David 拿起你的明星样品仔细端详，正问你这款有什么过人之处！',
+      partner: { name: 'David', role: '美国采购商', avatar: '🧑‍💼' },
+      turns: [
+        {
+          npcEn: 'This looks clean! What makes this model better than others?',
+          npcZh: '这款看着很清爽！它比别家的好在哪里呀？',
+          goalZh: '用简单有力的词亮出核心卖点和贴牌能力',
+          replies: [
+            {
+              en: "The best part is that it's light, and we can print your logo.",
+              zh: '最棒的是它很轻便，而且我们可以帮您印商标。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: "The best part is that it's strong and in stock.",
+              zh: '最棒的是它特别结实，而且随时有现货。',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Nice! Can I also customize the gift box for my own store?',
+          npcZh: '不错呀！我还能为我自己的门店定制礼盒吗？',
+          goalZh: '大方确认可以定制颜色和包装盒',
+          replies: [
+            {
+              en: 'Of course! We can change the color and box to match your brand.',
+              zh: '当然可以！我们能按您的品牌定制颜色和包装盒。',
+              tag: '换词实战',
+            },
+            {
+              en: 'Yes, no problem! This model sells really fast in the US and Europe.',
+              zh: '完全没问题！这款在欧美卖得飞快。',
+              tag: '增强信心',
+            },
+          ],
+        },
+        {
+          npcEn: 'That sounds great! Let us talk about the price and minimum order.',
+          npcZh: '听起来太棒了！那咱们来聊聊价格和起订量吧。',
+          goalZh: '自信接招，准备进入报价环节',
+          replies: [
+            {
+              en: 'Sure! Let me show you our price sheet right here.',
+              zh: '好的！我就在这给您看一下我们的报价表。',
+              tag: '专业接招',
+            },
+            {
+              en: 'Happy to! How many pieces are you thinking about?',
+              zh: '乐意效劳！您大概考虑订多少件呢？',
+              tag: '顺手问数量',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
+    id: 'trade-price',
+    stageId: 'trade_pitch',
+    track: 'trade',
+    emoji: '📊',
+    title: '询盘反问目标价、数量与 MOQ',
+    canDo: '客户一上来问多少钱，不再被动，专业反问数量和目标价',
+    duration: '2-3 分钟',
+    patternFormula: 'What is your target price and [数量] for this order?',
+    patternZh: '这笔订单您的目标价和[数量]大概是多少？',
+    nativeTip:
+      '老外询盘第一句总是「How much?」。外贸老手从不急着报死价，而是笑眯眯先问「target price」（目标价）和「quantity」（数量），知道客户底牌才能报得准！',
+    hero: {
+      en: 'What is your target price and quantity for this order?',
+      zh: '这笔订单您的目标价和数量大概是多少呢？',
+      rhythm: '**WHAT** is your **TAR**-get **PRICE** and **QUAN**-ti-ty for this **OR**-der?',
+      orderTip: 'target price = 目标价；quantity = 数量（如果一时卡壳，用 how many 也完全 OK！）。',
+      chunks: [
+        { en: 'What is your target price', zh: '您的目标价格是多少' },
+        { en: 'and quantity', zh: '还有采购数量' },
+        { en: 'for this order?', zh: '针对这笔订单？' },
+      ],
+      blocks: [
+        { en: 'What is', zh: '什么是', role: 'action' },
+        { en: 'your target price', zh: '您的目标价', role: 'what' },
+        { en: 'and quantity', zh: '和数量', role: 'what' },
+        { en: 'for this order?', zh: '这笔订单？', role: 'extra' },
+      ],
+      wordNotes: {
+        target: { zh: '目标(目标价)', tip: 'target price = 外贸询盘最高频词！' },
+        quantity: { zh: '数量', tip: '读 KWON-ti-tee，口语里说 how many 也能替代' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '告知买家每个颜色的最小起订量是 200 件',
+        before: 'Our minimum order is ',
+        after: '.',
+        slot: 'two hundred pieces per color',
+        choices: ['two hundred pieces per color', 'ten cups of iced coffee', 'five sunny afternoons'],
+        fullEn: 'Our minimum order is two hundred pieces per color.',
+        fullZh: '我们的最小起订量是每个颜色 200 件。',
+      },
+      {
+        sceneZh: '用阶梯价引导对方加大订单量',
+        before: 'If you order five hundred pieces, ',
+        after: '.',
+        slot: 'the price is lower',
+        choices: ['the price is lower', 'the bus is late', 'the soup is hot'],
+        fullEn: 'If you order five hundred pieces, the price is lower.',
+        fullZh: '如果您订 500 件的话，单价会更低哦。',
+      },
+      {
+        sceneZh: '先查好运费再发完整报价单（复用第 3 课骨架！）',
+        before: 'Let me check the shipping cost and ',
+        after: '.',
+        slot: 'send you a quote',
+        choices: ['send you a quote', 'buy a red hat', 'cook some rice'],
+        fullEn: 'Let me check the shipping cost and send you a quote.',
+        fullZh: '让我查一下运费，然后把报价发给您。',
+      },
+    ],
+    roleplay: {
+      setting: '精明英国采购 Hannah 发来询盘，上来就问价格，你用专业节奏一步步把单聊实！',
+      partner: { name: 'Hannah', role: '英国采购商', avatar: '👩‍💼' },
+      turns: [
+        {
+          npcEn: 'Hi! I saw your travel cup online. How much is it per piece?',
+          npcZh: '你好！我在网上看到你们的旅行杯了，单价多少钱一个呀？',
+          goalZh: '礼貌反问她的目标价和大概采购数量',
+          replies: [
+            {
+              en: 'Hi Hannah! What is your target price and quantity for this order?',
+              zh: '你好 Hannah！这笔订单您的目标价和数量大概是多少呢？',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Thanks for asking! How many pieces do you need first?',
+              zh: '感谢咨询！请问您大概需要多少件呢？',
+              tag: '简洁实用版',
+            },
+          ],
+        },
+        {
+          npcEn: 'I want to start with three hundred pieces. What is your minimum order?',
+          npcZh: '我想先试单订 300 件。你们最小起订量是多少？',
+          goalZh: '告知起订量是 200 件，并顺手引导 500 件有更优惠的价格',
+          replies: [
+            {
+              en: 'Our minimum order is two hundred pieces per color.',
+              zh: '我们的最小起订量是每个颜色 200 件。',
+              tag: '换词实战',
+            },
+            {
+              en: 'Three hundred is fine! If you order five hundred pieces, the price is lower.',
+              zh: '300 件没问题！要是订 500 件，单价还能更低哦。',
+              tag: '阶梯价引导',
+            },
+          ],
+        },
+        {
+          npcEn: 'Okay! Please include shipping to London in the price.',
+          npcZh: '好呀！麻烦报价里把寄到伦敦的运费也算进去。',
+          goalZh: '用缓兵金句承诺查完运费马上发完整报价',
+          replies: [
+            {
+              en: 'Sure! Let me check the shipping cost and send you a quote.',
+              zh: '好的！我查一下运费，马上把报价单发给您。',
+              tag: '换词实战',
+            },
+            {
+              en: 'No problem! Let me check with our shipping agent and get back to you.',
+              zh: '没问题！我问一下货代，待会就回复您。',
+              tag: '复现第3课骨架',
+            },
+          ],
+        },
+      ],
+    },
   },
 
   {
     id: 'trade-bargain',
-    category: 'trade',
-    type: 'dialogue',
+    stageId: 'trade_pitch',
+    track: 'trade',
     emoji: '💰',
-    title: '老外疯狂砍价拉锯战！',
-    subtitle: '客户一上来对半砍？笑着幽默反杀、稳稳成交握手！',
-    duration: '1 分钟',
-    partner: { name: 'Hannah', role: '精明英国买家', avatar: '👩‍💼' },
-    turns: [
+    title: '老外狠砍价？微笑守底价促成交',
+    canDo: '学会「先柔和守价 + 再给小甜头」的外贸谈判绝招',
+    duration: '2-3 分钟',
+    patternFormula: 'That price is too low, but I can [给个小甜头] for you.',
+    patternZh: '那个价实在太低了，但我可以帮您[给一个小优惠]。',
+    nativeTip:
+      '老外砍价像呼吸一样自然！谈判第一秘诀：别只说「No」（气氛瞬间僵掉），也别轻易降底价，用「but I can...」换一种小福利（免样费、送备品、先小试单）成交率飙升！',
+    hero: {
+      en: 'That price is too low, but I can give you free samples.',
+      zh: '那个价格实在太低了，但我可以免费送您样品。',
+      rhythm: 'That **PRICE** is too **LOW**, but I can **GIVE** you **FREE** **SAM**-ples.',
+      orderTip: '先守住底线（too low），马上用 but 转折给出甜头，对方既有面子又容易松口！',
+      chunks: [
+        { en: 'That price is too low,', zh: '那个价格太低啦，' },
+        { en: 'but I can give you', zh: '但我可以给您' },
+        { en: 'free samples.', zh: '免费送样品。' },
+      ],
+      blocks: [
+        { en: 'That price', zh: '那个价格', role: 'who' },
+        { en: 'is too low,', zh: '太低了，', role: 'what' },
+        { en: 'but I can', zh: '但我能', role: 'action' },
+        { en: 'give you free samples.', zh: '给您免样费。', role: 'what' },
+      ],
+      wordNotes: {
+        samples: { zh: '样品(复数)', tip: 'free samples = 免费样品，超好用的谈判筹码！' },
+      },
+    },
+    drills: [
       {
-        partnerLine: {
-          en: 'Ten dollars? Cut it in half for me!',
-          zh: '10 美元？直接帮我砍一半吧！',
-          rhythm: '**TEN** **DOL**-lars? **CUT** it in **HALF** for **ME**!',
-          orderTip: '真实外贸名场面：老外笑着漫天砍价！别慌，笑着接招！',
-          blocks: [
-            { en: 'Ten dollars?', zh: '10 美元？', role: 'what' },
-            { en: 'Cut it in half for me!', zh: '给我砍一半价吧！', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: 'Haha, you are killing me!',
-            zh: '哈哈，您这砍价要我命啦！',
-            rhythm: 'Ha-ha, you are **KILL**-ing **ME**!',
-            orderTip: '外贸老手最爱用的幽默还价神句！「You are killing me!」（你这是要我老命呀哈哈），气氛瞬间破冰！',
-            blankWord: 'killing',
-            blankChoices: ['killing', 'keeping', 'kind'],
-            blocks: [
-              { en: 'Haha,', zh: '哈哈，', role: 'extra' },
-              { en: 'you are', zh: '你这是', role: 'who' },
-              { en: 'killing me!', zh: '要我命啦！', role: 'action' },
-            ],
-          },
-          {
-            en: 'That price is way too low!',
-            zh: '这价格实在太低啦！',
-            rhythm: 'That **PRICE** is **WAY** too **LOW**!',
-            orderTip: '在 too low 前面加一个「way」，意思就是“太离谱地低啦”！',
-            blankWord: 'low',
-            blankChoices: ['low', 'long', 'lost'],
-            blocks: [
-              { en: 'That price', zh: '那个价格', role: 'who' },
-              { en: 'is way too low!', zh: '实在太低了！', role: 'what' },
-            ],
-          },
-          {
-            en: 'Our quality is top level!',
-            zh: '我们的品质可是顶级的哦！',
-            rhythm: 'Our **QUAL**-i-ty is **TOP** **LEV**-el!',
-            orderTip: '「top level」= 顶级水准，守价超有底气！',
-            blocks: [
-              { en: 'Our quality', zh: '我们的品质', role: 'who' },
-              { en: 'is top level!', zh: '是顶级水准！', role: 'what' },
-            ],
-          },
-        ],
+        sceneZh: '诚恳说明已经是首单特批底价了',
+        before: "That's my best price, ",
+        after: '.',
+        slot: 'just for your first trial order',
+        choices: ['just for your first trial order', 'for my morning coffee', 'in the small park'],
+        fullEn: "That's my best price, just for your first trial order.",
+        fullZh: '这真是我的最低价了，专门给您首单试单破例的。',
       },
       {
-        partnerLine: {
-          en: 'Come on! Give me a friend price.',
-          zh: '拜托嘛！给个老朋友价呗。',
-          rhythm: '**COME** **ON**! **GIVE** me a **FRIEND** **PRICE**.',
-          orderTip: '「Come on!」= 拜托啦；「friend price」= 朋友价！',
-          blocks: [
-            { en: 'Come on!', zh: '拜托嘛！', role: 'extra' },
-            { en: 'Give me a friend price.', zh: '给我个朋友价。', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: 'How many do you need?',
-            zh: '那您打算订多少个呀？',
-            rhythm: 'How **MAN**-y do you **NEED**?',
-            orderTip: '砍价必问量！5 个初中词立马掌握主动权！',
-            blankWord: 'many',
-            blankChoices: ['many', 'money', 'make'],
-            blocks: [
-              { en: 'How many', zh: '多少个', role: 'what' },
-              { en: 'do you need?', zh: '您需要？', role: 'action' },
-            ],
-          },
-          {
-            en: 'Big order, better price!',
-            zh: '量越大，价格越甜！',
-            rhythm: '**BIG** **OR**-der, **BET**-ter **PRICE**!',
-            orderTip: '4 词外贸金律，干脆漂亮！',
-            blocks: [
-              { en: 'Big order,', zh: '大订单，', role: 'who' },
-              { en: 'better price!', zh: '更好价！', role: 'what' },
-            ],
-          },
-          {
-            en: 'Let me check with my boss.',
-            zh: '我帮您去跟老板申请一下（经典缓兵计）。',
-            rhythm: 'Let me **CHECK** with my **BOSS**.',
-            orderTip: '外贸议价第一实用挡箭牌：「check with my boss」既给面子又留余地！',
-            blocks: [
-              { en: 'Let me check', zh: '我去问一下', role: 'action' },
-              { en: 'with my boss.', zh: '跟我们老板。', role: 'who' },
-            ],
-          },
-        ],
+        sceneZh: '强调一分钱一分货，品质更好更耐用',
+        before: 'Our quality is much better, ',
+        after: '.',
+        slot: 'so it lasts longer',
+        choices: ['so it lasts longer', 'so it rains today', 'so we eat dinner'],
+        fullEn: 'Our quality is much better, so it lasts longer.',
+        fullZh: '我们的品质好得多，所以更经久耐用。',
       },
       {
-        partnerLine: {
-          en: 'What if I order five hundred pieces?',
-          zh: '要是我一下子订 500 件呢？',
-          rhythm: '**WHAT** if I **OR**-der **FIVE** **HUN**-dred **PIE**-ces?',
-          orderTip: '「What if...」= 要是……会怎样？大单来啦！',
-          blocks: [
-            { en: 'What if I order', zh: '要是我订购', role: 'action' },
-            { en: 'five hundred pieces?', zh: '五百件呢？', role: 'what' },
-          ],
-        },
-        options: [
-          {
-            en: 'Okay! Eight dollars, just for you.',
-            zh: '好吧！8 美元，专为您破例！',
-            rhythm: 'O-**KAY**! **EIGHT** **DOL**-lars, **JUST** for **YOU**.',
-            orderTip: '「just for you」（只为你破例），让客户觉得占了大便宜超开心！',
-            blankWord: 'just',
-            blankChoices: ['just', 'jump', 'jet'],
-            blocks: [
-              { en: 'Okay! Eight dollars,', zh: '行！8 美元，', role: 'what' },
-              { en: 'just for you.', zh: '专为您破例。', role: 'who' },
-            ],
-          },
-          {
-            en: 'Deal! Plus free shipping sample.',
-            zh: '行！再免费送您寄样品。',
-            rhythm: '**DEAL**! **PLUS** **FREE** **SHIP**-ping **SAM**-ple.',
-            orderTip: '用小赠品代替降底价，外贸高手都在用！',
-            blocks: [
-              { en: 'Deal!', zh: '行！', role: 'extra' },
-              { en: 'Plus free shipping sample.', zh: '再加免费寄样品。', role: 'what' },
-            ],
-          },
-          {
-            en: 'We can ship in three days!',
-            zh: '而且我们三天内就能火速发货！',
-            rhythm: 'We can **SHIP** in **THREE** **DAYS**!',
-            orderTip: '拼完价格拼速度，6 词拿下大单！',
-            blocks: [
-              { en: 'We can ship', zh: '我们可以发', role: 'action' },
-              { en: 'in three days!', zh: '在三天内！', role: 'time' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'You win! Send me the order sheet.',
-          zh: '好吧算你赢！把订单发我吧。',
-          rhythm: '**YOU** **WIN**! **SEND** me the **OR**-der **SHEET**.',
-          orderTip: '「You win!」= 算你厉害，成单啦！',
-          blocks: [
-            { en: 'You win!', zh: '你赢啦！', role: 'extra' },
-            { en: 'Send me the order sheet.', zh: '把订单发我。', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: "Deal! Let's shake on it!",
-            zh: '成交！握手一言为定！',
-            rhythm: "**DEAL**! Let's **SHAKE** on it!",
-            orderTip: '「Let\'s shake on it!」= 握手成交！帅到爆的商务名场面！',
-            blocks: [
-              { en: 'Deal!', zh: '成交！', role: 'extra' },
-              { en: "Let's shake on it!", zh: '握手一言为定！', role: 'action' },
-            ],
-          },
-          {
-            en: 'Awesome! Leave it to me.',
-            zh: '太棒了！包在我身上。',
-            rhythm: '**AWE**-some! **LEAVE** it to **ME**.',
-            orderTip: '活学活用刚学的 Leave it to me！',
-            blocks: [
-              { en: 'Awesome!', zh: '太棒了！', role: 'extra' },
-              { en: 'Leave it to me.', zh: '包在我身上。', role: 'action' },
-            ],
-          },
-          {
-            en: 'Happy to work with you!',
-            zh: '超开心能和您合作！',
-            rhythm: '**HAP**-py to **WORK** with **YOU**!',
-            orderTip: '5 词温暖收尾，长久合作开始啦！',
-            blocks: [
-              { en: 'Happy', zh: '开心', role: 'who' },
-              { en: 'to work with you!', zh: '和您一起合作！', role: 'action' },
-            ],
-          },
-        ],
+        sceneZh: '客户还在犹豫，顺势提议先下个小试单看看效果',
+        before: 'How about ',
+        after: '?',
+        slot: 'starting with a small trial order',
+        choices: ['starting with a small trial order', 'walking to the subway', 'buying a warm latte'],
+        fullEn: 'How about starting with a small trial order?',
+        fullZh: '要不咱们先从一个小试单开始合作怎么样？',
       },
     ],
+    roleplay: {
+      setting: '英国买家 Hannah 收到你的报价，张口就想砍掉三成！稳住心态，笑着把单谈下来！',
+      partner: { name: 'Hannah', role: '砍价高手买家', avatar: '👩‍💼' },
+      turns: [
+        {
+          npcEn: 'Eight dollars is over my budget! Can you do five dollars?',
+          npcZh: '8 美元超我预算啦！5 美元能不能做呀？',
+          goalZh: '柔和拒绝 5 美元，同时抛出免费样品或品质优势',
+          replies: [
+            {
+              en: 'That price is too low, but I can give you free samples.',
+              zh: '那个价格太低啦，但我可以免费给您寄样品。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Haha, five is too low! Our quality is much better, so it lasts longer.',
+              zh: '哈哈 5 美元真做不了！我们品质好得多，更耐用呢。',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Hmm, okay. What is the lowest you can go for three hundred pieces?',
+          npcZh: '嗯好吧。那 300 件您最低能给到多少呢？',
+          goalZh: '给个小台阶报 7.5 美元，强调是首单破例价并顺势推试单',
+          replies: [
+            {
+              en: "Seven fifty. That's my best price, just for your first trial order.",
+              zh: '7.5 美元。这真是底价了，专为您首单试单破例。',
+              tag: '换词实战',
+            },
+            {
+              en: 'Seven fifty! How about starting with a small trial order?',
+              zh: '7.5 美元！要不咱们先下个小试单试试水？',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Fair enough! You got a deal. Let us start with the sample first.',
+          npcZh: '挺公道的！成交。那咱们先从样品开始吧。',
+          goalZh: '爽快握手成交，准备安排寄样',
+          replies: [
+            {
+              en: 'Deal! Happy to work with you. I will prepare the sample today.',
+              zh: '成交！超开心和您合作，我今天就把样品准备好。',
+              tag: '完美签单',
+            },
+            {
+              en: 'Awesome! Leave it to me and I will send it out soon.',
+              zh: '太棒了！包在我身上，很快给您寄出去。',
+              tag: '干脆收尾',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // =========================================================================
+  // STAGE 6 · 📦 外贸实战下：样品、交期、售后与饭局 (Trade 17-20)
+  // =========================================================================
+  {
+    id: 'trade-sample',
+    stageId: 'trade_deal',
+    track: 'trade',
+    emoji: '📮',
+    title: '安排寄样品、谈样费与发单号',
+    canDo: '一口气讲清寄样方式、几天能到、样费政策与索要地址',
+    duration: '2-3 分钟',
+    patternFormula: 'We can send the sample by [方式], and it takes [天数].',
+    patternZh: '我们可以[方式]寄样品，大概需要[几天]到。',
+    nativeTip:
+      '寄样品是成单的临门一脚！你只需要说清 3 件事：① 几天到（复用前面学过的 it takes...）；② 样品费下大单能退；③ 寄出马上发单号（tracking number），老外瞬间放心！',
+    hero: {
+      en: 'We can send the sample by air, and it takes five days.',
+      zh: '我们可以空运寄样品，大概需要五天到。',
+      rhythm: 'We can **SEND** the **SAM**-ple by **AIR**, and it **TAKES** **FIVE** **DAYS**.',
+      orderTip: 'by air = 空运快递；by sea = 海运；it takes five days = 需要五天！',
+      chunks: [
+        { en: 'We can send the sample', zh: '我们可以寄出样品' },
+        { en: 'by air,', zh: '走空运，' },
+        { en: 'and it takes five days.', zh: '大概五天能到。' },
+      ],
+      blocks: [
+        { en: 'We can send', zh: '我们可以寄', role: 'action' },
+        { en: 'the sample', zh: '样品', role: 'what' },
+        { en: 'by air,', zh: '走空运，', role: 'extra' },
+        { en: 'and it takes five days.', zh: '大约五天到。', role: 'time' },
+      ],
+      wordNotes: {
+        air: { zh: '空运(by air)', tip: 'by air 空运，by sea 海运，两个词走天下！' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '向客户要完整的收件地址和联系电话',
+        before: 'Could you send me ',
+        after: '?',
+        slot: 'your full address and phone number',
+        choices: [
+          'your full address and phone number',
+          'your favorite movie and song',
+          'two cups of warm water',
+        ],
+        fullEn: 'Could you send me your full address and phone number?',
+        fullZh: '您能把完整的收件地址和电话发给我吗？',
+      },
+      {
+        sceneZh: '告诉客户寄出后会第一时间把快递单号发给他',
+        before: "I'll send you ",
+        after: ' once it ships.',
+        slot: 'the tracking number',
+        choices: ['the tracking number', 'the breakfast menu', 'the subway map'],
+        fullEn: "I'll send you the tracking number once it ships.",
+        fullZh: '一寄出去我就把快递单号发给您。',
+      },
+      {
+        sceneZh: '解释样费政策：大货下单后样品费全额退还',
+        before: 'The sample fee is fifty dollars, ',
+        after: '.',
+        slot: 'and we return it on bulk orders',
+        choices: [
+          'and we return it on bulk orders',
+          'and it is very sunny today',
+          'and the coffee is too sweet',
+        ],
+        fullEn: 'The sample fee is fifty dollars, and we return it on bulk orders.',
+        fullZh: '样品费是 50 美元，下大货订单时我们会全额退还。',
+      },
+    ],
+    roleplay: {
+      setting: '美国客户 Mark 决定先看实物样品，正在 WhatsApp 上跟你敲定寄样细节！',
+      partner: { name: 'Mark', role: '美国新客户', avatar: '📦' },
+      turns: [
+        {
+          npcEn: 'I want to test two samples first. How fast can I get them in New York?',
+          npcZh: '我想先拿两个样品测测。寄到纽约最快多久能收到？',
+          goalZh: '告诉他空运寄出，大概五天到达',
+          replies: [
+            {
+              en: 'We can send the sample by air, and it takes five days.',
+              zh: '我们可以空运寄样品，大概五天就能到。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'It takes about five days by air to New York.',
+              zh: '空运到纽约大概需要五天左右。',
+              tag: '简洁自然版',
+            },
+          ],
+        },
+        {
+          npcEn: 'Five days is super fast! How much is the sample fee?',
+          npcZh: '五天超快呀！那样品费是多少钱呢？',
+          goalZh: '报出样费并强调大单退还，打消顾虑',
+          replies: [
+            {
+              en: 'The sample fee is fifty dollars, and we return it on bulk orders.',
+              zh: '样品费 50 美元，下大货订单时全额退还给您。',
+              tag: '换词实战',
+            },
+            {
+              en: 'Fifty dollars including air shipping, and we deduct it from your order.',
+              zh: '50 美元包空运费，下单时直接抵扣货款。',
+              tag: '外贸实操版',
+            },
+          ],
+        },
+        {
+          npcEn: 'Sounds fair! I just paid by PayPal. What else do you need from me?',
+          npcZh: '很合理！我刚用 PayPal 付完啦，还需要我提供什么吗？',
+          goalZh: '索要完整地址电话，并承诺发货给单号',
+          replies: [
+            {
+              en: "Could you send me your full address and phone number? I'll send you the tracking number once it ships.",
+              zh: '麻烦发我完整地址和电话？一寄出我就把单号发您。',
+              tag: '换词双连击',
+            },
+            {
+              en: 'Got it! Please send your full address and phone number.',
+              zh: '收到啦！麻烦发一下您的详细地址和电话。',
+              tag: '干脆利落',
+            },
+          ],
+        },
+      ],
+    },
   },
 
   {
-    id: 'trade-hotpot',
-    category: 'trade',
-    type: 'dialogue',
-    emoji: '🌶️',
-    title: '带老外吃中国火锅名场面',
-    subtitle: '教老外涮火锅、提醒好烫、给拿叉子、干杯祝生意兴隆！',
-    duration: '1 分钟',
-    partner: { name: 'Mark', role: '好奇的美国老客户', avatar: '🥢' },
-    turns: [
+    id: 'trade-leadtime',
+    stageId: 'trade_deal',
+    track: 'trade',
+    emoji: '🚢',
+    title: '报大货交期、海空运与付款方式',
+    canDo: '用简单清晰的初中词把定金、生产天数、发货验货全部谈妥',
+    duration: '2-3 分钟',
+    patternFormula: 'Production takes about [天数] after we get [条件].',
+    patternZh: '在收到[定金]后，生产大概需要[天数]。',
+    nativeTip:
+      '老外最怕交期说不清楚！记住外贸护身符句尾「after we get the deposit」（收到定金后开始算生产时间），既保护自己又显得非常规范靠谱。',
+    hero: {
+      en: 'Production takes about ten days after we get the deposit.',
+      zh: '收到定金之后，生产大概需要十天左右。',
+      rhythm: 'Pro-**DUC**-tion **TAKES** a-**BOUT** **TEN** **DAYS** **AF**-ter we get the de-**POS**-it.',
+      orderTip: 'deposit = 定金；production = 生产，这两个词外贸人学会受用一辈子！',
+      chunks: [
+        { en: 'Production takes', zh: '大货生产需要' },
+        { en: 'about ten days', zh: '大约十天左右' },
+        { en: 'after we get the deposit.', zh: '在我们收到定金后。' },
+      ],
+      blocks: [
+        { en: 'Production', zh: '大货生产', role: 'who' },
+        { en: 'takes about ten days', zh: '需要约十天', role: 'time' },
+        { en: 'after we get', zh: '在我们收到', role: 'action' },
+        { en: 'the deposit.', zh: '定金之后。', role: 'what' },
+      ],
+      wordNotes: {
+        production: { zh: '生产/工期', tip: '重音在第二音节 DUC 上' },
+        deposit: { zh: '定金/预付款', tip: '重音在 POS 上，读 di-POZ-it' },
+      },
+    },
+    drills: [
       {
-        partnerLine: {
-          en: 'Whoa! Hot pot! Looks so cool!',
-          zh: '哇塞！这就是火锅呀！看着太酷了！',
-          rhythm: '**WHOA**! **HOT** **POT**! **LOOKS** so **COOL**!',
-          orderTip: '老外第一次见沸腾的火锅都超兴奋！',
-          blocks: [
-            { en: 'Whoa! Hot pot!', zh: '哇！火锅！', role: 'what' },
-            { en: 'Looks so cool!', zh: '看着太酷了！', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: 'Try this side! Not spicy.',
-            zh: '先尝这边清汤！一点都不辣。',
-            rhythm: '**TRY** this **SIDE**! Not **SPI**-cy.',
-            orderTip: '带老外吃鸳鸯锅必备！5 词指清汤锅这边！',
-            blankWord: 'side',
-            blankChoices: ['side', 'size', 'safe'],
-            blocks: [
-              { en: 'Try this side!', zh: '尝尝这边！', role: 'action' },
-              { en: 'Not spicy.', zh: '不辣的。', role: 'extra' },
-            ],
-          },
-          {
-            en: 'Watch out, very hot!',
-            zh: '小心哦，超级烫！',
-            rhythm: '**WATCH** **OUT**, **VER**-y **HOT**!',
-            orderTip: '「Watch out!」= 当心/小心！提醒烫嘴、过马路全靠这 2 词！',
-            blankWord: 'Watch',
-            blankChoices: ['Watch', 'Wait', 'Walk'],
-            blocks: [
-              { en: 'Watch out,', zh: '小心哦，', role: 'action' },
-              { en: 'very hot!', zh: '非常烫！', role: 'what' },
-            ],
-          },
-          {
-            en: 'Any food you do not eat?',
-            zh: '有什么您不吃的东西吗？',
-            rhythm: '**AN**-y **FOOD** you do **NOT** **EAT**?',
-            orderTip: '点菜前 6 个初中词问忌口，超级细心！',
-            blocks: [
-              { en: 'Any food', zh: '有什么菜', role: 'what' },
-              { en: 'you do not eat?', zh: '您不吃的吗？', role: 'action' },
-            ],
-          },
-        ],
+        sceneZh: '告知买家海运时间大概 25 天',
+        before: 'Shipping by sea ',
+        after: '.',
+        slot: 'takes about twenty five days',
+        choices: ['takes about twenty five days', 'is very spicy and hot', 'costs one warm cup'],
+        fullEn: 'Shipping by sea takes about twenty five days.',
+        fullZh: '走海运大概需要二十五天左右。',
       },
       {
-        partnerLine: {
-          en: 'Haha, my chopsticks are slipping!',
-          zh: '哈哈，我的筷子一直在打滑夹不住！',
-          rhythm: 'Ha-ha, my **CHOP**-sticks are **SLIP**-ping!',
-          orderTip: '「chopsticks」= 筷子！经典饭桌搞笑瞬间来啦！',
-          blocks: [
-            { en: 'Haha, my chopsticks', zh: '哈哈，我的筷子', role: 'who' },
-            { en: 'are slipping!', zh: '一直在打滑！', role: 'action' },
-          ],
-        },
-        options: [
-          {
-            en: 'Do you want a fork?',
-            zh: '要不要给您拿把叉子呀？',
-            rhythm: 'Do you **WANT** a **FORK**?',
-            orderTip: '贴心 5 词！fork = 叉子，spoon = 勺子。',
-            blankWord: 'fork',
-            blankChoices: ['fork', 'food', 'four'],
-            blocks: [
-              { en: 'Do you want', zh: '您想要', role: 'action' },
-              { en: 'a fork?', zh: '一把叉子吗？', role: 'what' },
-            ],
-          },
-          {
-            en: 'You are doing great!',
-            zh: '你用得已经很棒啦！（疯狂鼓励）',
-            rhythm: 'You are **DO**-ing **GREAT**!',
-            orderTip: '「You are doing great!」情商拉满 4 词夸奖！',
-            blocks: [
-              { en: 'You are', zh: '你', role: 'who' },
-              { en: 'doing great!', zh: '做得超棒！', role: 'action' },
-            ],
-          },
-          {
-            en: 'Let me show you how!',
-            zh: '我来手把手教你！',
-            rhythm: 'Let me **SHOW** you **HOW**!',
-            orderTip: '5 词拉近距离，氛围瞬间嗨起来！',
-            blocks: [
-              { en: 'Let me', zh: '让我', role: 'action' },
-              { en: 'show you how!', zh: '教你怎么做！', role: 'what' },
-            ],
-          },
+        sceneZh: '讲清楚常规 30% 定金 + 发货前付尾款',
+        before: "Usually it's ",
+        after: ' before shipping.',
+        slot: 'thirty percent deposit and the rest',
+        choices: [
+          'thirty percent deposit and the rest',
+          'one cup of tea and sugar',
+          'two left turns and a bridge',
         ],
+        fullEn: "Usually it's thirty percent deposit and the rest before shipping.",
+        fullZh: '通常是 30% 定金，发货前付清剩余尾款。',
       },
       {
-        partnerLine: {
-          en: 'Yum! Best dinner of my trip!',
-          zh: '太香了！这趟旅行最好吃的一顿晚饭！',
-          rhythm: '**YUM**! **BEST** **DIN**-ner of my **TRIP**!',
-          orderTip: '客户吃嗨了，准备举杯敬酒啦！',
-          blocks: [
-            { en: 'Yum!', zh: '太美味啦！', role: 'extra' },
-            { en: 'Best dinner of my trip!', zh: '这趟最好吃的晚饭！', role: 'what' },
-          ],
-        },
-        options: [
-          {
-            en: 'Cheers! To our business!',
-            zh: '干杯！祝咱们生意红火！',
-            rhythm: '**CHEERS**! To our **BUS**-i-ness!',
-            orderTip: '外贸饭局必背 4 词敬酒词：「Cheers! To our business!」，全场欢呼！',
-            blankWord: 'Cheers',
-            blankChoices: ['Cheers', 'Checks', 'Chairs'],
-            blocks: [
-              { en: 'Cheers!', zh: '干杯！', role: 'action' },
-              { en: 'To our business!', zh: '敬咱们的生意！', role: 'what' },
-            ],
-          },
-          {
-            en: 'Glad you love it!',
-            zh: '太开心您喜欢吃！',
-            rhythm: '**GLAD** you **LOVE** it!',
-            orderTip: '4 词热情回应夸赞！',
-            blocks: [
-              { en: 'Glad', zh: '真高兴', role: 'who' },
-              { en: 'you love it!', zh: '您喜欢它！', role: 'action' },
-            ],
-          },
-          {
-            en: 'Eat more! Dinner is on me.',
-            zh: '多吃点！今晚这顿我请客。',
-            rhythm: '**EAT** **MORE**! **DIN**-ner is on **ME**.',
-            orderTip: '「on me」= 算我的/我请客！帅气又地道！',
-            blocks: [
-              { en: 'Eat more!', zh: '多吃点！', role: 'action' },
-              { en: 'Dinner is on me.', zh: '晚饭我请客。', role: 'who' },
-            ],
-          },
-        ],
-      },
-      {
-        partnerLine: {
-          en: 'Thanks for a fun night! Flying home tomorrow.',
-          zh: '谢谢这么开心的一晚！明天我就飞回家啦。',
-          rhythm: '**THANKS** for a **FUN** **NIGHT**! **FLY**-ing **HOME** to-**MOR**-row.',
-          orderTip: '客户明天回国，送上最暖心的一句送别！',
-          blocks: [
-            { en: 'Thanks for a fun night!', zh: '谢谢开心的一晚！', role: 'extra' },
-            { en: 'Flying home tomorrow.', zh: '明天飞回家。', role: 'time' },
-          ],
-        },
-        options: [
-          {
-            en: 'Have a safe flight home!',
-            zh: '祝您平安飞回家！',
-            rhythm: 'Have a **SAFE** **FLIGHT** **HOME**!',
-            orderTip: '送机经典 5 词金句！',
-            blocks: [
-              { en: 'Have a', zh: '祝您有趟', role: 'action' },
-              { en: 'safe flight home!', zh: '平安的归途！', role: 'what' },
-            ],
-          },
-          {
-            en: 'Text me when you land!',
-            zh: '落地记得给我发个消息！',
-            rhythm: '**TEXT** me when you **LAND**!',
-            orderTip: '5 词暖心收尾，变身铁杆老客户！',
-            blocks: [
-              { en: 'Text me', zh: '发消息告诉我', role: 'action' },
-              { en: 'when you land!', zh: '当你落地时！', role: 'time' },
-            ],
-          },
-          {
-            en: 'Welcome back anytime, Mark!',
-            zh: '随时欢迎再来玩，Mark！',
-            rhythm: '**WEL**-come **BACK** **AN**-y-time, **MARK**!',
-            orderTip: '热情邀约下次再来！',
-            blocks: [
-              { en: 'Welcome back', zh: '欢迎回来', role: 'action' },
-              { en: 'anytime, Mark!', zh: '随时，Mark！', role: 'time' },
-            ],
-          },
-        ],
+        sceneZh: '主动给足安全感：发货前会拍照片和视频确认',
+        before: 'We will ',
+        after: ' before we ship.',
+        slot: 'take photos and videos',
+        choices: ['take photos and videos', 'order fried noodles', 'take a quick nap'],
+        fullEn: 'We will take photos and videos before we ship.',
+        fullZh: '我们在发货前会拍照片和视频给您确认。',
       },
     ],
+    roleplay: {
+      setting: '美国客户 Mark 收到样品非常满意，马上要下 500 件大单，正跟你确认交期和付款！',
+      partner: { name: 'Mark', role: '准备下单的老外', avatar: '💼' },
+      turns: [
+        {
+          npcEn: 'We loved the samples! If we order five hundred pieces, how long is production?',
+          npcZh: '我们超满意样品！如果订 500 件，生产周期要多久？',
+          goalZh: '清楚报出收到定金后 10 天左右做好',
+          replies: [
+            {
+              en: 'Production takes about ten days after we get the deposit.',
+              zh: '收到定金后，生产大概需要十天左右。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Great! Production takes ten days, and shipping by sea takes about twenty five days.',
+              zh: '太好了！生产 10 天，海运大概 25 天左右。',
+              tag: '交期航期一次讲清',
+            },
+          ],
+        },
+        {
+          npcEn: 'Got it! And how does payment work for a first big order?',
+          npcZh: '明白！那首次下大单的付款方式是怎么安排的？',
+          goalZh: '清晰说明 30% 定金 + 发货前尾款',
+          replies: [
+            {
+              en: "Usually it's thirty percent deposit and the rest before shipping.",
+              zh: '通常是 30% 定金，发货前付清尾款。',
+              tag: '换词实战',
+            },
+            {
+              en: 'Thirty percent to start production, and seventy percent before we ship.',
+              zh: '30% 启动生产，70% 发货前结清。',
+              tag: '清晰直白版',
+            },
+          ],
+        },
+        {
+          npcEn: 'Okay, can I check the quality before paying the final balance?',
+          npcZh: '好的，付尾款前我能先确认一下大货品质吗？',
+          goalZh: '爽快承诺发货前拍实拍图和视频验收',
+          replies: [
+            {
+              en: 'Of course! We will take photos and videos before we ship.',
+              zh: '当然可以！我们发货前会拍照片和视频给您验收。',
+              tag: '换词实战',
+            },
+            {
+              en: 'Yes! We check every piece and send you videos first.',
+              zh: '没问题！我们逐件质检，先发视频给您看。',
+              tag: '信任感拉满',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
+    id: 'trade-delay',
+    stageId: 'trade_deal',
+    track: 'trade',
+    emoji: '🔧',
+    title: '货期延期或小插曲，稳住客户心',
+    canDo: '掌握「先道歉 + 讲清正在解决 + 给新节点」的外贸危机公关公式',
+    duration: '2-3 分钟',
+    patternFormula: 'Sorry for the delay. We are [当前动作] and will [解决承诺].',
+    patternZh: '抱歉耽误了。我们正在[处理]，并会在[时间]搞定。',
+    nativeTip:
+      '真实做外贸，工厂排期忙或物流晚两天太正常了。老外最讨厌你藏着不说；只要第一时间主动亮出「Sorry for the delay + 我们正在处理 + 明确新发货日」，客户反而更信任你！',
+    hero: {
+      en: 'Sorry for the delay. We are checking it now and will ship Friday.',
+      zh: '抱歉耽误了。我们正在加紧核查，周五一定发出。',
+      rhythm: '**SOR**-ry for the de-**LAY**. We are **CHECK**-ing it **NOW** and will **SHIP** **FRI**-day.',
+      orderTip: 'delay = 延迟/耽误，配 Sorry for... 瞬间把客户火气降一半！',
+      chunks: [
+        { en: 'Sorry for the delay.', zh: '非常抱歉耽误了。' },
+        { en: 'We are checking it now', zh: '我们现在正在加紧核查' },
+        { en: 'and will ship Friday.', zh: '周五一定发货。' },
+      ],
+      blocks: [
+        { en: 'Sorry for the delay.', zh: '抱歉耽误了。', role: 'extra' },
+        { en: 'We are checking it now', zh: '我们正在核查', role: 'action' },
+        { en: 'and will ship', zh: '并会发货', role: 'action' },
+        { en: 'Friday.', zh: '在周五。', role: 'time' },
+      ],
+      wordNotes: {
+        delay: { zh: '延期/耽误', tip: '重音在后面 LAY，读 di-LAY' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '工厂太忙，但你已经帮客户把订单插队加急了',
+        before: 'Sorry for the delay. ',
+        after: '.',
+        slot: 'We pushed your order up',
+        choices: ['We pushed your order up', 'We went to the park', 'We bought new shoes'],
+        fullEn: 'Sorry for the delay. We pushed your order up.',
+        fullZh: '抱歉耽误了，我们已经帮您把订单优先往前排了。',
+      },
+      {
+        sceneZh: '收到货发现少了小配件，大方免费立刻补发',
+        before: 'No worries, ',
+        after: ' right away.',
+        slot: 'we will send new parts for free',
+        choices: [
+          'we will send new parts for free',
+          'we will drink cold latte',
+          'we will close the door',
+        ],
+        fullEn: 'No worries, we will send new parts for free right away.',
+        fullZh: '别担心，我们马上免费给您补发新配件。',
+      },
+      {
+        sceneZh: '向客户承诺每天同步进展，直到稳稳签收',
+        before: 'I will ',
+        after: ' until it arrives.',
+        slot: 'keep you updated every day',
+        choices: [
+          'keep you updated every day',
+          'walk to the subway station',
+          'eat hot pot every night',
+        ],
+        fullEn: 'I will keep you updated every day until it arrives.',
+        fullZh: '我会每天跟您同步进展，直到货稳稳送到。',
+      },
+    ],
+    roleplay: {
+      setting: '英国买家 Hannah 急着赶促销，发消息问怎么还没看到发货通知，你沉着稳住她！',
+      partner: { name: 'Hannah', role: '焦急催单的买家', avatar: '⏰' },
+      turns: [
+        {
+          npcEn: 'Hi! My order was supposed to ship yesterday. Is everything okay?',
+          npcZh: '你好！我的订单原本昨天发货的，现在一切还好吗？',
+          goalZh: '先诚恳道歉，讲清正在处理并给出明确发货日',
+          replies: [
+            {
+              en: 'Sorry for the delay. We are checking it now and will ship Friday.',
+              zh: '抱歉耽误了。我们正在核查，周五一定发出。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Sorry for the delay. We pushed your order up and it ships Friday.',
+              zh: '抱歉耽误了！我们已经帮您加急插队，周五就发。',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'Okay, I really need it for my sale next month. Please watch it closely!',
+          npcZh: '好吧，我下个月大促急着用，麻烦一定盯紧一点！',
+          goalZh: '承诺每天同步进度，并寄出就发单号',
+          replies: [
+            {
+              en: 'Of course! I will keep you updated every day until it arrives.',
+              zh: '必须的！我会每天给您同步进度，直到稳稳送达。',
+              tag: '换词实战',
+            },
+            {
+              en: "Don't worry, I'll send you the tracking number once it ships.",
+              zh: '别担心，一发货我马上把单号发您。',
+              tag: '复现第17课单号句',
+            },
+          ],
+        },
+        {
+          npcEn: 'Thank you for being so honest and quick! That makes me feel much better.',
+          npcZh: '谢谢你这么坦诚又响应及时！听你这么说我踏实多了。',
+          goalZh: '温柔感谢客户的理解与信任',
+          replies: [
+            {
+              en: 'Thank you for understanding! We really care about your order.',
+              zh: '感谢您的理解！我们非常重视您的每一笔订单。',
+              tag: '高情商稳客',
+            },
+            {
+              en: 'Anytime! I will message you again tomorrow morning.',
+              zh: '随时呀！明天早上我再给您同步最新进展。',
+              tag: '靠谱闭环',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
+    id: 'trade-dinner',
+    stageId: 'trade_deal',
+    track: 'trade',
+    emoji: '🌶️',
+    title: '招待老外客户吃火锅，聊出大单',
+    canDo: '从推荐中国菜、问忌口、递叉子到举杯祝贺，饭桌轻松拿捏',
+    duration: '2-3 分钟',
+    patternFormula: 'Have you tried [美食] before? Let me [贴心招待].',
+    patternZh: '您以前尝过[美食]吗？让我帮您[点菜/安排]。',
+    nativeTip:
+      '外贸大单一半都在饭桌上成交！老外来中国最期待吃地道美食，用「Have you tried... before?」一秒破冰，再贴心问辣度、要不要叉子，合作感情瞬间升温！',
+    hero: {
+      en: 'Have you tried Chinese hot pot before? Let me order for you.',
+      zh: '您以前吃过中国火锅吗？让我来帮您点菜吧。',
+      rhythm: 'Have you **TRIED** Chi-**NESE** **HOT** **POT** be-**FORE**? Let me **OR**-der for you.',
+      orderTip: 'Have you tried... before? 不仅能聊美食，聊城市、聊产品都能用来热场！',
+      chunks: [
+        { en: 'Have you tried', zh: '您以前尝过' },
+        { en: 'Chinese hot pot before?', zh: '中国火锅吗？' },
+        { en: 'Let me order for you.', zh: '让我来帮您点吧。' },
+      ],
+      blocks: [
+        { en: 'Have you tried', zh: '您试过', role: 'action' },
+        { en: 'Chinese hot pot', zh: '中国火锅', role: 'what' },
+        { en: 'before?', zh: '以前吗？', role: 'time' },
+        { en: 'Let me order for you.', zh: '让我帮您点。', role: 'action' },
+      ],
+      wordNotes: {
+        tried: { zh: '尝过/试过', tip: 'Have you tried...? 饭桌破冰第一句！' },
+      },
+    },
+    drills: [
+      {
+        sceneZh: '点鸳鸯锅前贴心问客户能不能吃辣',
+        before: 'Do you eat spicy food, or ',
+        after: '?',
+        slot: 'do you prefer mild',
+        choices: ['do you prefer mild', 'do you sell boxes', 'are you at work'],
+        fullEn: 'Do you eat spicy food, or do you prefer mild?',
+        fullZh: '您吃辣吗，还是更喜欢清淡不辣的？',
+      },
+      {
+        sceneZh: '提醒刚捞出来的肉很烫，顺便问要不要换叉子',
+        before: "Careful, it's super hot! ",
+        after: '?',
+        slot: 'Would you like a fork instead',
+        choices: [
+          'Would you like a fork instead',
+          'Where is the hotel elevator',
+          'What is your target price',
+        ],
+        fullEn: "Careful, it's super hot! Would you like a fork instead?",
+        fullZh: '小心，超级烫哦！您要不要换一把叉子？',
+      },
+      {
+        sceneZh: '举杯祝老客户此行愉快、合作大卖',
+        before: 'Cheers! ',
+        after: '!',
+        slot: "Here's to a great trip and more orders",
+        choices: [
+          "Here's to a great trip and more orders",
+          'Please write your address down',
+          'My phone battery is dead',
+        ],
+        fullEn: "Cheers! Here's to a great trip and more orders!",
+        fullZh: '干杯！祝您此行愉快，咱们合作大卖！',
+      },
+    ],
+    roleplay: {
+      setting: '美国老客户 Mark 远道来看厂，你带他去吃正宗鸳鸯火锅，一边涮肉一边巩固大单！',
+      partner: { name: 'Mark', role: '来华看厂的美国老客户', avatar: '🥢' },
+      turns: [
+        {
+          npcEn: 'Whoa! Look at this boiling pot in the middle of the table! So cool!',
+          npcZh: '哇塞！看桌子中间这个咕嘟冒泡的锅！太酷了吧！',
+          goalZh: '热情破冰，问他以前吃过火锅没并主动帮他点菜',
+          replies: [
+            {
+              en: 'Have you tried Chinese hot pot before? Let me order for you.',
+              zh: '您以前吃过中国火锅吗？让我来帮您点菜吧。',
+              tag: '今日主角骨架',
+            },
+            {
+              en: 'Welcome to China! Do you eat spicy food, or do you prefer mild?',
+              zh: '欢迎来中国！您吃辣吗，还是更喜欢不辣的清汤？',
+              tag: '换词实战',
+            },
+          ],
+        },
+        {
+          npcEn: 'First time! I can handle a little spice, and I am still learning chopsticks, haha.',
+          npcZh: '第一次吃！微辣我可以，不过筷子我还在学呢哈哈。',
+          goalZh: '贴心照顾他，提醒很烫并问需不需要拿把叉子',
+          replies: [
+            {
+              en: "Careful, it's super hot! Would you like a fork instead?",
+              zh: '小心超级烫哦！您要不要换一把叉子？',
+              tag: '换词实战',
+            },
+            {
+              en: 'Haha, no rush! Try this clear side first, it is not spicy.',
+              zh: '哈哈不急！先尝这边清汤，一点都不辣。',
+              tag: '体贴招待',
+            },
+          ],
+        },
+        {
+          npcEn: 'Mmm, this beef is amazing! Thank you for taking such good care of me.',
+          npcZh: '嗯～这牛肉绝了！谢谢你这么用心招待我。',
+          goalZh: '举杯干杯，祝此行愉快、以后订单源源不断',
+          replies: [
+            {
+              en: "Cheers! Here's to a great trip and more orders!",
+              zh: '干杯！祝您此行愉快，咱们合作大卖！',
+              tag: '换词实战',
+            },
+            {
+              en: 'Cheers! So happy to work with you, Mark.',
+              zh: '干杯！超开心能和您合作，Mark。',
+              tag: '温暖收尾',
+            },
+          ],
+        },
+      ],
+    },
   },
 ];
+
+// Export SCENARIOS alias if any legacy helper imports it
+export const SCENARIOS = UNITS;

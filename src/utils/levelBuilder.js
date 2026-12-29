@@ -1,51 +1,15 @@
-// SoftSpeak v5.0 — Duolingo 4-Angle Single-Hero Drill + Liulishuo Blind Recall + Ebbinghaus Warm-up!
-// Each 1-minute stage focuses deeply on ONE hilarious/practical hero sentence so you ACTUALLY remember it:
-//   [Optional Step 0] 🧠 遗忘曲线闪回 (10s blind recall of a due Ebbinghaus card from 1/3/7 days ago!)
-//   Step 1: 🎧 听音认脸熟 (Listen & pick meaning of the Hero Phrase)
-//   Step 2: 🧱 积木拼这句 (Build the EXACT SAME Hero Phrase with color Lego blocks!)
-//   Step 3: ⚡ 闪电填空 OR 🙈 遮字掏出来 (Active recall on the EXACT SAME Hero Phrase!)
-//   Step 4: 🎭 小剧场实战演出来 (NPC speaks setup -> YOU fire back the EXACT SAME Hero Phrase!)
+// SoftSpeak v6.0 — Science-Backed 5-Step Speaking Loop Builder
+// Integrates:
+//   [Optional Step 0] 🧠 遗忘曲线闪回 (Ebbinghaus 1d→3d→7d→15d→30d)
+//   Step 1: 💡 10 秒地道点拨 + 意群分段跟读 (Babbel Native Logic + Liulishuo Chunk Shadowing)
+//   Step 2: ⚡ 万能换词连击 ×3 (Speak Signature Pattern Substitution Drills)
+//   Step 3: 🧱 语序肌肉拼图 (Duolingo Color-Role Chunk Ordering)
+//   Step 4: 🙈 脱稿预期提取 (Pimsleur Anticipation Recall + 2-Word Rescue Peek)
+//   Step 5: 🎭 3 轮真实情景追问实战 (Speak Multi-Turn Roleplay + SpeakGuru Rescue Hints)
 
-import { SCENARIOS } from '../data/curriculum';
+import { STAGES, UNITS } from '../data/curriculum';
 
-export const CHAPTERS = [
-  {
-    id: 'vibe',
-    num: 1,
-    title: '美剧高频嘴替',
-    subtitle: '2~4 个简单词演活美剧主角，开口超带感',
-    emoji: '🎭',
-    color: '#FDF2D7',
-    accent: '#9A6314',
-  },
-  {
-    id: 'mood',
-    num: 2,
-    title: '摸鱼、吃货与吃瓜',
-    subtitle: '打工人自救、减肥破功、闺蜜吃瓜，句句有梗',
-    emoji: '🦥',
-    color: '#FBE9DC',
-    accent: '#C7693F',
-  },
-  {
-    id: 'street',
-    num: 3,
-    title: '逛街剁手 & 旅游救急',
-    subtitle: '社恐逛街、手机没电、找厕所去冰，真能救命',
-    emoji: '🛍️',
-    color: '#E8F3EC',
-    accent: '#3B7254',
-  },
-  {
-    id: 'trade',
-    num: 4,
-    title: '外贸名场面小剧场',
-    subtitle: '展会留客、老外砍价反杀、带老外吃中国火锅！',
-    emoji: '🌍',
-    color: '#E6F1FA',
-    accent: '#2D6086',
-  },
-];
+export const CHAPTERS = STAGES;
 
 function deterministicShuffle(arr, seedStr) {
   const copy = [...arr];
@@ -64,95 +28,20 @@ function deterministicShuffle(arr, seedStr) {
   return copy;
 }
 
-const DISTRACTOR_ZH = [
-  '我手机彻底没电关机了！',
-  '减肥明天再开始！',
-  '这可不怪我！',
-  '咖啡真是救了我一命！',
-  '快拿走我的钱，我要买！',
-  '不是吧，真的假的？',
-  '哈哈，您这砍价要我命啦！',
-  '小心哦，超级烫！',
-  '干杯！祝咱们生意红火！',
-  '我就随便逛逛，谢谢！',
-  '成交！握手一言为定！',
-  '现在到周五了吗？',
-  '送您一个免费小礼物！',
-  '祝您平安飞回家！',
-  '你可以的，冲呀！',
-  '小事一桩别在意！',
-];
-
-function buildDistractors(correctZh, seedStr) {
-  const pool = DISTRACTOR_ZH.filter((d) => d !== correctZh && !correctZh.includes(d.slice(0, 3)));
-  const shuffled = deterministicShuffle(pool, seedStr);
-  return deterministicShuffle(
-    [
-      { text: correctZh, correct: true },
-      { text: shuffled[0], correct: false },
-      { text: shuffled[1], correct: false },
-    ],
-    `${seedStr}-opts`
-  );
-}
-
-/**
- * Extract 1-Minute Single-Hero Stages directly from SCENARIOS (100% existing studio MP3s!)
- */
-function buildOrderedHeroStages() {
-  const stages = [];
-
-  for (const ch of CHAPTERS) {
-    const chScenarios = SCENARIOS.filter((s) => s.category === ch.id);
-    for (const sc of chScenarios) {
-      if (sc.type === 'phrases') {
-        // Each standout phrase becomes its own 1-minute mastery stage!
-        (sc.phrases || []).slice(0, 3).forEach((p, idx) => {
-          stages.push({
-            id: `${sc.id}__h${idx}`,
-            category: sc.category,
-            emoji: sc.emoji,
-            title: `${p.zh.replace(/[！!。?？]+$/, '')}`,
-            subtitle: p.context || sc.subtitle,
-            duration: '1 分钟',
-            hero: { ...p, id: `${sc.id}__h${idx}`, emoji: sc.emoji },
-            partner: { name: 'Mia', role: '美剧陪演搭子', avatar: '🎭' },
-            partnerLine: null,
-            useFillBlank: idx % 2 === 0 && Boolean(p.blankWord),
-          });
-        });
-      } else {
-        // Pick the 3 punchiest turns from each dialogue skit -> each turn's hero reply is 1 focused 1-min stage!
-        const turns = sc.turns || [];
-        const pickIndices = [0, 1, 2, 3].filter((i) => turns[i]);
-        pickIndices.slice(0, 3).forEach((tIdx) => {
-          const turn = turns[tIdx];
-          const heroOpt = turn.options[0];
-          if (!heroOpt) return;
-          stages.push({
-            id: `${sc.id}__t${tIdx}`,
-            category: sc.category,
-            emoji: sc.emoji,
-            title: `${sc.title.split('·')[0].trim()} · ${heroOpt.zh.replace(/[！!。?？]+$/, '')}`,
-            subtitle: `学会这一句「${heroOpt.zh}」，4 步彻底刻进嘴里！`,
-            duration: '1 分钟',
-            hero: { ...heroOpt, id: `${sc.id}__t${tIdx}`, emoji: sc.emoji },
-            partner: sc.partner,
-            partnerLine: turn.partnerLine,
-            useFillBlank: tIdx % 2 === 1 && Boolean(heroOpt.blankWord),
-          });
-        });
-      }
-    }
-  }
-
-  return stages.map((st, idx) => ({
-    ...st,
-    levelNumber: idx + 1,
-  }));
-}
-
-export const ORDERED_LEVELS = buildOrderedHeroStages();
+export const ORDERED_LEVELS = UNITS.map((unit, idx) => ({
+  ...unit,
+  category: unit.stageId,
+  levelNumber: idx + 1,
+  hero: {
+    ...unit.hero,
+    id: unit.id,
+    emoji: unit.emoji,
+    patternFormula: unit.patternFormula,
+    patternZh: unit.patternZh,
+    nativeTip: unit.nativeTip,
+    drills: unit.drills || [],
+  },
+}));
 
 export function getLevelById(id) {
   return ORDERED_LEVELS.find((l) => l.id === id) || ORDERED_LEVELS[0];
@@ -164,9 +53,6 @@ export function getNextLevel(currentId) {
   return ORDERED_LEVELS[idx + 1];
 }
 
-/**
- * Build the 4-Step Single-Hero Mastery Loop (+ optional Step 0 Ebbinghaus SRS flashback!)
- */
 export function buildLevelChallenges(level, dueSrsCard = null) {
   if (!level || !level.hero) return [];
   const hero = level.hero;
@@ -180,73 +66,73 @@ export function buildLevelChallenges(level, dueSrsCard = null) {
       isSrsReview: true,
       srsStage: dueSrsCard.stage || 1,
       badge: '🧠 遗忘曲线闪回 · 10 秒热身',
-      prompt: '布丁掐指一算，这句刚好到遗忘点啦！看中文还能在脑子里想出来吗？',
+      prompt: '布丁掐指一算，这句刚好到遗忘点啦！遮住英文还能自己掏出来吗？',
       item: dueSrsCard,
     });
   }
 
-  // Step 1: Listen & Pick meaning (Input — recognize the hero phrase)
+  // Step 1: 10s Native Logic Tip + Chunked Shadowing (Babbel + Liulishuo)
   challenges.push({
     id: `${level.id}-s1`,
-    kind: 'listen_pick',
-    badge: '🎧 第 1 步 · 先认脸熟',
-    prompt: hero.context || '先听一遍今天的主角神句，猜猜它有多好玩！',
+    kind: 'pattern_shadow',
+    badge: '💡 第 1 步 · 10 秒点拨 & 意群跟读',
+    prompt: level.canDo || '先看懂这套万能骨架，再分段跟着外教顺一遍嘴',
+    patternFormula: level.patternFormula,
+    patternZh: level.patternZh,
+    nativeTip: level.nativeTip,
     item: hero,
-    choices: buildDistractors(hero.zh, `${level.id}-s1`),
   });
 
-  // Step 2: Lego Word-Order Puzzle (Semi-output — build THAT SAME hero phrase!)
+  // Step 2: Speak-style Pattern Substitution Drill ×3
+  const drills = (level.drills || []).map((d, dIdx) => ({
+    ...d,
+    choices: deterministicShuffle(d.choices || [], `${level.id}-drill-${dIdx}`),
+  }));
+  challenges.push({
+    id: `${level.id}-s2`,
+    kind: 'pattern_drill',
+    badge: '⚡ 第 2 步 · 万能换词连击 ×3',
+    prompt: '抓住刚才的骨架！连续换 3 个真实场景词，学 1 句顶 4 句',
+    patternFormula: level.patternFormula,
+    drills,
+    item: hero,
+  });
+
+  // Step 3: Tactile Lego Word-Order Puzzle
   const blocks =
     hero.blocks && hero.blocks.length >= 2
       ? hero.blocks
       : hero.en.split(/\s+/).map((w) => ({ en: w, zh: '', role: 'action' }));
   challenges.push({
-    id: `${level.id}-s2`,
+    id: `${level.id}-s3`,
     kind: 'lego_build',
-    badge: '🧱 第 2 步 · 亲手拼这句',
-    prompt: '还是刚才这句！咔哒咔哒按顺序拼出来，语序立刻刻进脑子',
+    badge: '🧱 第 3 步 · 语序肌肉拼图',
+    prompt: '按英语自然语序把今天的主角骨架拼出来，彻底告别中式倒装',
     item: { ...hero, blocks },
     tiles: deterministicShuffle(
       blocks.map((b, i) => ({ ...b, tileId: `t-${i}` })),
-      `${level.id}-s2`
+      `${level.id}-s3`
     ),
   });
 
-  // Step 3: Active Recall (Liulishuo Blind Recall OR Duolingo Lightning Fill-Blank on THAT SAME phrase!)
-  if (level.useFillBlank && hero.blankWord && hero.blankChoices) {
-    const escaped = hero.blankWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const masked = hero.en.replace(new RegExp(`\\b${escaped}\\b`, 'i'), '_____');
-    challenges.push({
-      id: `${level.id}-s3`,
-      kind: 'fill_blank',
-      badge: '⚡ 第 3 步 · 挖空考考你',
-      prompt: '把最灵魂的那个词挖掉啦，凭刚才的记忆秒填回去！',
-      item: hero,
-      maskedEn: masked,
-      answer: hero.blankWord,
-      options: deterministicShuffle(hero.blankChoices, `${level.id}-s3`),
-    });
-  } else {
-    challenges.push({
-      id: `${level.id}-s3`,
-      kind: 'blind_recall',
-      badge: '🙈 第 3 步 · 遮字掏出来',
-      prompt: '把英文遮起来啦！看中文在脑子里回想 2 秒，看能不能自己掏出来',
-      item: hero,
-    });
-  }
-
-  // Step 4: Live Skit Dubbing / Output (Use THAT SAME hero phrase in real action!)
+  // Step 4: Pimsleur Anticipation Blind Recall
   challenges.push({
     id: `${level.id}-s4`,
-    kind: 'gentle_speak',
-    badge: '🎭 第 4 步 · 小剧场用掉它！',
-    prompt: level.partnerLine
-      ? `${level.partner.name} 刚说完话！把你刚练熟的这句甩回去（录音/开麦/默读都行）`
-      : '已经练了 3 遍超熟啦！轻轻演一遍这句台词，立刻盖上今日印章 ☕',
+    kind: 'blind_recall',
+    badge: '🙈 第 4 步 · 脱稿预期提取',
+    prompt: '模拟真实开口！不看英文，先自己停 2 秒在脑子里把这句话“掏”出来',
     item: hero,
-    partner: level.partnerLine ? level.partner : null,
-    partnerLine: level.partnerLine || null,
+  });
+
+  // Step 5: Speak-style 3-Turn Connected Real-Life Roleplay + SpeakGuru Rescue Hints
+  challenges.push({
+    id: `${level.id}-s5`,
+    kind: 'multi_roleplay',
+    badge: '🎭 第 5 步 · 3 轮真实追问实战',
+    prompt: level.roleplay?.setting || '进入真实多轮对话！老外会顺着你的话追问哦',
+    partner: level.roleplay?.partner || { name: 'Mia', role: '对话搭子', avatar: '💬' },
+    turns: level.roleplay?.turns || [],
+    item: hero,
   });
 
   return challenges;

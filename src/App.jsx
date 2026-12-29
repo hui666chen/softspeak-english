@@ -268,7 +268,7 @@ export default function App() {
             <div className="brand-icon">🐶</div>
             <div>
               <div className="brand-title">暖语手账</div>
-              <div className="brand-sub">每天 1 分钟 · 两人专属口语打卡</div>
+              <div className="brand-sub">每天 2 分钟 · 日常 & 外贸科学开口</div>
             </div>
           </div>
 

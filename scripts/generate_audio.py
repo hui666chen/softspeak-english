@@ -1,7 +1,6 @@
 import asyncio
 import hashlib
 import json
-import os
 import re
 from pathlib import Path
 import edge_tts
@@ -37,9 +36,20 @@ def hash_name(voice: str, text: str) -> str:
     return f"{h}.mp3"
 
 
+def extract_js_string_values(text: str, field_pattern: str):
+    out = []
+    # Match single-quoted or double-quoted JS string literals with escaped quotes
+    pat = re.compile(rf"(?:{field_pattern}):\s*(?:'((?:\\.|[^'\\])*)'|\"((?:\\.|[^\"\\])*)\")")
+    for m in pat.finditer(text):
+        raw = m.group(1) if m.group(1) is not None else m.group(2)
+        if raw:
+            out.append(raw.replace(r"\'", "'").replace(r'\"', '"'))
+    return out
+
+
 def collect_items():
-    """Extract all partner lines, user options, golden phrases, Lego blocks, starter reviews, and dictionary words."""
-    tasks = {}  # (voice, clean_text) -> filename
+    """Extract all v6.0 hero sentences, chunks, Lego blocks, drills, 3-turn roleplay lines, starter reviews, and dictionary words."""
+    tasks = {}  # (voice, norm_key) -> (clean_text, filename)
 
     def add(text: str, voice: str = DEFAULT_VOICE):
         clean = re.sub(r"\s+", " ", text.replace("**", "").strip())
@@ -51,23 +61,17 @@ def collect_items():
 
     curr_txt = (ROOT / "src" / "data" / "curriculum.js").read_text(encoding="utf-8")
 
-    # Detect partner names by splitting on scenario blocks
-    # Also extract every `en: '...'` in curriculum.js & storage.js for DEFAULT_VOICE
-    # and specifically tag partnerLine with partner voice
-    scenarios_raw = re.split(r"(?=\{\s*id:\s*'(?:vibe|mood|street|trade|daily|life|short|work)-)", curr_txt)
-    for chunk in scenarios_raw[1:]:
+    # Split per unit block so each unit's NPC lines get their own partner voice
+    units_raw = re.split(r"(?=\{\s*id:\s*'(?:armor|life|travel|social|trade)-)", curr_txt)
+    for chunk in units_raw[1:]:
         pm = re.search(r"partner:\s*\{\s*name:\s*'([^']+)'", chunk)
         p_voice = PARTNER_VOICES.get(pm.group(1), DEFAULT_VOICE) if pm else DEFAULT_VOICE
 
-        # Partner lines
-        for m in re.finditer(r"partnerLine:\s*\{[\s\S]*?en:\s*(['\"])(.*?)\1", chunk):
-            s = m.group(2).replace(r"\'", "'")
+        for s in extract_js_string_values(chunk, "npcEn"):
             add(s, p_voice)
             add(s, DEFAULT_VOICE)
 
-        # All other `en:` strings (options, phrases, Lego blocks)
-        for m in re.finditer(r"en:\s*(['\"])(.*?)\1", chunk):
-            s = m.group(2).replace(r"\'", "'")
+        for s in extract_js_string_values(chunk, "en|fullEn"):
             add(s, DEFAULT_VOICE)
 
     # Starter review sentences & FreeChat starter lines
@@ -76,11 +80,10 @@ def collect_items():
         if not p.exists():
             continue
         txt = p.read_text(encoding="utf-8")
-        for m in re.finditer(r"(?:en|starterEn|replyEn|polishedEn):\s*(['\"])(.*?)\1", txt):
-            s = m.group(2).replace(r"\'", "'")
+        for s in extract_js_string_values(txt, "en|starterEn|replyEn|polishedEn"):
             add(s, DEFAULT_VOICE)
 
-    # All 420 single words from wordDict.js
+    # All single words from wordDict.js
     wd_txt = (ROOT / "src" / "data" / "wordDict.js").read_text(encoding="utf-8")
     for m in re.finditer(r"^\s*(?:'([^']+)'|\"([^\"]+)\"|([a-z0-9_-]+)):\s*\{", wd_txt, re.M | re.I):
         w = m.group(1) or m.group(2) or m.group(3)
@@ -93,7 +96,7 @@ def collect_items():
     return tasks
 
 
-async def synth_one(sem, voice: str, text: str, out_path: Path, retries: int = 3):
+async def synth_one(sem, voice: str, text: str, out_path: Path, retries: int = 4):
     if out_path.exists() and out_path.stat().st_size > 400:
         return True
     async with sem:
@@ -107,7 +110,7 @@ async def synth_one(sem, voice: str, text: str, out_path: Path, retries: int = 3
                 if attempt == retries - 1:
                     print(f"FAIL [{voice}] {text!r}: {e}")
                     return False
-                await asyncio.sleep(0.8 * (attempt + 1))
+                await asyncio.sleep(0.9 * (attempt + 1))
     return False
 
 
@@ -128,7 +131,6 @@ async def main():
     ok_count = sum(1 for r in results if r)
     print(f"Synthesized {ok_count}/{len(results)} clips successfully.")
 
-    # Build compact JS lookup map & prune unused old audio clips
     default_map = {}
     partner_map = {}
     used_files = set()

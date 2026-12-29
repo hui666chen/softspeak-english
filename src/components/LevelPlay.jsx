@@ -15,6 +15,10 @@ import {
   Flame,
   Eye,
   Brain,
+  Check,
+  Sparkles,
+  Send,
+  LifeBuoy,
 } from 'lucide-react';
 import { buildLevelChallenges, getNextLevel } from '../utils/levelBuilder';
 import { calcCurrentStreak } from '../utils/storage';
@@ -57,6 +61,12 @@ function renderRhythm(rhythmText) {
   );
 }
 
+function getPeekWords(en = '') {
+  const words = en.trim().split(/\s+/);
+  if (words.length <= 2) return `${words[0] || ''} ...`;
+  return `${words.slice(0, 2).join(' ')} ...`;
+}
+
 const CONFETTI_COLORS = ['#E88A5E', '#6BA282', '#F2C14E', '#E88DA1', '#78A6D4', '#B79CED'];
 
 export default function LevelPlay({
@@ -92,19 +102,36 @@ export default function LevelPlay({
   const [mascotMood, setMascotMood] = useState('idle');
   const [mascotSpeech, setMascotSpeech] = useState('');
 
-  // Per-step state
+  // Per-step win/feedback state
   const [passed, setPassed] = useState(false);
   const [bannerText, setBannerText] = useState('');
   const [bannerTip, setBannerTip] = useState('');
   const [shakingKey, setShakingKey] = useState('');
 
-  // Mode states
-  const [revealEn, setRevealEn] = useState(false);
-  const [blindFlipped, setBlindFlipped] = useState(false);
-  const [filledWord, setFilledWord] = useState('');
+  // Step 1: Pattern & Chunk Shadowing
+  const [heardChunks, setHeardChunks] = useState({});
+
+  // Step 2: Speak-style 3-Round Pattern Substitution Drill
+  const [drillIdx, setDrillIdx] = useState(0);
+  const [drillSolved, setDrillSolved] = useState(false);
+
+  // Step 3: Lego Puzzle
   const [placedTiles, setPlacedTiles] = useState([]);
   const [hintTileId, setHintTileId] = useState('');
-  const [speakTab, setSpeakTab] = useState('record');
+
+  // Step 4: Pimsleur Blind Recall
+  const [blindPeek, setBlindPeek] = useState(false);
+  const [blindFlipped, setBlindFlipped] = useState(false);
+
+  // Step 5: 3-Turn Connected Roleplay
+  const [rpTurnIdx, setRpTurnIdx] = useState(0);
+  const [rpHistory, setRpHistory] = useState([]);
+  const [rpSelectedReplyIdx, setRpSelectedReplyIdx] = useState(0);
+  const [rpRescueOpen, setRpRescueOpen] = useState(false);
+  const [rpReplayingAll, setRpReplayingAll] = useState(false);
+
+  // Shared Mic / Private Recorder / STT states
+  const [speakTab, setSpeakTab] = useState('stt'); // 'stt' | 'record'
   const [isRecording, setIsRecording] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
   const [recordedUrl, setRecordedUrl] = useState('');
@@ -116,6 +143,7 @@ export default function LevelPlay({
   const recorderRef = useRef(null);
   const recogRef = useRef(null);
   const audioPlayRef = useRef(null);
+  const replayCancelRef = useRef(false);
   const startTimeRef = useRef(Date.now());
   const queuedComebackIdsRef = useRef(new Set());
 
@@ -124,6 +152,7 @@ export default function LevelPlay({
 
   useEffect(() => {
     stopSpeaking();
+    replayCancelRef.current = true;
     setQueue(initialQueue);
     setIdx(0);
     setEarnedBeans(0);
@@ -146,17 +175,26 @@ export default function LevelPlay({
   // Reset per-challenge state on step change
   useEffect(() => {
     stopSpeaking();
+    replayCancelRef.current = true;
+    setRpReplayingAll(false);
     if (recorderRef.current) recorderRef.current.stop();
     if (recogRef.current) recogRef.current.stop();
+
     setPassed(false);
     setBannerText('');
     setBannerTip('');
     setShakingKey('');
-    setRevealEn(false);
-    setBlindFlipped(false);
-    setFilledWord('');
+    setHeardChunks({});
+    setDrillIdx(0);
+    setDrillSolved(false);
     setPlacedTiles([]);
     setHintTileId('');
+    setBlindPeek(false);
+    setBlindFlipped(false);
+    setRpTurnIdx(0);
+    setRpHistory([]);
+    setRpSelectedReplyIdx(0);
+    setRpRescueOpen(isNanny);
     setIsRecording(false);
     setAudioLevel(0);
     setRecordedUrl((prev) => {
@@ -170,34 +208,35 @@ export default function LevelPlay({
 
     if (current && !cleared) {
       const openingLines = {
-        listen_pick: current.isComeback
-          ? '🔁 刚才那道题杀回马枪啦！这次肯定稳稳拿下 🐾'
-          : '先听一遍今天的主角神句，咱 4 步把它彻底刻进嘴里 🎧',
+        pattern_shadow:
+          '先花 10 秒看透这套万能骨架，再一段一段跟着外教把嘴巴活动开 🎧',
+        pattern_drill: current.isComeback
+          ? '🔁 换词连击回马枪！这次一眼就能秒选出来 ⚡'
+          : 'Speak 王牌练法来啦：骨架不变，连换 3 个真实场景词，学 1 句顶 4 句 ⚡',
         lego_build: current.isComeback
-          ? '🔁 再拼一遍巩固手部记忆，这次超顺的 🧱'
-          : '还是刚才这句！咔哒咔哒拼起来，语序一下就记住啦 🧱',
-        fill_blank: current.isComeback
-          ? '🔁 挖空回马枪来啦！这次一眼看穿 ⚡'
-          : '还是这句！把最灵魂的词挖掉啦，凭印象秒填回去 ⚡',
+          ? '🔁 语序拼图回马枪！咔哒咔哒再顺一遍 🧱'
+          : '亲手把今天的主角整句按英语语序拼出来，再也不用边说边翻译 🧱',
         blind_recall: current.isSrsReview
           ? '🧠 艾宾浩斯遗忘曲线提醒：这句老朋友刚好到复习点啦！'
-          : '🙈 流利说去拐杖绝招！先把英文遮住，在脑子里自己掏出来试试～',
-        gentle_speak: current.partnerLine
-          ? '🎭 小剧场开演！你已经练了 3 遍超熟啦，把这句甩给对方吧！'
-          : '🎙️ 练了 3 遍已经超顺口啦！轻声读一遍（或默读）直接盖章 ☕',
+          : '🙈 Pimsleur 脱稿提取：不看英文，自己停 2 秒把这句话从脑子里掏出来！',
+        multi_roleplay: `🎭 3 轮真实情景开演！${current.partner?.name || '对方'}会顺着你的话追问，卡壳随时点急救包 💡`,
       };
-      setMascotMood(current.kind === 'listen_pick' || current.kind === 'gentle_speak' ? 'listening' : 'idle');
-      setMascotSpeech(openingLines[current.kind] || '一起轻松拿下这题！');
+      setMascotMood(
+        current.kind === 'pattern_shadow' || current.kind === 'multi_roleplay'
+          ? 'listening'
+          : 'idle'
+      );
+      setMascotSpeech(openingLines[current.kind] || '一起轻松拿下这一步！');
 
       const timer = setTimeout(() => {
-        if (current.kind === 'listen_pick' || current.kind === 'fill_blank') {
+        if (current.kind === 'pattern_shadow') {
           speakText(current.item.en, {
             rate: state.speechRate,
             voiceName: state.voiceName,
             onEnd: () => setMascotMood((m) => (m === 'listening' ? 'idle' : m)),
           });
-        } else if (current.kind === 'gentle_speak' && current.partnerLine) {
-          speakText(current.partnerLine.en, {
+        } else if (current.kind === 'multi_roleplay' && current.turns?.[0]) {
+          speakText(current.turns[0].npcEn, {
             rate: state.speechRate,
             voiceName: state.voiceName,
             partnerName: current.partner?.name || '',
@@ -206,13 +245,12 @@ export default function LevelPlay({
         } else {
           setMascotMood('idle');
         }
-      }, 220);
+      }, 240);
       return () => clearTimeout(timer);
     }
     return undefined;
   }, [idx, initialQueue, cleared]);
 
-  // Queue a gentle comeback round at the end of this level (max once per step!)
   const scheduleComeback = (stepObj) => {
     setHadAnyMistake(true);
     const baseId = stepObj.baseStepId || stepObj.id;
@@ -259,39 +297,125 @@ export default function LevelPlay({
 
   const handleGoNext = () => {
     stopSpeaking();
+    replayCancelRef.current = true;
     if (idx + 1 >= queue.length) {
-      const finalSecs = Math.max(15, Math.round((Date.now() - startTimeRef.current) / 1000));
+      const finalSecs = Math.max(20, Math.round((Date.now() - startTimeRef.current) / 1000));
       setSessionSeconds(finalSecs);
       setCleared(true);
       setMascotMood('party');
       playScenarioComplete(state.soundEnabled);
-      onLevelCleared(level.id, 3, 20, finalSecs, level.hero, !hadAnyMistake);
-      setEarnedBeans((b) => b + 20);
+      onLevelCleared(level.id, 3, 25, finalSecs, level.hero, !hadAnyMistake);
+      setEarnedBeans((b) => b + 25);
     } else {
       setIdx(idx + 1);
     }
   };
 
-  // ==================== 1. Listen & Pick ====================
-  const handlePickMeaning = (choice, cIdx) => {
-    if (passed) return;
-    if (choice.correct) {
-      setRevealEn(true);
-      markStepWin(
-        current.item,
-        current.isComeback ? '🔁 回马枪稳稳拿下！+10 ☕' : '✨ 听懂啦！+10 ☕',
-        current.item.orderTip || `原句：${current.item.en}`
-      );
+  // ==================== STEP 1: PATTERN & CHUNK SHADOWING ====================
+  const handlePlayChunk = (chunk, cIdx) => {
+    playSoftTap(state.soundEnabled);
+    setHeardChunks((prev) => ({ ...prev, [cIdx]: true }));
+    setMascotMood('listening');
+    speakText(chunk.en, {
+      rate: 0.78,
+      voiceName: state.voiceName,
+      onEnd: () => setMascotMood('idle'),
+    });
+  };
+
+  const handleShadowStt = () => {
+    setMicNotice('');
+    if (isRecognizing) {
+      if (recogRef.current) recogRef.current.stop();
+      setIsRecognizing(false);
+      return;
+    }
+    playSoftTap(state.soundEnabled);
+    setLiveTranscript('');
+    setMatchResult(null);
+    const handle = startGentleRecognition({
+      onInterim: (txt) => setLiveTranscript(txt),
+      onResult: (finalTxt) => {
+        setLiveTranscript(finalTxt);
+        const res = compareSpokenGently(current.item.en, finalTxt);
+        setMatchResult(res);
+        if (res.ratio >= 0.45) {
+          markStepWin(
+            current.item,
+            '🎤 逐词绿灯跟读过关！+15 ☕',
+            res.feedback,
+            15
+          );
+        } else {
+          setMicNotice(res.feedback);
+        }
+      },
+      onEnd: (finalTxt) => {
+        setIsRecognizing(false);
+        if (finalTxt && !matchResult) {
+          const res = compareSpokenGently(current.item.en, finalTxt);
+          setMatchResult(res);
+          if (res.ratio >= 0.45) {
+            markStepWin(current.item, '🎤 逐词绿灯跟读过关！+15 ☕', res.feedback, 15);
+          }
+        }
+      },
+      onError: (msg) => {
+        setMicNotice(msg);
+        setIsRecognizing(false);
+      },
+    });
+    if (handle) {
+      recogRef.current = handle;
+      setIsRecognizing(true);
+      setMascotMood('listening');
+      setMascotSpeech('跟着外教的节奏读出来，说清的词会变抹茶绿哦 🌿');
+    }
+  };
+
+  // ==================== STEP 2: SPEAK PATTERN SUBSTITUTION DRILL ×3 ====================
+  const activeDrill = current?.kind === 'pattern_drill' ? current.drills?.[drillIdx] : null;
+
+  const handlePickDrillSlot = (choice, cIdx) => {
+    if (!activeDrill || drillSolved || passed) return;
+    if (choice.toLowerCase() === activeDrill.slot.toLowerCase()) {
+      setDrillSolved(true);
+      setCombo((c) => c + 1);
+      playTilePop(state.soundEnabled, drillIdx + 1);
+      setMascotMood('happy');
+      setMascotSpeech(`漂亮！听一遍完整变身句，心里顺嘴跟读 1 遍～ (${drillIdx + 1}/${current.drills.length})`);
+      setTimeout(() => {
+        speakText(activeDrill.fullEn, { rate: state.speechRate, voiceName: state.voiceName });
+      }, 180);
+
+      // If this was the final 3rd drill, unlock step win!
+      if (drillIdx + 1 >= current.drills.length) {
+        markStepWin(
+          current.item,
+          '⚡ 3 连换词全部拿下！学 1 句顶 4 句 +15 ☕',
+          `你刚刚亲手用同一套骨架说出了 3 个真实场景变体，已经开始长出英语肌肉记忆啦！`,
+          15
+        );
+      }
     } else {
       nudgeMascot(
-        '完全没关系！点「偷看英文」再听一遍，关尾咱们顺手回马枪巩固一次 💛',
-        `choice-${cIdx}`,
-        true
+        `差一点点哦，看上面中文场景挑最合拍的那一块 💛`,
+        `drill-${cIdx}`,
+        false
       );
     }
   };
 
-  // ==================== 2. Lego Puzzle ====================
+  const handleNextDrillRound = () => {
+    stopSpeaking();
+    playSoftTap(state.soundEnabled);
+    setDrillIdx((d) => d + 1);
+    setDrillSolved(false);
+    setMascotMood('idle');
+    setMascotSpeech(`第 ${drillIdx + 2} 组换词来啦！骨架不变，换上新场景词 ⚡`);
+  };
+
+  // ==================== STEP 3: LEGO WORD-ORDER PUZZLE ====================
   const handleTapAvailableTile = (tile) => {
     if (passed) return;
     if (placedTiles.some((t) => t.tileId === tile.tileId)) return;
@@ -310,13 +434,13 @@ export default function LevelPlay({
         }, 280);
         markStepWin(
           current.item,
-          current.isComeback ? '🔁 回马枪拼得飞快！+15 ☕' : '🧱 积木拼得超顺！+15 ☕',
+          current.isComeback ? '🔁 回马枪拼得飞快！+15 ☕' : '🧱 完整语序拼得超顺！+15 ☕',
           current.item.orderTip,
           15
         );
       } else {
         setTimeout(() => {
-          nudgeMascot('顺序差一丢丢～点上面的词块退回来重排，或找布丁拿小抄 🐾', 'lego-tray', true);
+          nudgeMascot('顺序差一丢丢～点上面词块退回重排，或找布丁要提示 🐾', 'lego-tray', true);
         }, 160);
       }
     }
@@ -352,27 +476,7 @@ export default function LevelPlay({
     }
   };
 
-  // ==================== 3A. Fill Blank ====================
-  const handlePickBlank = (word, wIdx) => {
-    if (passed) return;
-    if (word.toLowerCase() === current.answer.toLowerCase()) {
-      setFilledWord(word);
-      playTilePop(state.soundEnabled, 3);
-      setTimeout(() => {
-        speakText(current.item.en, { rate: state.speechRate, voiceName: state.voiceName });
-      }, 180);
-      markStepWin(
-        current.item,
-        current.isComeback ? '🔁 回马枪秒填成功！+15 ☕' : '⚡ 咔哒！秒填完美！+15 ☕',
-        current.item.orderTip,
-        15
-      );
-    } else {
-      nudgeMascot(`差一点点哦，不是 “${word}”～再听一下原声 💛`, `blank-${wIdx}`, true);
-    }
-  };
-
-  // ==================== 3B. Liulishuo Blind Recall & Ebbinghaus Flashback ====================
+  // ==================== STEP 4: PIMSLEUR BLIND RECALL & SRS FLASHBACK ====================
   const handleFlipBlind = () => {
     playSoftTap(state.soundEnabled);
     setBlindFlipped(true);
@@ -390,10 +494,10 @@ export default function LevelPlay({
         current.item,
         current.isSrsReview
           ? `🧠 遗忘曲线升级 → ${nextStageInfo.label}！+15 ☕`
-          : '🧠 自己掏出来啦！记忆力暴涨 +15 ☕',
+          : '🧠 脱稿自己掏出来啦！主动提取成功 +15 ☕',
         current.isSrsReview
-          ? `太强啦！大脑成功顶住了遗忘曲线，系统已排在「${nextStageInfo.nextText}」～`
-          : current.item.orderTip || '能遮住英文自己想出来，说明这句已经真正住进你脑子里啦！',
+          ? `太棒啦！系统已排在「${nextStageInfo.nextText}」帮你守护记忆～`
+          : current.item.orderTip || '不用看提示就能自己提取出来，才是真开口的关键！',
         15
       );
     } else {
@@ -401,15 +505,142 @@ export default function LevelPlay({
         scheduleComeback(current);
       }
       setMascotMood('nudge');
-      setMascotSpeech('没关系！刚才使劲回想那 2 秒就已经在强化记忆啦，关尾再闪回一次稳稳拿捏 💛');
+      setMascotSpeech('完全没关系！刚才费劲回想的 2 秒就已经加深印记啦，关尾再闪回一次稳稳拿捏 💛');
       setPassed(true);
-      setBannerText('💛 已帮你划好重点，关尾回马枪再练 1 次！');
+      setBannerText('💛 已加入关尾回马枪，再复习 1 次就稳了！');
       setBannerTip(current.item.orderTip || `多听一遍：${current.item.en}`);
       playSoftTap(state.soundEnabled);
     }
   };
 
-  // ==================== 4. Live Skit Dubbing ====================
+  // ==================== STEP 5: 3-TURN CONNECTED ROLEPLAY ====================
+  const activeRpTurn =
+    current?.kind === 'multi_roleplay' && !passed ? current.turns?.[rpTurnIdx] || null : null;
+  const activeRpReply =
+    activeRpTurn?.replies?.[rpSelectedReplyIdx] || activeRpTurn?.replies?.[0] || null;
+
+  const commitRoleplayReply = (replyObj, modeNote = '') => {
+    if (!activeRpTurn || !replyObj) return;
+    stopSpeaking();
+    playTilePop(state.soundEnabled, rpTurnIdx + 2);
+
+    const newHistory = [
+      ...rpHistory,
+      {
+        turnIdx: rpTurnIdx,
+        npcEn: activeRpTurn.npcEn,
+        npcZh: activeRpTurn.npcZh,
+        userEn: replyObj.en,
+        userZh: replyObj.zh,
+        modeNote,
+      },
+    ];
+    setRpHistory(newHistory);
+    setLiveTranscript('');
+    setMatchResult(null);
+    setMicNotice('');
+    setRecordedUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return '';
+    });
+
+    const nextTurn = rpTurnIdx + 1;
+    if (nextTurn >= current.turns.length) {
+      // Completed all 3 connected turns!
+      speakText(replyObj.en, { rate: state.speechRate, voiceName: state.voiceName });
+      markStepWin(
+        current.item,
+        '🎭 3 轮真实追问实战全通关！+20 ☕',
+        `你刚刚跟 ${current.partner.name} 完整打完一场 3 回合真实英文对话，可以点上方回放整段对话听听看！`,
+        20
+      );
+    } else {
+      // Advance to next follow-up turn & auto-play NPC's next line!
+      setRpTurnIdx(nextTurn);
+      setRpSelectedReplyIdx(0);
+      setRpRescueOpen(isNanny);
+      setCombo((c) => c + 1);
+      setMascotMood('happy');
+      setMascotSpeech(
+        `第 ${nextTurn} 轮稳稳接住啦！听听 ${current.partner.name} 紧接着追问了什么 👇`
+      );
+      speakText(replyObj.en, {
+        rate: 0.95,
+        voiceName: state.voiceName,
+        onEnd: () => {
+          setTimeout(() => {
+            const upcoming = current.turns[nextTurn];
+            if (upcoming) {
+              setMascotMood('listening');
+              speakText(upcoming.npcEn, {
+                rate: state.speechRate,
+                voiceName: state.voiceName,
+                partnerName: current.partner?.name || '',
+                onEnd: () => setMascotMood('idle'),
+              });
+            }
+          }, 380);
+        },
+      });
+    }
+  };
+
+  const handleRoleplayStt = () => {
+    if (!activeRpTurn || !activeRpReply) return;
+    setMicNotice('');
+    if (isRecognizing) {
+      if (recogRef.current) recogRef.current.stop();
+      setIsRecognizing(false);
+      return;
+    }
+    playSoftTap(state.soundEnabled);
+    setLiveTranscript('');
+    setMatchResult(null);
+
+    const handle = startGentleRecognition({
+      onInterim: (txt) => setLiveTranscript(txt),
+      onResult: (finalTxt) => {
+        setLiveTranscript(finalTxt);
+        // Check against all valid replies for this turn and pick best match!
+        let bestReply = activeRpReply;
+        let bestRes = compareSpokenGently(activeRpReply.en, finalTxt);
+        for (const r of activeRpTurn.replies || []) {
+          const cand = compareSpokenGently(r.en, finalTxt);
+          if (cand.ratio > bestRes.ratio) {
+            bestRes = cand;
+            bestReply = r;
+          }
+        }
+        setMatchResult(bestRes);
+        if (bestRes.ratio >= 0.42) {
+          setTimeout(() => commitRoleplayReply(bestReply, '🎤 开口语音实战'), 650);
+        } else {
+          setMicNotice(bestRes.feedback);
+        }
+      },
+      onEnd: (finalTxt) => {
+        setIsRecognizing(false);
+        if (finalTxt && !matchResult) {
+          const res = compareSpokenGently(activeRpReply.en, finalTxt);
+          setMatchResult(res);
+          if (res.ratio >= 0.42) {
+            setTimeout(() => commitRoleplayReply(activeRpReply, '🎤 开口语音实战'), 650);
+          }
+        }
+      },
+      onError: (msg) => {
+        setMicNotice(msg);
+        setIsRecognizing(false);
+      },
+    });
+    if (handle) {
+      recogRef.current = handle;
+      setIsRecognizing(true);
+      setMascotMood('listening');
+      setMascotSpeech('大胆开口回话！哪怕磕巴一点点，屏幕能听懂关键词就过关 🎤');
+    }
+  };
+
   const handleToggleRecord = async () => {
     setMicNotice('');
     if (isRecording) {
@@ -427,12 +658,8 @@ export default function LevelPlay({
       onStop: (url) => {
         setRecordedUrl(url);
         setIsRecording(false);
-        markStepWin(
-          current.item,
-          '🎙️ 勇敢配音拿下！+15 ☕',
-          '练了 4 步一气呵成！点「听我的」和「听原声」对比听听看～',
-          15
-        );
+        setMascotMood('happy');
+        setMascotSpeech('录音存好啦！听完对比点「发送这句进入下一轮」就行 🐾');
       },
       onError: (msg) => {
         setMicNotice(msg);
@@ -458,65 +685,42 @@ export default function LevelPlay({
     a.play().catch(() => {});
   };
 
-  const handleToggleStt = () => {
-    setMicNotice('');
-    if (isRecognizing) {
-      if (recogRef.current) recogRef.current.stop();
-      setIsRecognizing(false);
+  const handleReplayFullRoleplay = async () => {
+    if (rpReplayingAll) {
+      replayCancelRef.current = true;
+      stopSpeaking();
+      setRpReplayingAll(false);
       return;
     }
-    playSoftTap(state.soundEnabled);
-    setLiveTranscript('');
-    setMatchResult(null);
-    const handle = startGentleRecognition({
-      onInterim: (txt) => setLiveTranscript(txt),
-      onResult: (finalTxt) => {
-        setLiveTranscript(finalTxt);
-        const res = compareSpokenGently(current.item.en, finalTxt);
-        setMatchResult(res);
-        if (res.ratio >= 0.45) {
-          markStepWin(current.item, '🎤 屏幕一秒听懂！+15 ☕', res.feedback, 15);
-        } else {
-          setMicNotice(res.feedback);
+    replayCancelRef.current = false;
+    setRpReplayingAll(true);
+    const speakAsync = (text, partnerName = '') =>
+      new Promise((resolve) => {
+        if (replayCancelRef.current) {
+          resolve();
+          return;
         }
-      },
-      onEnd: (finalTxt) => {
-        setIsRecognizing(false);
-        if (finalTxt && !matchResult) {
-          const res = compareSpokenGently(current.item.en, finalTxt);
-          setMatchResult(res);
-          if (res.ratio >= 0.45) {
-            markStepWin(current.item, '🎤 屏幕一秒听懂！+15 ☕', res.feedback, 15);
-          }
-        }
-      },
-      onError: (msg) => {
-        setMicNotice(msg);
-        setIsRecognizing(false);
-      },
-    });
-    if (handle) {
-      recogRef.current = handle;
-      setIsRecognizing(true);
-      setMascotMood('listening');
-      setMascotSpeech('轻轻说出来，布丁在听哦 🎤');
-    }
-  };
+        speakText(text, {
+          rate: state.speechRate,
+          voiceName: state.voiceName,
+          partnerName,
+          onEnd: () => setTimeout(resolve, 260),
+        });
+      });
 
-  const handleSilentPass = () => {
-    speakText(current.item.en, { rate: state.speechRate, voiceName: state.voiceName });
-    markStepWin(
-      current.item,
-      '🤫 默念发射成功！+10 ☕',
-      '刚才 4 步已经把这句牢牢刻进脑子里啦，随时想开口都能说出来！',
-      10
-    );
+    for (const h of rpHistory) {
+      if (replayCancelRef.current) break;
+      await speakAsync(h.npcEn, current?.partner?.name || '');
+      if (replayCancelRef.current) break;
+      await speakAsync(h.userEn, '');
+    }
+    setRpReplayingAll(false);
   };
 
   const handleShareWinToBuddy = async () => {
     const me = buildMySnapshot(state);
     const link = buildWeChatShareLink(me);
-    const text = `${me.avatar} ${me.name}刚把「${level.hero.en}」刻进嘴里完成打卡 ✅（今日已学 ${formatStudyDuration(me.todaySeconds)}，连续 ${me.streak} 天🔥）！轮到你啦：${link}`;
+    const text = `${me.avatar} ${me.name}刚练透了万能骨架「${level.patternFormula}」+ 打完 3 轮真实英文对话完成打卡 ✅（今日已学 ${formatStudyDuration(me.todaySeconds)}，连续 ${me.streak} 天🔥）！轮到你啦：${link}`;
     try {
       await navigator.clipboard.writeText(text);
       if (onToast) onToast('📋 已复制打卡战报！去微信发给搭子吧');
@@ -561,16 +765,39 @@ export default function LevelPlay({
             <span className="star-pop s3">⭐</span>
           </div>
 
-          <h2 className="celebrate-title">又把 1 句神句焊进嘴里啦！</h2>
+          <h2 className="celebrate-title">又拿下一套真实办事骨架！</h2>
 
           <div className="hero-trophy-box">
-            <div style={{ fontSize: 19, fontWeight: 800, color: 'var(--ink-main)' }}>
+            <div className="pattern-formula-pill" style={{ marginBottom: 8 }}>
+              ⚡ {level.patternFormula}
+            </div>
+            <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink-main)' }}>
               “{level.hero.en}”
             </div>
-            <div style={{ fontSize: 13.5, color: 'var(--ink-sub)', marginTop: 3 }}>
+            <div style={{ fontSize: 13, color: 'var(--ink-sub)', marginTop: 3 }}>
               {level.hero.zh}
             </div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 9 }}>
+
+            {level.drills && level.drills.length > 0 && (
+              <div className="trophy-drill-list">
+                <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--sage-deep)', marginBottom: 4 }}>
+                  ✨ 同时解锁 3 句换词实战：
+                </div>
+                {level.drills.map((d, dI) => (
+                  <button
+                    key={dI}
+                    type="button"
+                    className="trophy-drill-item"
+                    onClick={() => speakText(d.fullEn, { rate: state.speechRate })}
+                  >
+                    <Volume2 size={12} color="var(--accent-deep)" style={{ flexShrink: 0 }} />
+                    <span>{d.fullEn}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 10 }}>
               <button
                 type="button"
                 className="btn-soft"
@@ -579,7 +806,7 @@ export default function LevelPlay({
                   speakText(level.hero.en, { rate: state.speechRate, voiceName: state.voiceName })
                 }
               >
-                <Volume2 size={14} /> 再听原声
+                <Volume2 size={14} /> 再听主角句
               </button>
               <button
                 type="button"
@@ -588,17 +815,15 @@ export default function LevelPlay({
                 onClick={() => onToggleFavorite(level.hero)}
               >
                 <Star size={14} fill={isFav(level.hero.en) ? 'currentColor' : 'none'} />
-                {isFav(level.hero.en) ? '已收藏' : '收藏金句'}
+                {isFav(level.hero.en) ? '已收藏' : '收藏骨架'}
               </button>
             </div>
           </div>
 
-          {/* Ebbinghaus Schedule Notice */}
           <div className="srs-pill-notice">
-            <Brain size={15} /> 艾宾浩斯曲线已存档：明天布丁会花 10 秒帮你闪回这句，彻底防遗忘！
+            <Brain size={15} /> 艾宾浩斯曲线已存档：明天布丁会花 10 秒闪回这套骨架，彻底防遗忘！
           </div>
 
-          {/* Warm Daily Encouragement Note */}
           <div className="daily-quote-box">💛 {dailyQuote}</div>
 
           <div className="reward-pills">
@@ -619,7 +844,7 @@ export default function LevelPlay({
                 className="btn-primary btn-big"
                 onClick={() => onSelectLevel(nextLevel.id)}
               >
-                ▶ 意犹未尽，再拿捏 1 句新神句
+                ▶ 意犹未尽，解锁下一套实战骨架
                 <ArrowRight size={17} />
               </button>
             )}
@@ -653,10 +878,10 @@ export default function LevelPlay({
         )}
       </div>
 
-      {/* Expressive Animated Puppy Mascot */}
+      {/* Animated Puppy Mascot */}
       <MascotDog mood={mascotMood} speech={mascotSpeech} compact={true} />
 
-      {/* Main Focused Challenge Card */}
+      {/* Main Step Card */}
       <div className="game-card" key={`${current.id}-${idx}`}>
         <div className="game-badge-row">
           <span
@@ -678,84 +903,216 @@ export default function LevelPlay({
 
         <h2 className="game-prompt">{current.prompt}</h2>
 
-        {/* ==================== 1. LISTEN & PICK ==================== */}
-        {current.kind === 'listen_pick' && (
+        {/* ==================== STEP 1: 10s NATIVE TIP + CHUNK SHADOWING ==================== */}
+        {current.kind === 'pattern_shadow' && (
           <div className="game-body">
-            <div className="audio-hero-row">
-              <button
-                type="button"
-                className="big-play-btn"
-                onClick={() => {
-                  setMascotMood('listening');
-                  speakText(current.item.en, {
-                    rate: state.speechRate,
-                    voiceName: state.voiceName,
-                    onEnd: () => setMascotMood('idle'),
-                  });
-                }}
-              >
-                <Volume2 size={22} /> 听真人原声
-              </button>
-              <button
-                type="button"
-                className="btn-soft"
-                onClick={() =>
-                  speakText(current.item.en, { rate: 0.75, voiceName: state.voiceName })
-                }
-              >
-                <Turtle size={15} /> 慢速
-              </button>
-              {!revealEn && !passed && (
-                <button
-                  type="button"
-                  className="btn-ghost"
-                  style={{ fontSize: 12.5 }}
-                  onClick={() => setRevealEn(true)}
-                >
-                  👀 偷看英文
-                </button>
-              )}
+            {/* Core Pattern Formula Card */}
+            <div className="pattern-hero-card">
+              <div className="pattern-formula-pill">⚡ 万能骨架：{current.patternFormula}</div>
+              <div style={{ fontSize: 12.5, color: 'var(--ink-sub)', marginTop: 4 }}>
+                {current.patternZh}
+              </div>
+              <div className="native-tip-box">
+                <Sparkles size={14} color="#9A6314" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>{current.nativeTip}</span>
+              </div>
             </div>
 
-            {(revealEn || passed || isNanny) && (
-              <div className="sentence-stage">
-                <WordChipLine
-                  en={current.item.en}
-                  wordNotes={current.item.wordNotes}
-                  showInlineZh={false}
-                  voiceName={state.voiceName}
-                  onWordReplayed={(w) => onAddToReview(current.item, `反复听了 “${w}”`)}
-                />
-                <div className="tap-hint-mini">👆 不认识的词点一下，立刻听单读 + 音标中文</div>
+            {/* Chunk-by-chunk Shadowing Buttons (Liulishuo / Pimsleur) */}
+            {current.item.chunks && current.item.chunks.length > 0 && (
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-muted)', marginBottom: 7 }}>
+                  👇 意群分段跟读（点每一段慢速听，舌头瞬间不打结）：
+                </div>
+                <div className="chunk-strip">
+                  {current.item.chunks.map((ch, cIdx) => (
+                    <button
+                      key={cIdx}
+                      type="button"
+                      className={`chunk-pill-btn ${heardChunks[cIdx] ? 'heard' : ''}`}
+                      onClick={() => handlePlayChunk(ch, cIdx)}
+                    >
+                      <span className="chunk-en">
+                        <Volume2 size={12} /> {ch.en}
+                      </span>
+                      <span className="chunk-zh">{ch.zh}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
+            {/* Full Interactive Sentence + Word-level Green Highlight */}
+            <div className="sentence-stage">
+              <WordChipLine
+                en={current.item.en}
+                wordNotes={current.item.wordNotes}
+                showInlineZh={isNanny}
+                voiceName={state.voiceName}
+                matchedWords={matchResult ? matchResult.wordStates : null}
+                onWordReplayed={(w) => onAddToReview(current.item, `跟读时反复听了 “${w}”`)}
+              />
+              <div style={{ fontSize: 13.5, color: 'var(--ink-sub)', marginTop: 6 }}>
+                {current.item.zh}
+              </div>
+              {current.item.rhythm && (
+                <div className="rhythm-mini">🎵 重音节拍：{renderRhythm(current.item.rhythm)}</div>
+              )}
+
+              <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn-soft"
+                  onClick={() =>
+                    speakText(current.item.en, { rate: 0.75, voiceName: state.voiceName })
+                  }
+                >
+                  <Turtle size={15} /> 慢速整句
+                </button>
+                <button
+                  type="button"
+                  className="btn-soft"
+                  onClick={() =>
+                    speakText(current.item.en, { rate: 1.0, voiceName: state.voiceName })
+                  }
+                >
+                  <Volume2 size={15} /> 常速整句
+                </button>
+                {isSpeechRecognitionSupported() && !passed && (
+                  <button
+                    type="button"
+                    className={`btn-soft ${isRecognizing ? 'active' : ''}`}
+                    onClick={handleShadowStt}
+                  >
+                    {isRecognizing ? <Square size={14} fill="currentColor" /> : <Mic size={14} />}
+                    {isRecognizing ? '停止收音' : '开口跟读试一遍'}
+                  </button>
+                )}
+              </div>
+
+              {liveTranscript && (
+                <div className="stt-bubble" style={{ marginTop: 8 }}>
+                  听到：“{liveTranscript}”
+                </div>
+              )}
+              {micNotice && <div className="gentle-notice" style={{ marginTop: 6 }}>{micNotice}</div>}
+            </div>
+
+            {!passed && (
+              <button
+                type="button"
+                className="btn-primary btn-big"
+                onClick={() =>
+                  markStepWin(
+                    current.item,
+                    '💡 骨架吃透啦！马上进入 3 连换词实战 +10 ☕',
+                    '下一步保持骨架不变，一口气练出 3 个真实场景句子！',
+                    10
+                  )
+                }
+              >
+                顺嘴啦！开始万能换词连击 ×3 <ArrowRight size={17} />
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* ==================== STEP 2: SPEAK PATTERN SUBSTITUTION DRILL ×3 ==================== */}
+        {current.kind === 'pattern_drill' && activeDrill && (
+          <div className="game-body">
+            {/* 3-Round Progress Dots */}
+            <div className="drill-dots-row">
+              {current.drills.map((_, dI) => {
+                const isDone = dI < drillIdx || (dI === drillIdx && drillSolved);
+                const isCurr = dI === drillIdx && !drillSolved;
+                return (
+                  <div
+                    key={dI}
+                    className={`drill-dot-chip ${isDone ? 'done' : ''} ${isCurr ? 'active' : ''}`}
+                  >
+                    {isDone ? <Check size={12} /> : dI + 1} 第 {dI + 1} 变
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Scenario Prompt + Skeleton Slot */}
+            <div className="blank-stage">
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--accent-deep)', marginBottom: 6 }}>
+                🎬 真实场景 {drillIdx + 1}/3：{activeDrill.sceneZh}
+              </div>
+              <div className="blank-sentence" style={{ fontSize: 18.5 }}>
+                <span>{activeDrill.before}</span>
+                <span className={`blank-slot ${drillSolved ? 'filled' : ''}`}>
+                  {drillSolved ? activeDrill.slot : '   ?   '}
+                </span>
+                <span>{activeDrill.after}</span>
+              </div>
+              <div style={{ fontSize: 13.5, color: 'var(--ink-sub)', marginTop: 8 }}>
+                “{activeDrill.fullZh}”
+              </div>
+
+              {drillSolved && (
+                <div style={{ marginTop: 10, display: 'flex', justifyContent: 'center', gap: 8 }}>
+                  <button
+                    type="button"
+                    className="btn-soft"
+                    style={{ padding: '6px 12px', fontSize: 12.5 }}
+                    onClick={() =>
+                      speakText(activeDrill.fullEn, { rate: 0.78, voiceName: state.voiceName })
+                    }
+                  >
+                    <Turtle size={14} /> 慢听跟读
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-soft"
+                    style={{ padding: '6px 12px', fontSize: 12.5 }}
+                    onClick={() =>
+                      speakText(activeDrill.fullEn, { rate: 1.0, voiceName: state.voiceName })
+                    }
+                  >
+                    <Volume2 size={14} /> 常速听一遍
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Tactile Substitution Choices */}
             <div className="choice-stack">
-              {current.choices.map((ch, cIdx) => {
-                const isWinner = passed && ch.correct;
-                const isShaking = shakingKey === `choice-${cIdx}`;
+              {activeDrill.choices.map((ch, cIdx) => {
+                const isWinner = drillSolved && ch.toLowerCase() === activeDrill.slot.toLowerCase();
+                const isShaking = shakingKey === `drill-${cIdx}`;
                 return (
                   <button
-                    key={cIdx}
+                    key={ch}
                     type="button"
                     className={`tactile-choice ${isWinner ? 'correct' : ''} ${isShaking ? 'shake' : ''}`}
-                    onClick={() => handlePickMeaning(ch, cIdx)}
-                    disabled={passed && !ch.correct}
+                    onClick={() => handlePickDrillSlot(ch, cIdx)}
+                    disabled={drillSolved}
                   >
                     <span className="choice-letter">{['A', 'B', 'C'][cIdx]}</span>
-                    <span className="choice-text">{ch.text}</span>
+                    <span className="choice-text">{ch}</span>
                   </button>
                 );
               })}
             </div>
+
+            {/* Advance to next drill round (1->2, 2->3) */}
+            {drillSolved && !passed && (
+              <button type="button" className="btn-sage btn-big" onClick={handleNextDrillRound}>
+                🔊 我顺嘴念过啦，下一组换词 ({drillIdx + 2}/{current.drills.length})
+                <ArrowRight size={17} />
+              </button>
+            )}
           </div>
         )}
 
-        {/* ==================== 2. LEGO WORD-ORDER PUZZLE ==================== */}
+        {/* ==================== STEP 3: LEGO WORD-ORDER PUZZLE ==================== */}
         {current.kind === 'lego_build' && (
           <div className="game-body">
             <div className="lego-target-box">
-              <div style={{ fontSize: 17.5, fontWeight: 800, color: 'var(--ink-main)' }}>
+              <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--ink-main)' }}>
                 “{current.item.zh}”
               </div>
               <button
@@ -763,7 +1120,7 @@ export default function LevelPlay({
                 className="btn-ghost"
                 style={{ marginTop: 5, padding: '4px 8px', fontSize: 12.5, color: 'var(--accent-deep)' }}
                 onClick={() =>
-                  speakText(current.item.en, { rate: 0.75, voiceName: state.voiceName })
+                  speakText(current.item.en, { rate: 0.78, voiceName: state.voiceName })
                 }
               >
                 <Volume2 size={14} /> 偷听一遍原声
@@ -772,7 +1129,7 @@ export default function LevelPlay({
 
             <div className={`lego-tray ${passed ? 'correct' : ''} ${shakingKey === 'lego-tray' ? 'shake' : ''}`}>
               {placedTiles.length === 0 ? (
-                <span className="tray-placeholder">👇 点下面彩色积木拼到这里</span>
+                <span className="tray-placeholder">👇 点下面彩色积木按英语语序拼到这里</span>
               ) : (
                 placedTiles.map((tile) => (
                   <button
@@ -822,87 +1179,58 @@ export default function LevelPlay({
           </div>
         )}
 
-        {/* ==================== 3A. LIGHTNING FILL-BLANK ==================== */}
-        {current.kind === 'fill_blank' && (
-          <div className="game-body">
-            <div className="blank-stage">
-              <div className="blank-sentence">
-                {current.maskedEn.split('_____').map((part, i, arr) => (
-                  <React.Fragment key={i}>
-                    <span>{part}</span>
-                    {i < arr.length - 1 && (
-                      <span className={`blank-slot ${filledWord ? 'filled' : ''}`}>
-                        {filledWord || ' ? '}
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-              <div style={{ fontSize: 14, color: 'var(--ink-sub)', marginTop: 8 }}>
-                {current.item.zh}
-              </div>
-              <button
-                type="button"
-                className="btn-soft"
-                style={{ marginTop: 10, padding: '6px 12px', fontSize: 12.5 }}
-                onClick={() =>
-                  speakText(current.item.en, { rate: 0.75, voiceName: state.voiceName })
-                }
-              >
-                <Volume2 size={14} /> 听一遍原声找线索
-              </button>
-            </div>
-
-            <div className="blank-options-grid">
-              {current.options.map((w, wIdx) => {
-                const isRight = passed && w.toLowerCase() === current.answer.toLowerCase();
-                const isShaking = shakingKey === `blank-${wIdx}`;
-                return (
-                  <button
-                    key={w}
-                    type="button"
-                    className={`blank-word-btn ${isRight ? 'correct' : ''} ${isShaking ? 'shake' : ''}`}
-                    onClick={() => handlePickBlank(w, wIdx)}
-                    disabled={passed}
-                  >
-                    {w}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* ==================== 3B. BLIND RECALL (LIULISHUO ACTIVE EXTRACTION & SRS FLASHBACK) ==================== */}
+        {/* ==================== STEP 4: PIMSLEUR BLIND RECALL ==================== */}
         {current.kind === 'blind_recall' && (
           <div className="game-body">
             <div className="blind-card">
               <div style={{ fontSize: 12.5, color: 'var(--ink-muted)', marginBottom: 6 }}>
-                看着中文，在脑子里先想 2 秒这句英文怎么说：
+                看着中文，在脑子里先停 2 秒，试着自己说出这句英文：
               </div>
-              <div style={{ fontSize: 21, fontWeight: 800, color: 'var(--ink-main)' }}>
+              <div style={{ fontSize: 19.5, fontWeight: 800, color: 'var(--ink-main)', lineHeight: 1.45 }}>
                 “{current.item.zh}”
               </div>
 
               {!blindFlipped ? (
-                <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
+                <div style={{ marginTop: 15, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
+                  {blindPeek && (
+                    <div className="peek-pill">
+                      👀 开头提示：<strong>{getPeekWords(current.item.en)}</strong>
+                    </div>
+                  )}
+
                   <button
                     type="button"
                     className="btn-primary btn-big"
                     onClick={handleFlipBlind}
                   >
-                    <Eye size={17} /> 想好啦！掀开卡片核对原声
+                    <Eye size={17} /> 想好啦！掀开核对原声
                   </button>
-                  <button
-                    type="button"
-                    className="btn-ghost"
-                    style={{ fontSize: 12.5 }}
-                    onClick={() =>
-                      speakText(current.item.en, { rate: 0.75, voiceName: state.voiceName })
-                    }
-                  >
-                    <Volume2 size={14} /> 先悄悄听一下声音提示
-                  </button>
+
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
+                    {!blindPeek && (
+                      <button
+                        type="button"
+                        className="btn-ghost"
+                        style={{ fontSize: 12.5 }}
+                        onClick={() => {
+                          playSoftTap(state.soundEnabled);
+                          setBlindPeek(true);
+                        }}
+                      >
+                        👀 偷看前 2 个词
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      style={{ fontSize: 12.5 }}
+                      onClick={() =>
+                        speakText(current.item.en, { rate: 0.78, voiceName: state.voiceName })
+                      }
+                    >
+                      <Volume2 size={14} /> 悄悄听声音提示
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="blind-revealed">
@@ -933,7 +1261,7 @@ export default function LevelPlay({
                         style={{ flex: 1, padding: '12px 10px' }}
                         onClick={() => handleBlindSelfCheck(false)}
                       >
-                        💡 差一点，待会再练 1 次
+                        💡 差一点，关尾再练 1 次
                       </button>
                       <button
                         type="button"
@@ -941,7 +1269,7 @@ export default function LevelPlay({
                         style={{ flex: 1, padding: '12px 10px' }}
                         onClick={() => handleBlindSelfCheck(true)}
                       >
-                        🎉 我想起来啦！
+                        🎉 我自己想出来啦！
                       </button>
                     </div>
                   )}
@@ -951,180 +1279,294 @@ export default function LevelPlay({
           </div>
         )}
 
-        {/* ==================== 4. LIVE SKIT DUBBING FINALE ==================== */}
-        {current.kind === 'gentle_speak' && (
+        {/* ==================== STEP 5: 3-TURN CONNECTED REAL-LIFE ROLEPLAY ==================== */}
+        {current.kind === 'multi_roleplay' && (
           <div className="game-body">
-            {/* Partner setup bubble so user uses the mastered hero phrase in a REAL skit! */}
-            {current.partnerLine && current.partner && (
-              <div className="bubble-row">
-                <div className="avatar-circle">{current.partner.avatar}</div>
-                <div className="bubble-box" style={{ padding: '11px 14px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-deep)' }}>
-                      {current.partner.name} · {current.partner.role} 对你说：
-                    </span>
-                    <button
-                      type="button"
-                      className="btn-soft"
-                      style={{ padding: '3px 8px', fontSize: 11.5 }}
-                      onClick={() =>
-                        speakText(current.partnerLine.en, {
-                          rate: state.speechRate,
-                          partnerName: current.partner.name,
-                        })
-                      }
-                    >
-                      <Volume2 size={12} /> 重听
-                    </button>
+            {/* Round indicator */}
+            <div className="drill-dots-row">
+              {current.turns.map((_, tI) => {
+                const isDone = tI < rpHistory.length;
+                const isCurr = !passed && tI === rpTurnIdx;
+                return (
+                  <div
+                    key={tI}
+                    className={`drill-dot-chip ${isDone ? 'done' : ''} ${isCurr ? 'active' : ''}`}
+                  >
+                    {isDone ? <Check size={12} /> : tI + 1} 第 {tI + 1} 轮
                   </div>
-                  <div style={{ fontSize: 15.5, fontWeight: 700 }}>{current.partnerLine.en}</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--ink-sub)', marginTop: 2 }}>
-                    {current.partnerLine.zh}
-                  </div>
-                </div>
+                );
+              })}
+            </div>
+
+            {/* Completed Conversation Transcript */}
+            {rpHistory.length > 0 && (
+              <div className="rp-transcript">
+                {rpHistory.map((h) => (
+                  <React.Fragment key={h.turnIdx}>
+                    <div className="rp-msg npc">
+                      <div className="rp-mini-avatar">{current.partner.avatar}</div>
+                      <div
+                        className="rp-bubble npc"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() =>
+                          speakText(h.npcEn, {
+                            rate: state.speechRate,
+                            partnerName: current.partner.name,
+                          })
+                        }
+                      >
+                        <div className="rp-en">{h.npcEn}</div>
+                        <div className="rp-zh">{h.npcZh}</div>
+                      </div>
+                    </div>
+                    <div className="rp-msg user">
+                      <div
+                        className="rp-bubble user"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => speakText(h.userEn, { rate: state.speechRate })}
+                      >
+                        <div className="rp-en">{h.userEn}</div>
+                        <div className="rp-zh">{h.userZh}</div>
+                      </div>
+                      <div className="rp-mini-avatar">{state.profile?.avatar || '🐶'}</div>
+                    </div>
+                  </React.Fragment>
+                ))}
               </div>
             )}
 
-            {/* Your Hero Reply Card */}
-            <div className="sentence-stage">
-              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--sage-deep)', marginBottom: 6 }}>
-                ✨ 用你刚练熟的这句神句回敬 TA：
-              </div>
-              <WordChipLine
-                en={current.item.en}
-                wordNotes={current.item.wordNotes}
-                showInlineZh={isNanny}
-                voiceName={state.voiceName}
-                matchedWords={matchResult ? matchResult.wordStates : null}
-                onWordReplayed={(w) => onAddToReview(current.item, `配音时反复听了 “${w}”`)}
-              />
-              <div style={{ fontSize: 13.5, color: 'var(--ink-sub)', marginTop: 6 }}>
-                {current.item.zh}
-              </div>
-              {current.item.rhythm && (
-                <div className="rhythm-mini">🎵 重音节拍：{renderRhythm(current.item.rhythm)}</div>
-              )}
-              <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                <button
-                  type="button"
-                  className="btn-soft"
-                  onClick={() =>
-                    speakText(current.item.en, { rate: 0.75, voiceName: state.voiceName })
-                  }
-                >
-                  <Turtle size={15} /> 慢听原声
-                </button>
-                <button
-                  type="button"
-                  className="btn-soft"
-                  onClick={() =>
-                    speakText(current.item.en, { rate: 1.0, voiceName: state.voiceName })
-                  }
-                >
-                  <Volume2 size={15} /> 正常语速
-                </button>
-              </div>
-            </div>
-
-            <div className="speak-mode-switch">
+            {/* Replay full 3-turn conversation button when completed! */}
+            {passed && rpHistory.length > 0 && (
               <button
                 type="button"
-                className={`speak-switch-btn ${speakTab === 'record' ? 'active' : ''}`}
-                onClick={() => {
-                  setSpeakTab('record');
-                  setMicNotice('');
-                }}
+                className="btn-soft btn-big"
+                onClick={handleReplayFullRoleplay}
               >
-                🔒 私密录音对比
+                {rpReplayingAll ? <Square size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+                {rpReplayingAll ? '停止回放整段对话' : '▶ 完整回放刚刚的 3 轮实战对话'}
               </button>
-              <button
-                type="button"
-                className={`speak-switch-btn ${speakTab === 'stt' ? 'active' : ''}`}
-                onClick={() => {
-                  setSpeakTab('stt');
-                  setMicNotice('');
-                }}
-              >
-                🎤 语音转文字
-              </button>
-            </div>
+            )}
 
-            <div className="mic-stage">
-              {speakTab === 'record' ? (
-                <>
+            {/* Active NPC Turn + Your Reply Cockpit */}
+            {activeRpTurn && activeRpReply && (
+              <>
+                <div className="bubble-row">
+                  <div className="avatar-circle">{current.partner.avatar}</div>
+                  <div className="bubble-box" style={{ padding: '12px 14px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-deep)' }}>
+                        {current.partner.name} · {current.partner.role}：
+                      </span>
+                      <div style={{ display: 'flex', gap: 5 }}>
+                        <button
+                          type="button"
+                          className="btn-soft"
+                          style={{ padding: '3px 7px', fontSize: 11 }}
+                          onClick={() =>
+                            speakText(activeRpTurn.npcEn, {
+                              rate: 0.75,
+                              partnerName: current.partner.name,
+                            })
+                          }
+                        >
+                          <Turtle size={11} /> 慢听
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-soft"
+                          style={{ padding: '3px 7px', fontSize: 11 }}
+                          onClick={() =>
+                            speakText(activeRpTurn.npcEn, {
+                              rate: 1.0,
+                              partnerName: current.partner.name,
+                            })
+                          }
+                        >
+                          <Volume2 size={11} /> 重听
+                        </button>
+                      </div>
+                    </div>
+                    <div style={{ fontSize: 15.5, fontWeight: 800, lineHeight: 1.4 }}>
+                      {activeRpTurn.npcEn}
+                    </div>
+                    <div style={{ fontSize: 12.5, color: 'var(--ink-sub)', marginTop: 3 }}>
+                      {activeRpTurn.npcZh}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Your Turn Goal + SpeakGuru Rescue Toggle */}
+                <div className="rp-goal-bar">
+                  <span>🎯 这一轮目标：{activeRpTurn.goalZh}</span>
                   <button
                     type="button"
-                    className={`mic-orb ${isRecording ? 'recording' : ''}`}
-                    onClick={handleToggleRecord}
-                    aria-label={isRecording ? '停止录音' : '开始配音'}
+                    className="rp-rescue-toggle"
+                    onClick={() => {
+                      playSoftTap(state.soundEnabled);
+                      setRpRescueOpen((v) => !v);
+                    }}
                   >
-                    {isRecording ? <Square size={24} fill="currentColor" /> : <Mic size={26} />}
+                    <LifeBuoy size={13} /> {rpRescueOpen ? '收起提示' : '💡 卡壳急救包'}
                   </button>
-                  {isRecording ? (
-                    <div className="wave-bars">
-                      {[0.5, 0.9, 1.0, 0.75, 0.95, 0.6].map((mult, i) => (
+                </div>
+
+                {/* Reply Option Cards (shown in Nanny mode or when Rescue Pack opened) */}
+                {rpRescueOpen ? (
+                  <div className="rp-reply-list">
+                    {activeRpTurn.replies.map((rep, rIdx) => {
+                      const selected = rIdx === rpSelectedReplyIdx;
+                      return (
                         <div
-                          key={i}
-                          className="wave-bar"
-                          style={{
-                            height: `${Math.max(6, Math.min(24, 6 + audioLevel * 24 * mult))}px`,
+                          key={rIdx}
+                          className={`rp-reply-card ${selected ? 'selected' : ''}`}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => {
+                            playSoftTap(state.soundEnabled);
+                            setRpSelectedReplyIdx(rIdx);
+                            setMatchResult(null);
+                            speakText(rep.en, { rate: state.speechRate, voiceName: state.voiceName });
                           }}
-                        />
-                      ))}
-                    </div>
-                  ) : (
+                        >
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                            <span className="rp-reply-tag">{rep.tag || `参考回复 ${rIdx + 1}`}</span>
+                            <span style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
+                              {selected ? '✅ 已选这句来练' : '点一下试听并切换'}
+                            </span>
+                          </div>
+                          {selected && matchResult ? (
+                            <WordChipLine
+                              en={rep.en}
+                              showInlineZh={false}
+                              voiceName={state.voiceName}
+                              matchedWords={matchResult.wordStates}
+                            />
+                          ) : (
+                            <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--ink-main)' }}>
+                              {rep.en}
+                            </div>
+                          )}
+                          <div style={{ fontSize: 12.5, color: 'var(--ink-sub)', marginTop: 2 }}>
+                            {rep.zh}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="card-soft" style={{ textAlign: 'center', padding: '12px 14px' }}>
                     <div style={{ fontSize: 13, color: 'var(--ink-sub)' }}>
-                      {recordedUrl
-                        ? '配音录好啦！点下面听对比 ✨'
-                        : '点麦克风小声演一遍（纯本机不上传、不打分）'}
+                      挑战模式：先自己试着直接开口回复！卡壳随时点右上角 <strong>「💡 卡壳急救包」</strong>
                     </div>
-                  )}
-                  {recordedUrl && (
-                    <div className="compare-row">
+                  </div>
+                )}
+
+                {/* Speak / Record / Direct Send Controls */}
+                <div className="speak-mode-switch">
+                  <button
+                    type="button"
+                    className={`speak-switch-btn ${speakTab === 'stt' ? 'active' : ''}`}
+                    onClick={() => {
+                      setSpeakTab('stt');
+                      setMicNotice('');
+                    }}
+                  >
+                    🎤 开口说（逐词绿灯）
+                  </button>
+                  <button
+                    type="button"
+                    className={`speak-switch-btn ${speakTab === 'record' ? 'active' : ''}`}
+                    onClick={() => {
+                      setSpeakTab('record');
+                      setMicNotice('');
+                    }}
+                  >
+                    🔒 私密录音对比
+                  </button>
+                </div>
+
+                <div className="mic-stage">
+                  {speakTab === 'stt' ? (
+                    <>
                       <button
                         type="button"
-                        className="btn-soft"
-                        onClick={() =>
-                          speakText(current.item.en, { rate: 0.9, voiceName: state.voiceName })
-                        }
+                        className={`mic-orb ${isRecognizing ? 'recording' : ''}`}
+                        onClick={handleRoleplayStt}
+                        aria-label={isRecognizing ? '停止收音' : '开口回复'}
                       >
-                        <Volume2 size={14} /> 听原声
+                        {isRecognizing ? <Square size={22} fill="currentColor" /> : <Mic size={24} />}
                       </button>
-                      <button type="button" className="btn-sage" onClick={handlePlayMine}>
-                        <Play size={14} fill="currentColor" /> 听我的配音
+                      <div style={{ fontSize: 12.5, color: 'var(--ink-sub)' }}>
+                        {isRecognizing
+                          ? '正在听你说… 说完停 1 秒自动接下一轮'
+                          : isSpeechRecognitionSupported()
+                            ? '点麦克风说出上面任意一句，听懂就自动进入下一轮！'
+                            : '当前浏览器暂不支持实时转文字，切「私密录音」或直接点下方发送'}
+                      </div>
+                      {liveTranscript && <div className="stt-bubble">听到：“{liveTranscript}”</div>}
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className={`mic-orb ${isRecording ? 'recording' : ''}`}
+                        onClick={handleToggleRecord}
+                        aria-label={isRecording ? '停止录音' : '开始录音'}
+                      >
+                        {isRecording ? <Square size={22} fill="currentColor" /> : <Mic size={24} />}
                       </button>
-                    </div>
+                      {isRecording ? (
+                        <div className="wave-bars">
+                          {[0.5, 0.9, 1.0, 0.75, 0.95, 0.6].map((mult, i) => (
+                            <div
+                              key={i}
+                              className="wave-bar"
+                              style={{
+                                height: `${Math.max(6, Math.min(24, 6 + audioLevel * 24 * mult))}px`,
+                              }}
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: 12.5, color: 'var(--ink-sub)' }}>
+                          {recordedUrl ? '录好啦！听完对比就点下面发送 ✨' : '纯本机录音不上传，自己听完对比超安心'}
+                        </div>
+                      )}
+                      {recordedUrl && (
+                        <div className="compare-row">
+                          <button
+                            type="button"
+                            className="btn-soft"
+                            onClick={() =>
+                              speakText(activeRpReply.en, { rate: 0.9, voiceName: state.voiceName })
+                            }
+                          >
+                            <Volume2 size={14} /> 听原声
+                          </button>
+                          <button type="button" className="btn-sage" onClick={handlePlayMine}>
+                            <Play size={14} fill="currentColor" /> 听我的
+                          </button>
+                        </div>
+                      )}
+                    </>
                   )}
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className={`mic-orb ${isRecognizing ? 'recording' : ''}`}
-                    onClick={handleToggleStt}
-                    aria-label={isRecognizing ? '停止识别' : '开始语音识别'}
-                  >
-                    {isRecognizing ? <Square size={24} fill="currentColor" /> : <Mic size={26} />}
-                  </button>
-                  <div style={{ fontSize: 13, color: 'var(--ink-sub)' }}>
-                    {isRecognizing
-                      ? '正在听你演… 说完停 1 秒'
-                      : isSpeechRecognitionSupported()
-                        ? '点麦克风说出这句，认出的词会变抹茶绿'
-                        : '当前浏览器暂不支持转文字，用旁边「私密录音」超好用'}
-                  </div>
-                  {liveTranscript && <div className="stt-bubble">听到：“{liveTranscript}”</div>}
-                </>
-              )}
-              {micNotice && <div className="gentle-notice">{micNotice}</div>}
-            </div>
+                  {micNotice && <div className="gentle-notice">{micNotice}</div>}
+                </div>
 
-            {!passed && (
-              <div style={{ textAlign: 'center' }}>
-                <button type="button" className="btn-ghost" onClick={handleSilentPass}>
-                  🤫 今天不想出声，心里默念发射打卡 →
+                {/* Always-available zero-pressure button to send chosen reply & advance turn */}
+                <button
+                  type="button"
+                  className="btn-primary btn-big"
+                  onClick={() => commitRoleplayReply(activeRpReply, '🔊 跟读发送')}
+                >
+                  <Send size={16} />
+                  {rpTurnIdx + 1 >= current.turns.length
+                    ? '跟读完毕，发出最后一句通关！'
+                    : `我读过啦！发出这句，听第 ${rpTurnIdx + 2} 轮追问`}
                 </button>
-              </div>
+              </>
             )}
           </div>
         )}
