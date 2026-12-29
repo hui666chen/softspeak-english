@@ -13,9 +13,11 @@ export default function LevelMap({
   const nextLevel =
     ORDERED_LEVELS.find((l) => !state.levelStars[l.id]) || ORDERED_LEVELS[0];
 
-  const totalStars = Object.values(state.levelStars || {}).reduce((acc, v) => acc + v, 0);
-  const maxStars = ORDERED_LEVELS.length * 3;
-  const clearedCount = Object.keys(state.levelStars || {}).length;
+  const validIds = new Set(ORDERED_LEVELS.map((l) => l.id));
+  const totalStars = Object.entries(state.levelStars || {}).reduce(
+    (acc, [k, v]) => (validIds.has(k) ? acc + v : acc),
+    0
+  );
   const checkedToday = (state.checkInDates || []).includes(getLocalDateStr());
 
   return (
@@ -30,12 +32,7 @@ export default function LevelMap({
       <section className="map-hero">
         <div className="map-stats-row">
           <span className="map-stat-chip">☕ {state.beans} 豆子</span>
-          <span className="map-stat-chip">
-            ⭐ {totalStars}/{maxStars} 星
-          </span>
-          <span className="map-stat-chip">
-            🗺️ {clearedCount}/{ORDERED_LEVELS.length} 关
-          </span>
+          <span className="map-stat-chip">⭐ {totalStars} 颗星</span>
         </div>
 
         <div className="map-hero-main">
