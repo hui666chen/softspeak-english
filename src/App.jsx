@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Home,
+  Map,
   BookMarked,
   MessageCircleHeart,
   Settings,
@@ -8,11 +8,8 @@ import {
   Volume2,
   Eye,
   EyeOff,
-  Check,
-  Sparkles,
-  ChevronRight,
 } from 'lucide-react';
-import { CATEGORIES, SCENARIOS } from './data/curriculum';
+import { getLevelById } from './utils/levelBuilder';
 import {
   DEFAULT_STATE,
   loadState,
@@ -22,49 +19,16 @@ import {
 } from './utils/storage';
 import { stopSpeaking } from './utils/speech';
 import { playGentleSuccess, playSoftTap } from './utils/chime';
-import ScenarioPractice from './components/ScenarioPractice';
-import GentleLadder from './components/GentleLadder';
+import LevelMap from './components/LevelMap';
+import LevelPlay from './components/LevelPlay';
 import NotebookView from './components/NotebookView';
 import FreeChatView from './components/FreeChatView';
 import SettingsView from './components/SettingsView';
 
-const MODES = [
-  {
-    id: 'listen',
-    step: '阶段 1',
-    name: '🤫 只听点选',
-    hint: '完全不强迫开口，先听熟拆积木',
-  },
-  {
-    id: 'shadow',
-    step: '阶段 2',
-    name: '🎧 小声跟读',
-    hint: '本地私密录音对比，绝不打分',
-  },
-  {
-    id: 'speak',
-    step: '阶段 3',
-    name: '🎤 自信开麦',
-    hint: '实时语音转文字，温柔绿灯鼓励',
-  },
-];
-
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 11) return '早安，趁脑袋清爽轻练 3 分钟吧 ☀️';
-  if (h < 14) return '午后喘口气，随手刷几句地道口语 ☕';
-  if (h < 19) return '忙里偷闲啦，挑个轻松小场景聊两句 🌤️';
-  return '晚上好，放慢节奏在咖啡馆手账里歇会儿 🌙';
-}
-
 export default function App() {
   const [state, setState] = useState(() => loadState());
-  const [activeTab, setActiveTab] = useState('home'); // 'home' | 'notebook' | 'chat' | 'settings'
-  const [selectedCat, setSelectedCat] = useState('all');
-  const [activeScenarioId, setActiveScenarioId] = useState(null);
-  const [dismissedQuickReview, setDismissedQuickReview] = useState(false);
-  const [quickReviewExpanded, setQuickReviewExpanded] = useState(false);
-  const [quickReviewIdx, setQuickReviewIdx] = useState(0);
+  const [activeTab, setActiveTab] = useState('map'); // 'map' | 'notebook' | 'chat' | 'settings'
+  const [playingLevelId, setPlayingLevelId] = useState(null);
   const [toast, setToast] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
 
@@ -74,7 +38,7 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [activeTab, activeScenarioId]);
+  }, [activeTab, playingLevelId]);
 
   useEffect(() => {
     const handler = (e) => {
@@ -88,7 +52,7 @@ export default function App() {
   const showToast = (msg) => {
     setToast(msg);
     window.clearTimeout(window.__softspeakToastTimer);
-    window.__softspeakToastTimer = window.setTimeout(() => setToast(''), 2600);
+    window.__softspeakToastTimer = window.setTimeout(() => setToast(''), 2500);
   };
 
   const updateSetting = (key, value) => {
@@ -96,7 +60,7 @@ export default function App() {
     setState((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSentencePracticed = () => {
+  const handleChallengePassed = (beansDelta = 10) => {
     const today = new Date().toISOString().slice(0, 10);
     setState((prev) => {
       let nextStreak = prev.streakDays || 1;
@@ -108,21 +72,23 @@ export default function App() {
       }
       return {
         ...prev,
+        beans: (prev.beans || 0) + beansDelta,
         todayDate: today,
-        todaySentences: prev.todaySentences + 1,
-        totalSentences: prev.totalSentences + 1,
+        todayChallenges: (prev.todayChallenges || 0) + 1,
         streakDays: nextStreak,
         lastPracticeDate: today,
       };
     });
   };
 
-  const handleFinishScenario = (scenarioId) => {
+  const handleLevelCleared = (levelId, stars, bonusBeans = 20) => {
     setState((prev) => ({
       ...prev,
-      completedScenarios: prev.completedScenarios.includes(scenarioId)
-        ? prev.completedScenarios
-        : [...prev.completedScenarios, scenarioId],
+      beans: (prev.beans || 0) + bonusBeans,
+      levelStars: {
+        ...prev.levelStars,
+        [levelId]: Math.max(prev.levelStars?.[levelId] || 0, stars),
+      },
     }));
   };
 
@@ -142,7 +108,7 @@ export default function App() {
       ...prev,
       reviewList: addOrUpdateReviewItem(prev.reviewList, item, reason),
     }));
-    showToast('📌 已收进「易错小本本」，下次顺手带练 1 句');
+    showToast('📌 已收进易错小本本');
   };
 
   const handleWordReplayed = (word, item) => {
@@ -154,18 +120,19 @@ export default function App() {
         `对单词 “${word}” 多听了几遍，顺手帮你记下啦`
       ),
     }));
-    showToast(`📌 发现你在反复听 “${word}”，已自动收进易错小本本`);
+    showToast(`📌 已帮记下 “${word}” 进小本本`);
   };
 
   const handleMarkMastered = (id) => {
     playGentleSuccess(state.soundEnabled);
     setState((prev) => ({
       ...prev,
+      beans: (prev.beans || 0) + 10,
       reviewList: prev.reviewList.map((r) =>
         r.id === id ? { ...r, mastered: true, practiceCount: (r.practiceCount || 0) + 1 } : r
       ),
     }));
-    showToast('✨ 太棒啦！这句已经顺口，移入成就墙');
+    showToast('✨ 顺口啦！+10 ☕ 咖啡豆');
   };
 
   const handleDeleteReview = (id) => {
@@ -180,7 +147,7 @@ export default function App() {
     installPrompt.prompt();
     const res = await installPrompt.userChoice;
     if (res && res.outcome === 'accepted') {
-      showToast('🎉 已安装到桌面，随时点开练 3 分钟！');
+      showToast('🎉 已安装到桌面，随时点开闯一关！');
       setInstallPrompt(null);
     }
   };
@@ -190,288 +157,106 @@ export default function App() {
     [state.reviewList]
   );
 
-  const quickReviewBatch = useMemo(() => activeReviews.slice(0, 2), [activeReviews]);
-
-  const filteredScenarios = useMemo(
-    () =>
-      selectedCat === 'all'
-        ? SCENARIOS
-        : SCENARIOS.filter((s) => s.category === selectedCat),
-    [selectedCat]
+  const playingLevel = useMemo(
+    () => (playingLevelId ? getLevelById(playingLevelId) : null),
+    [playingLevelId]
   );
-
-  const activeScenario = useMemo(
-    () => SCENARIOS.find((s) => s.id === activeScenarioId) || null,
-    [activeScenarioId]
-  );
-
-  const currentQuickItem = quickReviewBatch[quickReviewIdx] || quickReviewBatch[0];
 
   return (
-    <div className="app-shell">
-      {/* Top Frosted Cafe Header */}
-      <header className="top-header">
-        <div
-          className="brand-wrap"
-          role="button"
-          tabIndex={0}
-          onClick={() => {
-            stopSpeaking();
-            setActiveScenarioId(null);
-            setActiveTab('home');
-          }}
-        >
-          <div className="brand-icon">☕</div>
-          <div>
-            <div className="brand-title">暖语手账</div>
-            <div className="brand-sub">SoftSpeak · 零压力轻声口语</div>
+    <div className={`app-shell ${playingLevel ? 'in-game' : ''}`}>
+      {/* Hide global top header while inside a focused game level! */}
+      {!playingLevel && (
+        <header className="top-header">
+          <div
+            className="brand-wrap"
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              stopSpeaking();
+              setActiveTab('map');
+            }}
+          >
+            <div className="brand-icon">☕</div>
+            <div>
+              <div className="brand-title">暖语手账</div>
+              <div className="brand-sub">真人原声 · 轻松闯关学口语</div>
+            </div>
           </div>
-        </div>
 
-        <div className="header-pills">
-          <button
-            type="button"
-            className={`pill-toggle ${state.speechRate === 0.75 ? 'active' : ''}`}
-            onClick={() => updateSetting('speechRate', state.speechRate === 0.75 ? 1.0 : 0.75)}
-            title="切换默认朗读语速"
-          >
-            {state.speechRate === 0.75 ? (
-              <>
-                <Turtle size={13} /> 0.75x 慢速
-              </>
-            ) : (
-              <>
-                <Volume2 size={13} /> 1.0x 常速
-              </>
-            )}
-          </button>
+          <div className="header-pills">
+            <button
+              type="button"
+              className={`pill-toggle ${state.speechRate === 0.75 ? 'active' : ''}`}
+              onClick={() => updateSetting('speechRate', state.speechRate === 0.75 ? 1.0 : 0.75)}
+              title="切换语速"
+            >
+              {state.speechRate === 0.75 ? (
+                <>
+                  <Turtle size={13} /> 慢速
+                </>
+              ) : (
+                <>
+                  <Volume2 size={13} /> 常速
+                </>
+              )}
+            </button>
 
-          <button
-            type="button"
-            className={`pill-toggle ${state.assistLevel === 'nanny' ? 'active' : ''}`}
-            onClick={() =>
-              updateSetting('assistLevel', state.assistLevel === 'nanny' ? 'minimal' : 'nanny')
-            }
-            title="切换超级保姆级中文拆解"
-          >
-            {state.assistLevel === 'nanny' ? (
-              <>
-                <Eye size={13} /> 保姆提示
-              </>
-            ) : (
-              <>
-                <EyeOff size={13} /> 藏中文
-              </>
-            )}
-          </button>
-        </div>
-      </header>
+            <button
+              type="button"
+              className={`pill-toggle ${state.assistLevel === 'nanny' ? 'active' : ''}`}
+              onClick={() =>
+                updateSetting('assistLevel', state.assistLevel === 'nanny' ? 'minimal' : 'nanny')
+              }
+              title="切换中文保姆提示"
+            >
+              {state.assistLevel === 'nanny' ? (
+                <>
+                  <Eye size={13} /> 保姆
+                </>
+              ) : (
+                <>
+                  <EyeOff size={13} /> 挑战
+                </>
+              )}
+            </button>
+          </div>
+        </header>
+      )}
 
-      {/* Toast Notification */}
       {toast && <div className="toast-bar">{toast}</div>}
 
-      {/* Main Content Area */}
       <main className="main-content">
-        {/* ==================== Practice Screen ==================== */}
-        {activeScenario ? (
-          <ScenarioPractice
-            scenario={activeScenario}
+        {playingLevel ? (
+          <LevelPlay
+            level={playingLevel}
             state={state}
             onExit={() => {
               stopSpeaking();
-              setActiveScenarioId(null);
+              setPlayingLevelId(null);
             }}
-            onFinishScenario={handleFinishScenario}
-            onSentencePracticed={handleSentencePracticed}
+            onSelectLevel={(nextId) => {
+              playSoftTap(state.soundEnabled);
+              setPlayingLevelId(nextId);
+            }}
+            onLevelCleared={handleLevelCleared}
+            onChallengePassed={handleChallengePassed}
             onToggleFavorite={handleToggleFavorite}
             onAddToReview={handleAddToReview}
-            onWordReplayed={handleWordReplayed}
           />
         ) : (
           <>
-            {/* ==================== TAB 1: HOME ==================== */}
-            {activeTab === 'home' && (
-              <>
-                {/* Warm Hero & 3-Stage Desensitization Switcher */}
-                <section className="hero-card">
-                  <div className="hero-top">
-                    <div>
-                      <h1 className="hero-title">{getGreeting()}</h1>
-                      <p className="hero-desc">
-                        每组只要 3 分钟、点任意英文词都能听音标和中文。今天不想开口？选「阶段 1」纯听点选也超棒！
-                      </p>
-                    </div>
-                    <div className="stat-pill">
-                      <div className="stat-num">{state.todaySentences}</div>
-                      <div className="stat-label">今日已练句</div>
-                    </div>
-                  </div>
-
-                  <div className="mode-grid" role="radiogroup" aria-label="阶梯脱敏模式">
-                    {MODES.map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        className={`mode-btn ${state.practiceMode === m.id ? 'active' : ''}`}
-                        onClick={() => {
-                          updateSetting('practiceMode', m.id);
-                          showToast(`已切换至「${m.name}」模式`);
-                        }}
-                      >
-                        <span className="mode-tag">{m.step}</span>
-                        <span className="mode-name">{m.name}</span>
-                        <span className="mode-hint">{m.hint}</span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-
-                {/* Gentle Auto-Review Card (1~2 sentences from 易错小本本) */}
-                {!dismissedQuickReview && quickReviewBatch.length > 0 && currentQuickItem && (
-                  <section className="review-banner">
-                    <div className="review-banner-head">
-                      <span className="review-badge">
-                        <Sparkles size={13} /> 顺手温习（{quickReviewBatch.length} 句小本本）
-                      </span>
-                      <button
-                        type="button"
-                        className="btn-ghost"
-                        style={{ fontSize: 12, padding: '3px 8px' }}
-                        onClick={() => setDismissedQuickReview(true)}
-                      >
-                        今天先跳过
-                      </button>
-                    </div>
-
-                    {!quickReviewExpanded ? (
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: 12,
-                          flexWrap: 'wrap',
-                        }}
-                      >
-                        <div style={{ flex: 1, minWidth: 200 }}>
-                          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink-main)' }}>
-                            “{currentQuickItem.en}”
-                          </div>
-                          <div style={{ fontSize: 12.5, color: 'var(--ink-sub)', marginTop: 2 }}>
-                            {currentQuickItem.zh} · {currentQuickItem.reason}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          className="btn-sage"
-                          onClick={() => {
-                            playSoftTap(state.soundEnabled);
-                            setQuickReviewExpanded(true);
-                          }}
-                        >
-                          花 30 秒顺手温习 <ChevronRight size={15} />
-                        </button>
-                      </div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <GentleLadder
-                          item={currentQuickItem}
-                          practiceMode={state.practiceMode}
-                          speechRate={state.speechRate}
-                          assistLevel={state.assistLevel}
-                          voiceName={state.voiceName}
-                          soundEnabled={state.soundEnabled}
-                          isFavorite={state.favorites.some(
-                            (f) => f.en.toLowerCase() === currentQuickItem.en.toLowerCase()
-                          )}
-                          inReview={true}
-                          actionLabel="顺口啦！移出待温习 ✓"
-                          onToggleFavorite={handleToggleFavorite}
-                          onWordReplayed={handleWordReplayed}
-                          onComplete={() => {
-                            handleSentencePracticed();
-                            handleMarkMastered(currentQuickItem.id);
-                            if (quickReviewIdx + 1 < quickReviewBatch.length) {
-                              setQuickReviewIdx(0);
-                            } else {
-                              setQuickReviewExpanded(false);
-                            }
-                          }}
-                        />
-                        <div style={{ textAlign: 'right' }}>
-                          <button
-                            type="button"
-                            className="btn-ghost"
-                            onClick={() => setQuickReviewExpanded(false)}
-                          >
-                            收起温习卡
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </section>
-                )}
-
-                {/* 4 Category Filter Pills */}
-                <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <div className="cat-scroll" role="tablist" aria-label="练习场景分类">
-                    {CATEGORIES.map((cat) => (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        className={`cat-pill ${selectedCat === cat.id ? 'active' : ''}`}
-                        onClick={() => {
-                          playSoftTap(state.soundEnabled);
-                          setSelectedCat(cat.id);
-                        }}
-                      >
-                        {cat.emoji} {cat.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Scenario Cards Grid */}
-                  <div className="scenario-grid">
-                    {filteredScenarios.map((sc) => {
-                      const done = state.completedScenarios.includes(sc.id);
-                      const isPhraseDeck = sc.type === 'phrases';
-                      return (
-                        <button
-                          key={sc.id}
-                          type="button"
-                          className="scenario-card"
-                          onClick={() => {
-                            playSoftTap(state.soundEnabled);
-                            setActiveScenarioId(sc.id);
-                          }}
-                        >
-                          <div className="scenario-top">
-                            <div className="scenario-emoji">{sc.emoji}</div>
-                            <div className="scenario-meta">
-                              <span className={`tag-chip ${isPhraseDeck ? 'short' : ''}`}>
-                                {isPhraseDeck ? '5 句金句' : `${sc.turns.length} 轮对话`}
-                              </span>
-                              <span className="tag-chip">{sc.duration}</span>
-                              {done && (
-                                <span className="tag-chip done">
-                                  <Check size={11} style={{ verticalAlign: 'middle' }} /> 练过啦
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                          <div>
-                            <h3 className="scenario-title">{sc.title}</h3>
-                            <p className="scenario-sub">{sc.subtitle}</p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              </>
+            {activeTab === 'map' && (
+              <LevelMap
+                state={state}
+                activeReviewCount={activeReviews.length}
+                onStartLevel={(id) => {
+                  playSoftTap(state.soundEnabled);
+                  setPlayingLevelId(id);
+                }}
+                onOpenNotebook={() => setActiveTab('notebook')}
+              />
             )}
 
-            {/* ==================== TAB 2: NOTEBOOK ==================== */}
             {activeTab === 'notebook' && (
               <NotebookView
                 state={state}
@@ -480,21 +265,19 @@ export default function App() {
                 onToggleFavorite={handleToggleFavorite}
                 onAddToReview={handleAddToReview}
                 onWordReplayed={handleWordReplayed}
-                onSentencePracticed={handleSentencePracticed}
+                onSentencePracticed={() => handleChallengePassed(5)}
               />
             )}
 
-            {/* ==================== TAB 3: AI FREE CHAT ==================== */}
             {activeTab === 'chat' && (
               <FreeChatView
                 state={state}
                 onUpdateAiConfig={(cfg) => updateSetting('aiConfig', cfg)}
                 onAddToReview={handleAddToReview}
-                onSentencePracticed={handleSentencePracticed}
+                onSentencePracticed={() => handleChallengePassed(5)}
               />
             )}
 
-            {/* ==================== TAB 4: SETTINGS & INSTALL ==================== */}
             {activeTab === 'settings' && (
               <SettingsView
                 state={state}
@@ -503,7 +286,7 @@ export default function App() {
                 onUpdateSetting={updateSetting}
                 onResetProgress={() => {
                   setState({ ...DEFAULT_STATE });
-                  showToast('已恢复初始状态～');
+                  showToast('已恢复初始闯关进度～');
                 }}
               />
             )}
@@ -511,61 +294,59 @@ export default function App() {
         )}
       </main>
 
-      {/* Bottom Navigation Bar */}
-      <nav className="bottom-nav" aria-label="主导航">
-        <button
-          type="button"
-          className={`nav-item ${!activeScenario && activeTab === 'home' ? 'active' : ''}`}
-          onClick={() => {
-            stopSpeaking();
-            setActiveScenarioId(null);
-            setActiveTab('home');
-          }}
-        >
-          <Home size={19} />
-          <span>今日微练</span>
-        </button>
+      {/* Bottom Tab Bar (hidden during focused level gameplay so screen stays 100% clean!) */}
+      {!playingLevel && (
+        <nav className="bottom-nav" aria-label="主导航">
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'map' ? 'active' : ''}`}
+            onClick={() => {
+              stopSpeaking();
+              setActiveTab('map');
+            }}
+          >
+            <Map size={19} />
+            <span>闯关地图</span>
+          </button>
 
-        <button
-          type="button"
-          className={`nav-item ${!activeScenario && activeTab === 'notebook' ? 'active' : ''}`}
-          onClick={() => {
-            stopSpeaking();
-            setActiveScenarioId(null);
-            setActiveTab('notebook');
-          }}
-        >
-          <BookMarked size={19} />
-          <span>小本本</span>
-          {activeReviews.length > 0 && <span className="nav-badge">{activeReviews.length}</span>}
-        </button>
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'notebook' ? 'active' : ''}`}
+            onClick={() => {
+              stopSpeaking();
+              setActiveTab('notebook');
+            }}
+          >
+            <BookMarked size={19} />
+            <span>小本本</span>
+            {activeReviews.length > 0 && <span className="nav-badge">{activeReviews.length}</span>}
+          </button>
 
-        <button
-          type="button"
-          className={`nav-item ${!activeScenario && activeTab === 'chat' ? 'active' : ''}`}
-          onClick={() => {
-            stopSpeaking();
-            setActiveScenarioId(null);
-            setActiveTab('chat');
-          }}
-        >
-          <MessageCircleHeart size={19} />
-          <span>自由聊</span>
-        </button>
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'chat' ? 'active' : ''}`}
+            onClick={() => {
+              stopSpeaking();
+              setActiveTab('chat');
+            }}
+          >
+            <MessageCircleHeart size={19} />
+            <span>自由聊</span>
+          </button>
 
-        <button
-          type="button"
-          className={`nav-item ${!activeScenario && activeTab === 'settings' ? 'active' : ''}`}
-          onClick={() => {
-            stopSpeaking();
-            setActiveScenarioId(null);
-            setActiveTab('settings');
-          }}
-        >
-          <Settings size={19} />
-          <span>装到手机</span>
-        </button>
-      </nav>
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
+            onClick={() => {
+              stopSpeaking();
+              setActiveTab('settings');
+            }}
+          >
+            <Settings size={19} />
+            <span>手机/设置</span>
+          </button>
+        </nav>
+      )}
     </div>
   );
 }

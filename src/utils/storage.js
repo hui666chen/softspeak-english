@@ -1,6 +1,7 @@
-// LocalStorage persistence for SoftSpeak (100% private on user's device)
+// LocalStorage persistence for SoftSpeak v2.0 (gamified levels, stars, coffee beans, notebook)
 
-const STORAGE_KEY = 'softspeak_state_v1';
+const STORAGE_KEY = 'softspeak_state_v2';
+const LEGACY_KEY = 'softspeak_state_v1';
 
 export const DEFAULT_SEED_REVIEW = [
   {
@@ -8,13 +9,13 @@ export const DEFAULT_SEED_REVIEW = [
     en: "I usually don't know what to do.",
     zh: '我通常不知道该干点什么。',
     rhythm: "I **U**-su-al-ly don't **KNOW** what to **DO**.",
-    orderTip: "中文习惯说“不知道我应该做什么”，英文放在 don't know 后面不用倒装，直接接「what to do」最地道也最省力！",
+    orderTip: "中文习惯说“不知道我应该做什么”，英文放在 don't know 后面不用倒装，直接接「what to do」最地道！",
     blocks: [
       { en: 'I usually', zh: '我通常', role: 'who' },
       { en: "don't know", zh: '不知道', role: 'action' },
       { en: 'what to do', zh: '该做什么', role: 'what' },
     ],
-    reason: '来自你刚才的聊天小卡片 ✨',
+    reason: '来自你刚才的聊天 ✨',
     addedAt: Date.now() - 3600 * 1000,
     practiceCount: 0,
     mastered: false,
@@ -24,13 +25,13 @@ export const DEFAULT_SEED_REVIEW = [
     en: "The light isn't working, and it's hard on my eyes.",
     zh: '灯坏了不亮，看书太伤眼睛了。',
     rhythm: "The **LIGHT** isn't **WORK**-ing, and it's **HARD** on my **EYES**.",
-    orderTip: "“灯坏了/不工作”用「isn't working」比 is not work 更地道；“伤眼睛”记这组词块「hard on my eyes」，直接套用超自然！",
+    orderTip: "“灯坏了”用「isn't working」；“伤眼睛”直接套「hard on my eyes」超自然！",
     blocks: [
       { en: 'The light', zh: '这盏灯', role: 'who' },
       { en: "isn't working", zh: '不亮了/坏了', role: 'action' },
       { en: "and it's hard on my eyes", zh: '而且很伤眼睛', role: 'extra' },
     ],
-    reason: '来自你刚才的聊天小卡片 ✨',
+    reason: '来自你刚才的聊天 ✨',
     addedAt: Date.now() - 1800 * 1000,
     practiceCount: 0,
     mastered: false,
@@ -38,15 +39,15 @@ export const DEFAULT_SEED_REVIEW = [
 ];
 
 export const DEFAULT_STATE = {
-  practiceMode: 'listen', // 'listen' | 'shadow' | 'speak'
   speechRate: 0.75, // 0.75 | 1.0
   assistLevel: 'nanny', // 'nanny' | 'minimal'
   voiceName: '',
   soundEnabled: true,
-  completedScenarios: [],
+  // Gamification
+  beans: 15, // ☕ starter warm gift!
+  levelStars: {}, // { [levelId]: 1 | 2 | 3 }
   todayDate: new Date().toISOString().slice(0, 10),
-  todaySentences: 0,
-  totalSentences: 0,
+  todayChallenges: 0,
   streakDays: 1,
   lastPracticeDate: '',
   reviewList: DEFAULT_SEED_REVIEW,
@@ -61,13 +62,14 @@ export const DEFAULT_STATE = {
 
 export function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
     if (!raw) return { ...DEFAULT_STATE };
     const parsed = JSON.parse(raw);
     const today = new Date().toISOString().slice(0, 10);
     const merged = {
       ...DEFAULT_STATE,
       ...parsed,
+      levelStars: { ...(parsed.levelStars || {}) },
       aiConfig: {
         ...DEFAULT_STATE.aiConfig,
         ...(parsed.aiConfig || {}),
@@ -75,7 +77,7 @@ export function loadState() {
     };
     if (merged.todayDate !== today) {
       merged.todayDate = today;
-      merged.todaySentences = 0;
+      merged.todayChallenges = 0;
     }
     return merged;
   } catch {

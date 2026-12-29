@@ -1,0 +1,155 @@
+import asyncio
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+import edge_tts
+
+ROOT = Path(r"C:\Users\27430\.gemini\antigravity\scratch\softspeak-english")
+AUDIO_DIR = ROOT / "public" / "audio"
+MANIFEST_JS = ROOT / "src" / "data" / "audioManifest.js"
+
+# Textbook-grade warm neural studio voices per speaker role
+DEFAULT_VOICE = "en-US-JennyNeural"
+PARTNER_VOICES = {
+    "Mia": "en-US-AriaNeural",
+    "Sam": "en-US-AndrewNeural",
+    "Lily": "en-US-AriaNeural",
+    "Leo": "en-US-GuyNeural",
+    "Amy": "en-US-JennyNeural",
+    "Emma": "en-GB-SoniaNeural",
+    "Alex": "en-US-AndrewNeural",
+    "Ben": "en-US-GuyNeural",
+    "Chris": "en-US-BrianNeural",
+}
+
+
+def norm_key(text: str) -> str:
+    return re.sub(r"\s+", " ", text.replace("**", "").strip()).lower()
+
+
+def hash_name(voice: str, text: str) -> str:
+    h = hashlib.sha1(f"{voice}|{norm_key(text)}".encode("utf-8")).hexdigest()[:12]
+    return f"{h}.mp3"
+
+
+def collect_items():
+    """Extract all partner lines, user options, golden phrases, Lego blocks, starter reviews, and dictionary words."""
+    tasks = {}  # (voice, clean_text) -> filename
+
+    def add(text: str, voice: str = DEFAULT_VOICE):
+        clean = re.sub(r"\s+", " ", text.replace("**", "").strip())
+        if not clean:
+            return
+        k = (voice, norm_key(clean))
+        if k not in tasks:
+            tasks[k] = (clean, hash_name(voice, clean))
+
+    curr_txt = (ROOT / "src" / "data" / "curriculum.js").read_text(encoding="utf-8")
+
+    # Detect partner names by splitting on scenario blocks
+    # Also extract every `en: '...'` in curriculum.js & storage.js for DEFAULT_VOICE
+    # and specifically tag partnerLine with partner voice
+    scenarios_raw = re.split(r"(?=\{\s*id:\s*'(?:daily|life|short|work)-)", curr_txt)
+    for chunk in scenarios_raw[1:]:
+        pm = re.search(r"partner:\s*\{\s*name:\s*'([^']+)'", chunk)
+        p_voice = PARTNER_VOICES.get(pm.group(1), DEFAULT_VOICE) if pm else DEFAULT_VOICE
+
+        # Partner lines
+        for m in re.finditer(r"partnerLine:\s*\{[\s\S]*?en:\s*(['\"])(.*?)\1", chunk):
+            s = m.group(2).replace(r"\'", "'")
+            add(s, p_voice)
+            add(s, DEFAULT_VOICE)
+
+        # All other `en:` strings (options, phrases, Lego blocks)
+        for m in re.finditer(r"en:\s*(['\"])(.*?)\1", chunk):
+            s = m.group(2).replace(r"\'", "'")
+            add(s, DEFAULT_VOICE)
+
+    # Starter review sentences & FreeChat starter lines
+    for rel in [r"src\utils\storage.js", r"src\components\FreeChatView.jsx"]:
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        txt = p.read_text(encoding="utf-8")
+        for m in re.finditer(r"(?:en|starterEn|replyEn|polishedEn):\s*(['\"])(.*?)\1", txt):
+            s = m.group(2).replace(r"\'", "'")
+            add(s, DEFAULT_VOICE)
+
+    # All 420 single words from wordDict.js
+    wd_txt = (ROOT / "src" / "data" / "wordDict.js").read_text(encoding="utf-8")
+    for m in re.finditer(r"^\s*(?:'([^']+)'|\"([^\"]+)\"|([a-z0-9_-]+)):\s*\{", wd_txt, re.M | re.I):
+        w = m.group(1) or m.group(2) or m.group(3)
+        if w:
+            add(w, DEFAULT_VOICE)
+
+    # Preview test sentence in Settings
+    add("Hi there! Take your time, you're doing great.", DEFAULT_VOICE)
+
+    return tasks
+
+
+async def synth_one(sem, voice: str, text: str, out_path: Path, retries: int = 3):
+    if out_path.exists() and out_path.stat().st_size > 400:
+        return True
+    async with sem:
+        for attempt in range(retries):
+            try:
+                comm = edge_tts.Communicate(text, voice=voice, rate="-4%")
+                await comm.save(str(out_path))
+                if out_path.exists() and out_path.stat().st_size > 200:
+                    return True
+            except Exception as e:
+                if attempt == retries - 1:
+                    print(f"FAIL [{voice}] {text!r}: {e}")
+                    return False
+                await asyncio.sleep(0.8 * (attempt + 1))
+    return False
+
+
+async def main():
+    AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    tasks = collect_items()
+    print(f"Total unique studio audio clips to prepare: {len(tasks)}")
+
+    sem = asyncio.Semaphore(14)
+    coros = []
+    meta = []
+    for (voice, nkey), (clean, fname) in tasks.items():
+        out_path = AUDIO_DIR / fname
+        coros.append(synth_one(sem, voice, clean, out_path))
+        meta.append((voice, nkey, fname))
+
+    results = await asyncio.gather(*coros)
+    ok_count = sum(1 for r in results if r)
+    print(f"Synthesized {ok_count}/{len(results)} clips successfully.")
+
+    # Build compact JS lookup map
+    default_map = {}
+    partner_map = {}
+    total_bytes = 0
+    for ok, (voice, nkey, fname) in zip(results, meta):
+        if not ok:
+            continue
+        p = AUDIO_DIR / fname
+        if not p.exists():
+            continue
+        total_bytes += p.stat().st_size
+        if voice == DEFAULT_VOICE:
+            default_map[nkey] = fname
+        else:
+            partner_map[f"{voice}|{nkey}"] = fname
+
+    js = (
+        "// Auto-generated studio neural audio manifest (textbook-grade human voices)\n"
+        f"export const PARTNER_VOICE_MAP = {json.dumps(PARTNER_VOICES, ensure_ascii=False, indent=2)};\n\n"
+        f"export const AUDIO_DEFAULT = {json.dumps(default_map, ensure_ascii=False)};\n\n"
+        f"export const AUDIO_PARTNER = {json.dumps(partner_map, ensure_ascii=False)};\n"
+    )
+    MANIFEST_JS.write_text(js, encoding="utf-8")
+    print(f"Wrote {MANIFEST_JS} | Total audio size: {total_bytes / (1024*1024):.2f} MB")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

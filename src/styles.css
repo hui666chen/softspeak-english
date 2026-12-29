@@ -1064,3 +1064,776 @@ button:focus:not(:focus-visible) {
     transform: scale(1.05);
   }
 }
+
+
+/* ================================================================
+   SoftSpeak v2.0 — Gamified Café Level Map & Focused Game Screen
+   ================================================================ */
+
+.app-shell.in-game {
+  padding-bottom: calc(24px + var(--safe-bottom));
+}
+
+.btn-big {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 15.5px;
+  border-radius: 18px;
+}
+
+/* ---------------- Café Level Map Hero ---------------- */
+.map-hero {
+  background: linear-gradient(145deg, #fffdf9 0%, #fcebd8 100%);
+  border: 1.5px solid #edd6bf;
+  border-radius: 26px;
+  padding: 18px;
+  box-shadow: 0 10px 28px rgba(173, 108, 66, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.map-stats-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.map-stat-chip {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-main);
+  background: rgba(255, 253, 249, 0.92);
+  border: 1px solid #ead8c6;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.map-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.map-hero-emoji {
+  width: 58px;
+  height: 58px;
+  border-radius: 20px;
+  background: #fffdf9;
+  border: 1.5px solid #edd9c5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(96, 66, 44, 0.08);
+}
+
+.map-hero-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+
+.map-hero-title {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink-main);
+  line-height: 1.25;
+}
+
+.map-hero-sub {
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-sub);
+}
+
+.map-go-btn {
+  box-shadow: 0 5px 0 #b8562d, 0 10px 22px rgba(213, 115, 72, 0.3);
+}
+
+.map-go-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #b8562d, 0 4px 12px rgba(213, 115, 72, 0.25);
+}
+
+.slim-review-pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  background: var(--bg-sage);
+  border: 1px solid #c5decb;
+  color: var(--sage-deep);
+  font-size: 13px;
+  font-weight: 600;
+  transition: filter 0.15s ease;
+}
+
+.slim-review-pill:hover {
+  filter: brightness(0.98);
+}
+
+/* ---------------- Winding S-Curve Map ---------------- */
+.chapter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chapter-banner {
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chapter-title {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.chapter-sub {
+  font-size: 12px;
+  color: var(--ink-sub);
+  margin-top: 2px;
+}
+
+.winding-path {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 10px 10px 6px;
+}
+
+.winding-path::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  bottom: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  border-left: 3px dashed #e2d1be;
+  z-index: 0;
+}
+
+.node-slot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.node-slot.pos-left {
+  transform: translateX(-56px);
+}
+
+.node-slot.pos-right {
+  transform: translateX(56px);
+}
+
+.node-slot.pos-center {
+  transform: translateX(0);
+}
+
+.node-float-tag {
+  background: var(--ink-main);
+  color: #fffdf9;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 3px;
+  animation: bounceFloat 1.8s ease-in-out infinite;
+}
+
+.level-node {
+  width: 84px;
+  height: 84px;
+  border-radius: 28px;
+  background: #fffdf9;
+  border: 2px solid #e7d6c3;
+  box-shadow: 0 6px 0 #dec9b3, 0 10px 20px rgba(96, 66, 44, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.level-node:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #dec9b3;
+}
+
+.level-node.current {
+  background: linear-gradient(145deg, #f3a17a, #df8258);
+  border-color: #c9683d;
+  color: #fffdf9;
+  box-shadow: 0 6px 0 #b8562d, 0 0 0 8px rgba(223, 130, 88, 0.18);
+}
+
+.level-node.cleared {
+  background: linear-gradient(145deg, #e9f6ee, #d6ecdf);
+  border-color: #9ec9ae;
+  box-shadow: 0 6px 0 #89b79b, 0 8px 18px rgba(92, 145, 114, 0.15);
+}
+
+.node-num {
+  font-size: 10.5px;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+.node-emoji {
+  font-size: 27px;
+  line-height: 1.1;
+}
+
+.node-stars {
+  display: flex;
+  gap: 3px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.star-on {
+  color: #f0a52b;
+  text-shadow: 0 1px 2px rgba(186, 114, 10, 0.25);
+}
+
+.star-off {
+  color: #e2d5c7;
+}
+
+.node-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-main);
+  text-align: center;
+  max-width: 175px;
+  background: rgba(250, 245, 238, 0.92);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* ---------------- Focused Game Screen ---------------- */
+.game-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.game-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 2px;
+}
+
+.icon-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--ink-sub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.game-progress-track {
+  flex: 1;
+  height: 13px;
+  background: #ece0d3;
+  border-radius: 999px;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.game-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6ba282, #87be9d);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.game-bean-counter {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-deep);
+  background: var(--bg-apricot);
+  padding: 5px 11px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.game-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 26px;
+  padding: 20px 18px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  animation: fadeSlideIn 0.24s ease;
+}
+
+.game-badge-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.game-badge {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent-deep);
+  background: var(--bg-apricot);
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+
+.game-step-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.game-prompt {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink-main);
+  line-height: 1.35;
+}
+
+.game-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.audio-hero-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.big-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ea9268, #d57348);
+  color: #fffdf9;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #b8562d, 0 8px 18px rgba(213, 115, 72, 0.25);
+}
+
+.big-play-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b8562d;
+}
+
+.sentence-stage {
+  background: #fcf8f2;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px;
+}
+
+.tap-hint-mini {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+/* ---------------- Tactile 3D Choice Cards ---------------- */
+.choice-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tactile-choice {
+  width: 100%;
+  text-align: left;
+  background: #fffdf9;
+  border: 1.5px solid #e6d8c9;
+  box-shadow: 0 4px 0 #e6d8c9;
+  border-radius: 18px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.tactile-choice:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #fffaf4;
+}
+
+.tactile-choice:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #e6d8c9;
+}
+
+.tactile-choice.correct {
+  background: var(--bg-sage);
+  border-color: var(--sage);
+  box-shadow: 0 4px 0 #8bb89d;
+}
+
+.choice-letter {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--ink-sub);
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tactile-choice.correct .choice-letter {
+  background: var(--sage);
+  color: #fffdf9;
+}
+
+.choice-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-main);
+}
+
+/* ---------------- Interactive Lego Word-Order Puzzle ---------------- */
+.lego-target-box {
+  background: #fcf6ee;
+  border: 1px solid #ecdcc8;
+  border-radius: 18px;
+  padding: 14px 16px;
+  text-align: center;
+}
+
+.lego-tray {
+  min-height: 76px;
+  background: #faf5ee;
+  border: 2px dashed #decab4;
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.lego-tray.correct {
+  background: var(--bg-sage);
+  border-style: solid;
+  border-color: var(--sage);
+}
+
+.tray-placeholder {
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.lego-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.lego-tile {
+  border-radius: 15px;
+  padding: 9px 14px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 1.5px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 4px 0 rgba(120, 86, 62, 0.16);
+  transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.12s ease;
+}
+
+.lego-tile:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(120, 86, 62, 0.16);
+}
+
+.lego-tile.used {
+  opacity: 0.25;
+  box-shadow: none;
+  cursor: default;
+}
+
+.lego-tile.hinted {
+  outline: 3px solid var(--accent);
+  animation: pulseSoft 1s infinite;
+}
+
+.lego-tile.role-who {
+  background: var(--bg-butter);
+  color: #7d5214;
+}
+.lego-tile.role-action {
+  background: var(--bg-apricot);
+  color: #9e4724;
+}
+.lego-tile.role-what {
+  background: var(--bg-sage);
+  color: #2f6848;
+}
+.lego-tile.role-time {
+  background: var(--bg-lavender);
+  color: #554682;
+}
+.lego-tile.role-extra {
+  background: var(--bg-soft);
+  color: #695649;
+}
+
+.lego-tile-en {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.lego-tile-zh {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* ---------------- Speak Finale Switch ---------------- */
+.rhythm-mini {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-sub);
+  background: #fffdf9;
+  border-radius: 10px;
+  padding: 7px 10px;
+  border: 1px dashed #e2ccb5;
+}
+
+.rhythm-mini strong {
+  color: var(--accent-deep);
+  background: var(--bg-butter);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.speak-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--bg-soft);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.speak-switch-btn {
+  padding: 8px 6px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.speak-switch-btn.active {
+  background: #fffdf9;
+  color: var(--accent-deep);
+  box-shadow: 0 2px 8px rgba(96, 66, 44, 0.08);
+}
+
+.stt-bubble {
+  background: #fffdf9;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-main);
+}
+
+/* ---------------- Bottom Win Drawer ---------------- */
+.win-drawer {
+  background: linear-gradient(135deg, #edf7f0 0%, #fffdf9 100%);
+  border: 1.5px solid #a8d2b7;
+  border-radius: 22px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 10px 26px rgba(92, 145, 114, 0.14);
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.win-drawer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.win-drawer-tip {
+  font-size: 13px;
+  color: var(--ink-sub);
+  line-height: 1.5;
+}
+
+/* ---------------- Celebration Screen ---------------- */
+.celebrate-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.celebrate-card {
+  background: linear-gradient(155deg, #fffdf9 0%, #fdf0e0 100%);
+  border: 1.5px solid #edd4ba;
+  border-radius: 28px;
+  padding: 28px 20px;
+  text-align: center;
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.confetti-row {
+  display: flex;
+  gap: 14px;
+  font-size: 22px;
+  animation: bounceFloat 2s ease-in-out infinite;
+}
+
+.big-stars {
+  display: flex;
+  gap: 8px;
+  font-size: 42px;
+  line-height: 1;
+  margin: 4px 0;
+}
+
+.star-pop {
+  display: inline-block;
+  animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.star-pop.s2 {
+  animation-delay: 0.12s;
+  transform: translateY(-6px);
+}
+.star-pop.s3 {
+  animation-delay: 0.24s;
+}
+
+.celebrate-title {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.celebrate-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-sub);
+}
+
+.reward-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 4px 0;
+}
+
+.reward-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--bg-butter);
+  color: #8a5a17;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.reward-pill.sage {
+  background: var(--bg-sage);
+  color: var(--sage-deep);
+}
+
+.celebrate-actions {
+  width: 100%;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@keyframes bounceFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.shake {
+  animation: gentleShake 0.38s ease;
+}
+
+@keyframes gentleShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
