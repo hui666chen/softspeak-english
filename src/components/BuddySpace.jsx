@@ -13,6 +13,7 @@ import {
 import {
   buildMySnapshot,
   buildWeChatShareLink,
+  buildCloudInviteLink,
   decodeBuddyPayload,
   formatStudyDuration,
   syncWithPrivateGist,
@@ -112,7 +113,27 @@ export default function BuddySpace({
   const handleSaveCloud = async () => {
     onUpdateCloudSync(draftCloud);
     await handleCloudSyncNow(draftCloud);
-    setShowModal(false);
+  };
+
+  const handleCopyCloudInviteForBuddy = async () => {
+    const cfg = draftCloud.gistId && draftCloud.token ? draftCloud : state.cloudSync;
+    if (!cfg?.gistId || !cfg?.token) {
+      onToast('请先填好 Gist ID 和 Token 再生成邀请链接哦～');
+      return;
+    }
+    const friendSeat = cfg.seat === 'A' ? 'B' : 'A';
+    const link = buildCloudInviteLink({
+      gistId: cfg.gistId,
+      token: cfg.token,
+      friendSeat,
+    });
+    const text = `🐶 我在「暖语手账」给你留好了唯一专属好友座位（座位 ${friendSeat}）！不用注册账号，点开链接就自动绑定，咱俩每天能互相看到打卡和学习时长啦：\n${link}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      onToast('🔗 已复制免配置绑定链接！直接私发微信给搭子，TA 点开就自动连上啦');
+    } catch {
+      window.prompt('复制下面这条专属邀请发微信给搭子：', text);
+    }
   };
 
   return (
@@ -344,6 +365,14 @@ export default function BuddySpace({
                   disabled={!draftCloud.gistId.trim() || !draftCloud.token.trim()}
                 >
                   <Sparkles size={15} /> 保存并立刻双向同步
+                </button>
+                <button
+                  type="button"
+                  className="btn-sage"
+                  onClick={handleCopyCloudInviteForBuddy}
+                  disabled={!draftCloud.gistId.trim() || !draftCloud.token.trim()}
+                >
+                  <Share2 size={15} /> 一键复制搭子免填绑定链接（对方无需账号）
                 </button>
               </div>
             )}

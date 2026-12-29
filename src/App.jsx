@@ -20,6 +20,7 @@ import {
 } from './utils/storage';
 import {
   readBuddyFromUrlHash,
+  readCloudInviteFromUrlHash,
   buildMySnapshot,
   syncWithPrivateGist,
 } from './utils/buddySync';
@@ -46,8 +47,29 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [activeTab, playingLevelId]);
 
-  // Auto-import buddy status if user opened a WeChat share link (#buddy=...)
+  // Auto-import buddy status (#buddy=...) OR one-tap auto-sync room invite (#sync=...)
   useEffect(() => {
+    const cloudInvite = readCloudInviteFromUrlHash();
+    if (cloudInvite) {
+      setState((prev) => {
+        const next = { ...prev, cloudSync: cloudInvite };
+        syncWithPrivateGist({
+          gistId: cloudInvite.gistId,
+          token: cloudInvite.token,
+          seat: cloudInvite.seat,
+          mySnapshot: buildMySnapshot(next),
+        }).then((res) => {
+          if (res.ok && res.buddy) {
+            setState((curr) => ({ ...curr, buddy: res.buddy }));
+          }
+        });
+        return next;
+      });
+      setToast(`☁️ 已自动绑定双人实时同步（座位 ${cloudInvite.seat}）！以后打卡自动互看 ✨`);
+      window.setTimeout(() => setToast(''), 3800);
+      return;
+    }
+
     const incoming = readBuddyFromUrlHash();
     if (incoming) {
       setState((prev) => ({ ...prev, buddy: incoming }));

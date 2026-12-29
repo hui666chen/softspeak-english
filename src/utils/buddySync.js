@@ -100,7 +100,6 @@ export function readBuddyFromUrlHash() {
   if (!hash.includes('buddy=')) return null;
   const decoded = decodeBuddyPayload(hash);
   if (decoded) {
-    // Clean hash so reload doesn't re-trigger toast
     try {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     } catch {
@@ -108,6 +107,51 @@ export function readBuddyFromUrlHash() {
     }
   }
   return decoded;
+}
+
+// One-tap private invite link for the exclusive friend (no GitHub account or manual typing needed!)
+// Uses #sync= URL fragment (processed strictly client-side and immediately stripped from URL bar)
+export function buildCloudInviteLink({ gistId, token, friendSeat = 'B' }) {
+  const payload = JSON.stringify({
+    g: (gistId || '').trim(),
+    t: (token || '').trim(),
+    s: friendSeat === 'A' ? 'A' : 'B',
+  });
+  const bytes = new TextEncoder().encode(payload);
+  let bin = '';
+  bytes.forEach((b) => {
+    bin += String.fromCharCode(b);
+  });
+  const code = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const base = `${window.location.origin}${window.location.pathname}`;
+  return `${base}#sync=${code}`;
+}
+
+export function readCloudInviteFromUrlHash() {
+  if (typeof window === 'undefined') return null;
+  const hash = window.location.hash || '';
+  const match = hash.match(/sync=([A-Za-z0-9_-]+)/);
+  if (!match) return null;
+  try {
+    const b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+    const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
+    const bin = atob(b64 + pad);
+    const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+    const obj = JSON.parse(new TextDecoder().decode(bytes));
+    if (!obj || !obj.g || !obj.t) return null;
+    try {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    } catch {
+      // ignore
+    }
+    return {
+      gistId: String(obj.g),
+      token: String(obj.t),
+      seat: obj.s === 'A' ? 'A' : 'B',
+    };
+  } catch {
+    return null;
+  }
 }
 
 // ---------------- Optional Real-Time 2-Seat Cloud Sync (Private GitHub Gist) ----------------
