@@ -7,6 +7,7 @@ export const CATEGORIES = [
   { id: 'life', label: '生活实用', emoji: '🥐' },
   { id: 'short', label: '万能金句', emoji: '✨' },
   { id: 'work', label: '轻职场科研', emoji: '📚' },
+  { id: 'trade', label: '外贸日常', emoji: '🌍' },
 ];
 
 export const SCENARIOS = [
@@ -2071,6 +2072,629 @@ export const SCENARIOS = [
             blocks: [
               { en: 'Happy to help!', zh: '很乐意帮忙！', role: 'action' },
               { en: 'Have a great afternoon.', zh: '祝你下午愉快。', role: 'time' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  // ==================== 5. 外贸客户轻松聊 ====================
+  {
+    id: 'trade-expo',
+    category: 'trade',
+    type: 'dialogue',
+    emoji: '🤝',
+    title: '展会破冰 · 递样品 & 聊起订量',
+    subtitle: '外贸展会实战：自然打招呼、递样品、聊 MOQ、加 WhatsApp',
+    duration: '约 3 分钟',
+    level: '外贸实用',
+    partner: { name: 'David', role: '海外采购商', avatar: '🧑‍💼' },
+    turns: [
+      {
+        partnerLine: {
+          en: 'Hi there! Your booth looks great. Just stopped by to take a quick look.',
+          zh: '你好呀！你们展位看起来真不错，我顺路过来随便看看。',
+          rhythm: '**HI** there! Your **BOOTH** looks **GREAT**. Just **STOPPED** by to take a **QUICK** **LOOK**.',
+          orderTip: '展会高频词：「booth」就是展位；「stop by」= 顺路过来逛逛。',
+          blocks: [
+            { en: 'Hi there! Your booth looks great.', zh: '你好！你们展位真不错。', role: 'extra' },
+            { en: 'Just stopped by', zh: '顺路过来', role: 'action' },
+            { en: 'to take a quick look.', zh: '快速看一眼。', role: 'what' },
+          ],
+          wordNotes: {
+            booth: { zh: '展位/摊位', tip: '外贸展会必会第一词！th 轻轻吐舌尖' },
+          },
+        },
+        options: [
+          {
+            en: 'Welcome to our booth! Would you like some water or coffee?',
+            zh: '欢迎来我们展位！想喝点水还是咖啡吗？',
+            rhythm: '**WEL**-come to our **BOOTH**! Would you **LIKE** some **WA**-ter or **COF**-fee?',
+            orderTip: '外贸接待第一暖场句：先欢迎「Welcome to our booth!」，再端水问「Would you like...」，客户立马放松！',
+            blocks: [
+              { en: 'Welcome to our booth!', zh: '欢迎光临我们展位！', role: 'extra' },
+              { en: 'Would you like', zh: '您想要一点', role: 'action' },
+              { en: 'some water or coffee?', zh: '水还是咖啡吗？', role: 'what' },
+            ],
+          },
+          {
+            en: 'Hi! Feel free to look around. How was your flight?',
+            zh: '你好！请随便逛逛。这次飞过来还顺利吗？',
+            rhythm: '**HI**! **FEEL** **FREE** to **LOOK** a-**ROUND**. **HOW** was your **FLIGHT**?',
+            orderTip: '跟海外买家拉近距离的神仙寒暄：「How was your flight?」（航班顺利吗？），绝不冷场！',
+            blocks: [
+              { en: 'Hi! Feel free to look around.', zh: '你好！请随意看看。', role: 'action' },
+              { en: 'How was your flight?', zh: '您的航班顺利吗？', role: 'what' },
+            ],
+          },
+          {
+            en: 'Welcome! Is this your first time visiting China?',
+            zh: '欢迎！这是您第一次来中国吗？',
+            rhythm: '**WEL**-come! Is **THIS** your **FIRST** **TIME** **VIS**-it-ing **CHI**-na?',
+            orderTip: '「Is this your first time + 动词ing?」= 这是你第一次……吗？外贸破冰百试百灵！',
+            blocks: [
+              { en: 'Welcome!', zh: '欢迎！', role: 'extra' },
+              { en: 'Is this your first time', zh: '这是您第一次', role: 'who' },
+              { en: 'visiting China?', zh: '来中国吗？', role: 'what' },
+            ],
+          },
+        ],
+      },
+      {
+        partnerLine: {
+          en: 'Thanks, water is great! Could I see a sample of this model?',
+          zh: '谢谢，喝水就好！我能看看这款的样品吗？',
+          rhythm: '**THANKS**, **WA**-ter is **GREAT**! Could I **SEE** a **SAM**-ple of this **MOD**-el?',
+          orderTip: '「sample」= 样品，「model」= 型号/款式，外贸每天挂嘴边的两个核心词！',
+          blocks: [
+            { en: 'Thanks, water is great!', zh: '谢谢，水就很好！', role: 'extra' },
+            { en: 'Could I see a sample', zh: '我能看下样品吗', role: 'action' },
+            { en: 'of this model?', zh: '这个型号的？', role: 'what' },
+          ],
+        },
+        options: [
+          {
+            en: 'Sure, here is our latest sample. Feel free to hold it.',
+            zh: '当然，这是我们最新的样品，您随便拿起来看看。',
+            rhythm: '**SURE**, **HERE** is our **LA**-test **SAM**-ple. **FEEL** **FREE** to **HOLD** it.',
+            orderTip: '递样品时别干巴巴沉默，说一句「Here is our latest sample」专业又大方！',
+            blocks: [
+              { en: 'Sure,', zh: '当然，', role: 'extra' },
+              { en: 'here is our latest sample.', zh: '这是我们最新样品。', role: 'what' },
+              { en: 'Feel free to hold it.', zh: '请随意拿起来看。', role: 'action' },
+            ],
+          },
+          {
+            en: 'This is our most popular item this year.',
+            zh: '这是我们今年最畅销的一款。',
+            rhythm: '**THIS** is our **MOST** **POP**-u-lar **I**-tem this **YEAR**.',
+            orderTip: '推荐爆款不用背复杂词，直接说「most popular item」（最受欢迎的单品）老外秒懂！',
+            blocks: [
+              { en: 'This is', zh: '这是', role: 'who' },
+              { en: 'our most popular item', zh: '我们最热销的产品', role: 'what' },
+              { en: 'this year.', zh: '今年。', role: 'time' },
+            ],
+          },
+          {
+            en: 'Of course! I can send you our catalog too.',
+            zh: '没问题！我也可以把电子画册发给您。',
+            rhythm: 'Of **COURSE**! I can **SEND** you our **CAT**-a-log **TOO**.',
+            orderTip: '「catalog」= 产品画册/目录，外贸加客户联系方式的最佳借口！',
+            blocks: [
+              { en: 'Of course!', zh: '当然！', role: 'extra' },
+              { en: 'I can send you', zh: '我可以发给您', role: 'action' },
+              { en: 'our catalog too.', zh: '我们的产品目录。', role: 'what' },
+            ],
+          },
+        ],
+      },
+      {
+        partnerLine: {
+          en: "Nice finish! What's your MOQ and rough price for this?",
+          zh: '做工真不错！这款的起订量和大概价格是多少呀？',
+          rhythm: '**NICE** **FIN**-ish! **WHAT\'S** your **M-O-Q** and **ROUGH** **PRICE** for **THIS**?',
+          orderTip: '「MOQ」直接按三个字母念 M-O-Q（最小起订量）；「rough price」= 大概报价。',
+          blocks: [
+            { en: 'Nice finish!', zh: '做工真不错！', role: 'extra' },
+            { en: "What's your MOQ", zh: '你们最小起订量是多少', role: 'what' },
+            { en: 'and rough price for this?', zh: '以及这款大概价格？', role: 'what' },
+          ],
+          wordNotes: {
+            finish: { zh: '表面工艺/做工', tip: '外贸里 Nice finish 不是“完成”，而是夸“做工/表面质感好”！' },
+            moq: { zh: '最小起订量', tip: 'Minimum Order Quantity，逐个字母念 M-O-Q' },
+          },
+        },
+        options: [
+          {
+            en: 'Our MOQ is usually one hundred pieces.',
+            zh: '我们的起订量通常是一百件。',
+            rhythm: 'Our **M-O-Q** is **U**-su-al-ly one **HUN**-dred **PIE**-ces.',
+            orderTip: '报起订量万能公式：「Our MOQ is usually + 数量 + pieces」，加个 usually 留足谈判余地！',
+            blocks: [
+              { en: 'Our MOQ is', zh: '我们的起订量是', role: 'who' },
+              { en: 'usually', zh: '通常', role: 'extra' },
+              { en: 'one hundred pieces.', zh: '一百件。', role: 'what' },
+            ],
+          },
+          {
+            en: 'For a trial order, we can start with a smaller quantity.',
+            zh: '如果是试单的话，我们可以先从小批量开始合作。',
+            rhythm: 'For a **TRI**-al **OR**-der, we can **START** with a **SMALL**-er **QUAN**-ti-ty.',
+            orderTip: '留住小客户金句：「trial order」（试单）+「smaller quantity」（更小数量），超显诚意！',
+            blocks: [
+              { en: 'For a trial order,', zh: '如果是试单，', role: 'extra' },
+              { en: 'we can start with', zh: '我们可以先从……开始', role: 'action' },
+              { en: 'a smaller quantity.', zh: '更小的数量。', role: 'what' },
+            ],
+          },
+          {
+            en: 'Let me send you a clear price list right after this.',
+            zh: '聊完我马上发一份清晰的报价表给您。',
+            rhythm: 'Let me **SEND** you a **CLEAR** **PRICE** **LIST** right **AF**-ter **THIS**.',
+            orderTip: '展会现场人多不想口头乱报价？说「send you a clear price list」（发清晰报价单）既稳重又能顺利加好友！',
+            blocks: [
+              { en: 'Let me send you', zh: '我发给您', role: 'action' },
+              { en: 'a clear price list', zh: '一份清晰的报价表', role: 'what' },
+              { en: 'right after this.', zh: '就在这之后马上。', role: 'time' },
+            ],
+          },
+        ],
+      },
+      {
+        partnerLine: {
+          en: "Sounds great! Let's stay in touch on WhatsApp.",
+          zh: '听起来太棒了！咱们加个 WhatsApp 保持联系吧。',
+          rhythm: '**SOUNDS** **GREAT**! Let\'s **STAY** in **TOUCH** on **WHATS**-App.',
+          orderTip: '「stay in touch」= 保持联系，国外客户最常用的加好友开场白！',
+          blocks: [
+            { en: 'Sounds great!', zh: '听起来很棒！', role: 'extra' },
+            { en: "Let's stay in touch", zh: '咱们保持联系', role: 'action' },
+            { en: 'on WhatsApp.', zh: '在 WhatsApp 上。', role: 'what' },
+          ],
+        },
+        options: [
+          {
+            en: 'Sure! Let me scan your QR code.',
+            zh: '好的！我来扫一下您的二维码。',
+            rhythm: '**SURE**! Let me **SCAN** your **Q-R** **CODE**.',
+            orderTip: '展会每天说二十遍：「scan your QR code」（扫你二维码），Q-R 逐字母念就行！',
+            blocks: [
+              { en: 'Sure!', zh: '好的！', role: 'extra' },
+              { en: 'Let me scan', zh: '让我扫一下', role: 'action' },
+              { en: 'your QR code.', zh: '您的二维码。', role: 'what' },
+            ],
+          },
+          {
+            en: "Great! I'll message you tonight with all the details.",
+            zh: '太好了！今晚我把详细资料发消息给您。',
+            rhythm: '**GREAT**! I\'ll **MES**-sage you to-**NIGHT** with **ALL** the **DE**-tails.',
+            orderTip: '把「message」直接当动词用（发消息给你），后面接「with all the details」（附上全部详情），超干练！',
+            blocks: [
+              { en: 'Great!', zh: '太好了！', role: 'extra' },
+              { en: "I'll message you tonight", zh: '我今晚发消息给您', role: 'action' },
+              { en: 'with all the details.', zh: '附上全部细节。', role: 'what' },
+            ],
+          },
+          {
+            en: 'Lovely meeting you! Enjoy the rest of the show.',
+            zh: '很高兴见到您！祝您后面逛展愉快。',
+            rhythm: '**LOVE**-ly **MEET**-ing you! En-**JOY** the **REST** of the **SHOW**.',
+            orderTip: '展会送客高情商句：「Enjoy the rest of the show!」（祝接下来逛展顺利），瞬间好感度拉满！',
+            blocks: [
+              { en: 'Lovely meeting you!', zh: '很高兴认识您！', role: 'extra' },
+              { en: 'Enjoy the rest', zh: '祝您享受剩下的', role: 'action' },
+              { en: 'of the show.', zh: '展会时光。', role: 'what' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'trade-quote',
+    category: 'trade',
+    type: 'dialogue',
+    emoji: '📦',
+    title: '日常聊报价 · 礼貌议价 & 寄样品',
+    subtitle: '欧洲英音客户觉得有点贵？怎么不卑不亢接话、报快递时效',
+    duration: '约 3 分钟',
+    level: '外贸实用',
+    partner: { name: 'Hannah', role: '英国客户', avatar: '👩‍💼' },
+    turns: [
+      {
+        partnerLine: {
+          en: "Hi! Hope you're having a lovely week. Did you get my email about the quote?",
+          zh: '嗨！祝你这周愉快。你收到我关于报价的邮件了吗？',
+          rhythm: '**HI**! Hope you\'re **HAV**-ing a **LOVE**-ly **WEEK**. Did you **GET** my **E**-mail a-**BOUT** the **QUOTE**?',
+          orderTip: '外贸里「quote」就是报价/报价单（比 quotation 短一半，口语全说 quote！）。',
+          blocks: [
+            { en: "Hi! Hope you're having a lovely week.", zh: '嗨！祝你这周愉快。', role: 'extra' },
+            { en: 'Did you get my email', zh: '你收到我的邮件了吗', role: 'action' },
+            { en: 'about the quote?', zh: '关于报价的那封？', role: 'what' },
+          ],
+          wordNotes: {
+            quote: { zh: '报价/报价单', tip: '口语几乎都说 quote，不用背长词 quotation' },
+          },
+        },
+        options: [
+          {
+            en: 'Hi Hannah! Yes, I just checked your email.',
+            zh: '嗨 Hannah！收到了，我刚刚看了你的邮件。',
+            rhythm: '**HI** **HAN**-nah! **YES**, I just **CHECKED** your **E**-mail.',
+            orderTip: '礼貌回应邮件：「I just checked your email」（刚看过您的邮件），简单明了！',
+            blocks: [
+              { en: 'Hi Hannah! Yes,', zh: '嗨 Hannah！是的，', role: 'extra' },
+              { en: 'I just checked', zh: '我刚看了', role: 'action' },
+              { en: 'your email.', zh: '您的邮件。', role: 'what' },
+            ],
+          },
+          {
+            en: "Doing great, thanks! How's the weather in London?",
+            zh: '我挺好的谢谢！伦敦那边最近天气怎么样？',
+            rhythm: '**DO**-ing **GREAT**, **THANKS**! **HOW\'S** the **WEATH**-er in **LON**-don?',
+            orderTip: '跟英国/欧洲客户聊正事前问一句天气，是永不踩雷的破冰礼仪！',
+            blocks: [
+              { en: 'Doing great, thanks!', zh: '挺好的，谢谢！', role: 'extra' },
+              { en: "How's the weather", zh: '天气怎么样', role: 'what' },
+              { en: 'in London?', zh: '在伦敦？', role: 'extra' },
+            ],
+          },
+          {
+            en: "Yes, thanks for reaching out! Let's go over the details.",
+            zh: '收到了，谢谢联系！咱们一起过一下细节吧。',
+            rhythm: '**YES**, **THANKS** for **REACH**-ing **OUT**! Let\'s **GO** **O**-ver the **DE**-tails.',
+            orderTip: '记两个外贸高频词块：「reach out」（主动联系）、「go over the details」（一起核对细节）。',
+            blocks: [
+              { en: 'Yes, thanks for reaching out!', zh: '是的，谢谢您联系！', role: 'extra' },
+              { en: "Let's go over", zh: '咱们一起过一遍', role: 'action' },
+              { en: 'the details.', zh: '具体细节。', role: 'what' },
+            ],
+          },
+        ],
+      },
+      {
+        partnerLine: {
+          en: 'The price is a little higher than our budget. Can we do any better?',
+          zh: '这个价格比我们预算稍微高了一点，还能再优惠些吗？',
+          rhythm: 'The **PRICE** is a **LIT**-tle **HIGH**-er than our **BUD**-get. Can we **DO** an-y **BET**-ter?',
+          orderTip: '客户砍价经典句型：「higher than our budget」（超出预算）、「Can we do any better?」（能再便宜点吗？）。',
+          blocks: [
+            { en: 'The price is a little higher', zh: '价格稍微高了一点', role: 'who' },
+            { en: 'than our budget.', zh: '比我们的预算。', role: 'what' },
+            { en: 'Can we do any better?', zh: '能再给点优惠吗？', role: 'action' },
+          ],
+        },
+        options: [
+          {
+            en: 'I understand! For a bigger order, we can offer a discount.',
+            zh: '我完全理解！如果订货量大一些，我们可以给折扣。',
+            rhythm: 'I un-der-**STAND**! For a **BIG**-ger **OR**-der, we can **OF**-fer a **DIS**-count.',
+            orderTip: '先共情「I understand!」，再给条件「For a bigger order, we can offer a discount」，不卑不亢超专业！',
+            blocks: [
+              { en: 'I understand!', zh: '我理解！', role: 'extra' },
+              { en: 'For a bigger order,', zh: '如果是更大的订单，', role: 'extra' },
+              { en: 'we can offer a discount.', zh: '我们可以给折扣。', role: 'action' },
+            ],
+          },
+          {
+            en: 'What target price do you have in mind?',
+            zh: '您心里大概的目标价是多少呀？',
+            rhythm: '**WHAT** **TAR**-get **PRICE** do you **HAVE** in **MIND**?',
+            orderTip: '外贸反问神句：「target price」（目标价）+「have in mind」（心里想的），把球温柔抛回去！',
+            blocks: [
+              { en: 'What target price', zh: '什么样的目标价', role: 'what' },
+              { en: 'do you have in mind?', zh: '您心里有数呢？', role: 'action' },
+            ],
+          },
+          {
+            en: 'This quote already includes solid quality and safe packing.',
+            zh: '这份报价已经包含了过硬的品质和结实的包装哦。',
+            rhythm: '**THIS** **QUOTE** al-**READ**-y in-**CLUDES** **SOL**-id **QUAL**-i-ty and **SAFE** **PACK**-ing.',
+            orderTip: '优雅守价法：用「already includes」（已经包含）强调品质（quality）和包装（packing）！',
+            blocks: [
+              { en: 'This quote already includes', zh: '这份报价已经包含', role: 'action' },
+              { en: 'solid quality', zh: '过硬的品质', role: 'what' },
+              { en: 'and safe packing.', zh: '和安全稳固的包装。', role: 'what' },
+            ],
+          },
+        ],
+      },
+      {
+        partnerLine: {
+          en: 'Fair enough! How soon can you ship a sample to London?',
+          zh: '有道理！你们最快什么时候能寄一个样品到伦敦呀？',
+          rhythm: '**FAIR** e-**NOUGH**! How **SOON** can you **SHIP** a **SAM**-ple to **LON**-don?',
+          orderTip: '「How soon」= 最快多久能……；「ship」不仅指海运，在口语里泛指“发货/寄出”！',
+          blocks: [
+            { en: 'Fair enough!', zh: '有道理！', role: 'extra' },
+            { en: 'How soon can you ship', zh: '你们最快多久能寄出', role: 'action' },
+            { en: 'a sample to London?', zh: '一个样品到伦敦？', role: 'what' },
+          ],
+        },
+        options: [
+          {
+            en: 'We have samples in stock, so we can ship within three days.',
+            zh: '我们有现货样品，三天内就能发出。',
+            rhythm: 'We **HAVE** **SAM**-ples in **STOCK**, so we can **SHIP** with-**IN** **THREE** **DAYS**.',
+            orderTip: '「in stock」= 有现货；「within three days」= 三天之内，报交期必会组合！',
+            blocks: [
+              { en: 'We have samples in stock,', zh: '我们有现货样品，', role: 'who' },
+              { en: 'so we can ship', zh: '所以我们可以发出', role: 'action' },
+              { en: 'within three days.', zh: '在三天之内。', role: 'time' },
+            ],
+          },
+          {
+            en: 'It takes about five days by express delivery.',
+            zh: '走国际快递大概需要五天左右。',
+            rhythm: 'It **TAKES** a-**BOUT** **FIVE** **DAYS** by ex-**PRESS** de-**LIV**-er-y.',
+            orderTip: '「It takes about + 时间」= 大约需要多久；「express delivery」= 国际快递（DHL/FedEx 等）。',
+            blocks: [
+              { en: 'It takes about five days', zh: '大约需要五天', role: 'time' },
+              { en: 'by express delivery.', zh: '通过国际快递。', role: 'extra' },
+            ],
+          },
+          {
+            en: "Just send me your address, and I'll arrange it right away.",
+            zh: '把您的收件地址发我就行，我马上给您安排寄出。',
+            rhythm: 'Just **SEND** me your ad-**DRESS**, and I\'ll ar-**RANGE** it **RIGHT** a-**WAY**.',
+            orderTip: '「arrange it right away」= 立刻安排！显得响应神速又靠谱。',
+            blocks: [
+              { en: 'Just send me your address,', zh: '把您地址发我就好，', role: 'action' },
+              { en: "and I'll arrange it", zh: '然后我会安排好', role: 'action' },
+              { en: 'right away.', zh: '马上立刻。', role: 'time' },
+            ],
+          },
+        ],
+      },
+      {
+        partnerLine: {
+          en: "Awesome! I'll check with my team and get back to you soon.",
+          zh: '太棒了！我跟团队商量一下，很快回复你。',
+          rhythm: '**AWE**-some! I\'ll **CHECK** with my **TEAM** and **GET** **BACK** to you **SOON**.',
+          orderTip: '「get back to you」= 回头答复你，外贸邮件和通话里最常见的收尾！',
+          blocks: [
+            { en: 'Awesome!', zh: '太棒了！', role: 'extra' },
+            { en: "I'll check with my team", zh: '我跟团队商量一下', role: 'action' },
+            { en: 'and get back to you soon.', zh: '很快回复你。', role: 'time' },
+          ],
+        },
+        options: [
+          {
+            en: 'Take your time! Feel free to message me anytime.',
+            zh: '您慢慢看，随时发消息联系我就好。',
+            rhythm: '**TAKE** your **TIME**! **FEEL** **FREE** to **MES**-sage me **AN**-y-time.',
+            orderTip: '零压迫感跟单金句：让客户舒服，成单率反而更高！',
+            blocks: [
+              { en: 'Take your time!', zh: '慢慢来不着急！', role: 'extra' },
+              { en: 'Feel free to message me', zh: '随时给我发消息', role: 'action' },
+              { en: 'anytime.', zh: '任何时候。', role: 'time' },
+            ],
+          },
+          {
+            en: "Sounds good! I'll follow up with you next week.",
+            zh: '好的没问题！那我下周再跟您跟进一下。',
+            rhythm: '**SOUNDS** **GOOD**! I\'ll **FOL**-low **UP** with you **NEXT** **WEEK**.',
+            orderTip: '「follow up with you」= 跟进您，提前说好下周联系，既礼貌又不怕被当成骚扰！',
+            blocks: [
+              { en: 'Sounds good!', zh: '挺好的！', role: 'extra' },
+              { en: "I'll follow up with you", zh: '我会跟您跟进', role: 'action' },
+              { en: 'next week.', zh: '下周。', role: 'time' },
+            ],
+          },
+          {
+            en: 'Thanks Hannah! Looking forward to working together.',
+            zh: '谢谢 Hannah！期待咱们接下来的合作。',
+            rhythm: '**THANKS** **HAN**-nah! **LOOK**-ing **FOR**-ward to **WORK**-ing to-**GETH**-er.',
+            orderTip: '「Looking forward to working together」（期待合作），记住 to 后面接动词 ing！',
+            blocks: [
+              { en: 'Thanks Hannah!', zh: '谢谢 Hannah！', role: 'extra' },
+              { en: 'Looking forward to', zh: '非常期待', role: 'action' },
+              { en: 'working together.', zh: '一起合作。', role: 'what' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'trade-dinner',
+    category: 'trade',
+    type: 'dialogue',
+    emoji: '🍽️',
+    title: '接待老客户 · 看厂、请吃饭与送行',
+    subtitle: '聊倒时差、带逛车间、贴心问忌口、温暖送机一路顺风',
+    duration: '约 3 分钟',
+    level: '外贸实用',
+    partner: { name: 'Mark', role: '美国老客户', avatar: '✈️' },
+    turns: [
+      {
+        partnerLine: {
+          en: 'Long time no see! Thanks for picking me up at the hotel.',
+          zh: '好久不见！谢谢你专门来酒店接我。',
+          rhythm: '**LONG** **TIME** no **SEE**! **THANKS** for **PICK**-ing me **UP** at the ho-**TEL**.',
+          orderTip: '开车去接人叫「pick someone up」，注意人称代词 me 夹在中间！',
+          blocks: [
+            { en: 'Long time no see!', zh: '好久不见！', role: 'extra' },
+            { en: 'Thanks for picking me up', zh: '谢谢你来接我', role: 'action' },
+            { en: 'at the hotel.', zh: '在酒店。', role: 'extra' },
+          ],
+        },
+        options: [
+          {
+            en: 'My pleasure! Did you sleep well last night?',
+            zh: '不客气应该的！昨晚睡得好吗？',
+            rhythm: 'My **PLEA**-sure! Did you **SLEEP** **WELL** **LAST** **NIGHT**?',
+            orderTip: '「My pleasure!」（我的荣幸）比 You\'re welcome 更显热情周到，接待客户超加分！',
+            blocks: [
+              { en: 'My pleasure!', zh: '我的荣幸！', role: 'extra' },
+              { en: 'Did you sleep well', zh: '您睡得好吗', role: 'action' },
+              { en: 'last night?', zh: '昨晚？', role: 'time' },
+            ],
+          },
+          {
+            en: 'So glad to see you again! Are you feeling jet-lagged?',
+            zh: '太高兴又见到你了！现在还有在倒时差吗？',
+            rhythm: 'So **GLAD** to **SEE** you a-**GAIN**! Are you **FEEL**-ing **JET**-lagged?',
+            orderTip: '「jet-lagged」= 倒时差犯困！跨国见客户随口一问，显得你超贴心懂国际礼仪！',
+            blocks: [
+              { en: 'So glad to see you again!', zh: '真高兴再见到您！', role: 'extra' },
+              { en: 'Are you feeling jet-lagged?', zh: '您还在倒时差吗？', role: 'action' },
+            ],
+          },
+          {
+            en: 'No problem! The factory is only twenty minutes away.',
+            zh: '小事一桩！工厂离这儿也就二十分钟车程。',
+            rhythm: 'No **PROB**-lem! The **FAC**-to-ry is **ON**-ly **TWEN**-ty **MIN**-utes a-**WAY**.',
+            orderTip: '告诉客户车程多远：「only + 时间 + away」（只要……就到了），让对方心里有底！',
+            blocks: [
+              { en: 'No problem!', zh: '没问题！', role: 'extra' },
+              { en: 'The factory is', zh: '工厂距离这里', role: 'who' },
+              { en: 'only twenty minutes away.', zh: '只有二十分钟车程。', role: 'time' },
+            ],
+          },
+        ],
+      },
+      {
+        partnerLine: {
+          en: 'Your factory looks really clean and well-organized!',
+          zh: '你们工厂看起来真干净、井井有条！',
+          rhythm: 'Your **FAC**-to-ry **LOOKS** **REAL**-ly **CLEAN** and **WELL**-or-ga-nized!',
+          orderTip: '「well-organized」= 井井有条/管理规范，听懂老外的夸奖马上开心接住！',
+          blocks: [
+            { en: 'Your factory looks', zh: '你们工厂看起来', role: 'who' },
+            { en: 'really clean', zh: '非常干净', role: 'what' },
+            { en: 'and well-organized!', zh: '而且井井有条！', role: 'what' },
+          ],
+        },
+        options: [
+          {
+            en: 'Thank you! Let me show you our testing area next.',
+            zh: '谢谢！接下来我带您看看我们的测试区。',
+            rhythm: '**THANK** you! Let me **SHOW** you our **TEST**-ing **AR**-e-a **NEXT**.',
+            orderTip: '带客户参观万能句：「Let me show you + 区域 + next」（接下来我带您看……）！',
+            blocks: [
+              { en: 'Thank you!', zh: '谢谢！', role: 'extra' },
+              { en: 'Let me show you', zh: '我带您看一下', role: 'action' },
+              { en: 'our testing area next.', zh: '我们的测试区，接下来。', role: 'what' },
+            ],
+          },
+          {
+            en: 'Glad you like it! Feel free to take photos if you want.',
+            zh: '很高兴您喜欢！如果想拍照随时拍就行。',
+            rhythm: '**GLAD** you **LIKE** it! **FEEL** **FREE** to **TAKE** **PHO**-tos if you **WANT**.',
+            orderTip: '「Glad you like it!」接住别人的夸奖大方不扭捏，再补一句「Feel free to take photos」超显敞亮！',
+            blocks: [
+              { en: 'Glad you like it!', zh: '很高兴您喜欢！', role: 'extra' },
+              { en: 'Feel free to take photos', zh: '请随意拍照', role: 'action' },
+              { en: 'if you want.', zh: '如果您想的话。', role: 'extra' },
+            ],
+          },
+          {
+            en: 'Thanks! Our team cares a lot about quality control.',
+            zh: '谢谢！我们团队非常重视质量把控。',
+            rhythm: '**THANKS**! Our **TEAM** **CARES** a **LOT** a-**BOUT** **QUAL**-i-ty con-**TROL**.',
+            orderTip: '「care a lot about」= 非常重视/在意；「quality control」就是外贸人常说的 QC 质检！',
+            blocks: [
+              { en: 'Thanks!', zh: '谢谢！', role: 'extra' },
+              { en: 'Our team cares a lot', zh: '我们团队非常重视', role: 'action' },
+              { en: 'about quality control.', zh: '质量控制（QC）。', role: 'what' },
+            ],
+          },
+        ],
+      },
+      {
+        partnerLine: {
+          en: "I'm ready for some local food! What do you recommend?",
+          zh: '我都准备好尝尝当地美食啦！你有什么推荐吗？',
+          rhythm: "I'm **READ**-y for some **LO**-cal **FOOD**! **WHAT** do you rec-om-**MEND**?",
+          orderTip: '「local food」= 当地特色菜，「recommend」= 推荐。',
+          blocks: [
+            { en: "I'm ready for", zh: '我已经准备好享受', role: 'action' },
+            { en: 'some local food!', zh: '一些当地美食！', role: 'what' },
+            { en: 'What do you recommend?', zh: '你推荐什么呀？', role: 'what' },
+          ],
+        },
+        options: [
+          {
+            en: 'Do you have any food allergies or things you avoid?',
+            zh: '您有没有什么食物过敏或者不吃的东西呀？',
+            rhythm: 'Do you **HAVE** an-y **FOOD** **AL**-ler-gies or **THINGS** you a-**VOID**?',
+            orderTip: '请老外吃饭必问的超高情商句：「food allergies」（食物过敏），问完对方觉得你超级细心！',
+            blocks: [
+              { en: 'Do you have', zh: '您有没有', role: 'action' },
+              { en: 'any food allergies', zh: '任何食物过敏', role: 'what' },
+              { en: 'or things you avoid?', zh: '或者忌口的东西？', role: 'what' },
+            ],
+          },
+          {
+            en: "Let's try a cozy local place nearby—not too spicy.",
+            zh: '咱们去附近一家很舒服的本地小馆子——不会太辣。',
+            rhythm: "Let's **TRY** a **CO**-zy **LO**-cal **PLACE** near-**BY**—not too **SPI**-cy.",
+            orderTip: '带客户吃饭怕踩辣度雷区，顺口加一句「not too spicy」贴心又自然！',
+            blocks: [
+              { en: "Let's try", zh: '咱们去尝尝', role: 'action' },
+              { en: 'a cozy local place nearby', zh: '附近一家惬意的本地馆子', role: 'what' },
+              { en: '—not too spicy.', zh: '——不会太辣。', role: 'extra' },
+            ],
+          },
+          {
+            en: 'I booked a quiet restaurant with really tasty dishes.',
+            zh: '我订了一家安静的餐厅，菜都特别好吃。',
+            rhythm: 'I **BOOKED** a **QUI**-et **RES**-tau-rant with **REAL**-ly **TA**-sty **DISH**-es.',
+            orderTip: '「booked」= 提前订好位子；「tasty dishes」= 美味的菜肴，简单又让人流口水！',
+            blocks: [
+              { en: 'I booked', zh: '我预订了', role: 'action' },
+              { en: 'a quiet restaurant', zh: '一家安静的餐厅', role: 'what' },
+              { en: 'with really tasty dishes.', zh: '有超级好吃的菜。', role: 'extra' },
+            ],
+          },
+        ],
+      },
+      {
+        partnerLine: {
+          en: 'Thanks for taking such good care of me on this trip!',
+          zh: '太感谢你这一趟这么周到地照顾我啦！',
+          rhythm: '**THANKS** for **TAK**-ing such **GOOD** **CARE** of me on this **TRIP**!',
+          orderTip: '「take good care of」= 照顾得很周到，「on this trip」= 这一趟出差/旅行。',
+          blocks: [
+            { en: 'Thanks for taking', zh: '谢谢你给予', role: 'action' },
+            { en: 'such good care of me', zh: '这么周到的照顾', role: 'what' },
+            { en: 'on this trip!', zh: '在这一趟行程中！', role: 'time' },
+          ],
+        },
+        options: [
+          {
+            en: 'It was great having you here! Have a safe flight home.',
+            zh: '特别开心你能来！祝你回程一路平安。',
+            rhythm: 'It was **GREAT** **HAV**-ing you **HERE**! Have a **SAFE** **FLIGHT** **HOME**.',
+            orderTip: '送机必背满分金句：「Have a safe flight home!」（祝回程飞行平安），温暖得体！',
+            blocks: [
+              { en: 'It was great having you here!', zh: '有你来真开心！', role: 'extra' },
+              { en: 'Have a safe flight home.', zh: '祝你平安飞回家。', role: 'action' },
+            ],
+          },
+          {
+            en: 'Anytime! Text me when you land safely.',
+            zh: '别客气！平安落地记得给我发个消息。',
+            rhythm: '**AN**-y-time! **TEXT** me when you **LAND** **SAFE**-ly.',
+            orderTip: '「land safely」= 安全落地，这一句能瞬间把纯生意关系变成老朋友！',
+            blocks: [
+              { en: 'Anytime!', zh: '别客气！', role: 'extra' },
+              { en: 'Text me', zh: '发消息告诉我', role: 'action' },
+              { en: 'when you land safely.', zh: '当你平安落地时。', role: 'time' },
+            ],
+          },
+          {
+            en: 'Hope to see you again soon! Take care, Mark.',
+            zh: '希望很快能再见面！保重哦，Mark。',
+            rhythm: '**HOPE** to **SEE** you a-**GAIN** **SOON**! **TAKE** **CARE**, **MARK**.',
+            orderTip: '告别最后带上对方名字「Take care, Mark」，亲切又真诚！',
+            blocks: [
+              { en: 'Hope to see you again soon!', zh: '希望很快再相见！', role: 'action' },
+              { en: 'Take care, Mark.', zh: '多保重，Mark。', role: 'extra' },
             ],
           },
         ],

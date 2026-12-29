@@ -19,7 +19,7 @@ export default function SettingsView({
               <Volume2 size={18} color="var(--accent-deep)" /> 课本级真人原声带已启用 ✨
             </div>
             <p className="hero-desc" style={{ marginTop: 4 }}>
-              全套 12 关句子、单词和不同对话角色（美音男女 + 英音酒店前台）均已预录为高拟真神经网络人声 MP3，告别机械音！
+              全套 15 关句子、单词和不同对话角色（含美音男女、英国客户英音原声）均已预录为高拟真神经网络人声 MP3，告别机械音！
             </p>
           </div>
           <button

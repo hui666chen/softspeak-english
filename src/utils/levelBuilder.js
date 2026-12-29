@@ -43,6 +43,15 @@ export const CHAPTERS = [
     color: '#F0ECF9',
     accent: '#5B498B',
   },
+  {
+    id: 'trade',
+    num: 5,
+    title: '第五章 · 外贸客户轻松聊',
+    subtitle: '展会破冰、聊报价寄样品、接待看厂吃饭，地道又自然',
+    emoji: '🌍',
+    color: '#E6F1FA',
+    accent: '#2D6086',
+  },
 ];
 
 // Deterministic shuffle so each level stays consistent and varied
@@ -80,6 +89,9 @@ const DISTRACTOR_ZH = [
   '抱歉我没听清，能稍微说慢一点吗？',
   '谢谢你讲得这么清楚，这下完全懂了。',
   '今晚点外卖吧，我有点懒得出门。',
+  '我们有现货样品，三天之内就能给您寄出。',
+  '如果是试单，我们可以先从小批量开始合作。',
+  '很高兴见到您，祝您回程一路平安！',
 ];
 
 function buildDistractors(correctZh, seedStr) {

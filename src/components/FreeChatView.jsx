@@ -42,6 +42,14 @@ const PERSONAS = [
     starterEn: 'Hey there! Working on anything interesting this week, or taking a well-earned break?',
     starterZh: '嗨！这周在忙什么有趣的事，还是正在好好休息？',
   },
+  {
+    id: 'david',
+    name: '外贸客户 David',
+    avatar: '🌍',
+    desc: '海外买家日常聊天：聊样品、报价、出差、吃饭寒暄',
+    starterEn: 'Hi! Great to connect with you. How is business going this week?',
+    starterZh: '嗨！很高兴联系上你，这周生意和工作都顺利吗？',
+  },
 ];
 
 // Friendly zero-config offline coach fallback when no external AI API key is configured yet
@@ -72,6 +80,15 @@ function buildOfflineReply(userText) {
       polishedEn: 'I feel like listening to some soft music tonight.',
       polishedZh: '我今晚想听点轻柔的音乐。',
       tip: '用 I feel like + 动词ing（比如 listening / watching）表达此刻的小念头，特别自然！',
+    };
+  }
+  if (/price|quote|sample|moq|ship|order|factory|client|外贸|报价|样品|客户|订单/.test(low)) {
+    return {
+      replyEn: "That sounds super clear! Could you send over a sample price list when you have a moment?",
+      replyZh: '听起来非常清楚！你方便的时候能发我一份样品报价单吗？',
+      polishedEn: "Sure! I'll send you a clear price list right away.",
+      polishedZh: '没问题！我马上发一份清晰的报价表给您。',
+      tip: '外贸回复客户资料请求，用「right away」（马上/立刻）既热情又显专业！',
     };
   }
   if (/english|speak|nervous|afraid|scared|英语|不敢|焦虑|怕/.test(low)) {
