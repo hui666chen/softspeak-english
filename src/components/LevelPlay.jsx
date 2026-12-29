@@ -14,6 +14,7 @@ import {
   BookmarkPlus,
 } from 'lucide-react';
 import { buildLevelChallenges, getNextLevel } from '../utils/levelBuilder';
+import { calcCurrentStreak } from '../utils/storage';
 import {
   speakText,
   stopSpeaking,
@@ -375,6 +376,7 @@ export default function LevelPlay({
 
   // ==================== CELEBRATION SCREEN ====================
   if (cleared) {
+    const streak = Math.max(1, calcCurrentStreak(state.checkInDates || []));
     return (
       <div className="celebrate-wrap">
         <div className="celebrate-card">
@@ -386,52 +388,54 @@ export default function LevelPlay({
             <span>⭐</span>
           </div>
 
+          <div className="checkin-stamp-seal">
+            ☕ 今日打卡成功 · 连续第 {streak} 天 🔥
+          </div>
+
           <div className="big-stars">
             <span className="star-pop s1">⭐</span>
             <span className="star-pop s2">⭐</span>
             <span className="star-pop s3">⭐</span>
           </div>
 
-          <h2 className="celebrate-title">第 {level.levelNumber} 关 · 顺利通关！</h2>
+          <h2 className="celebrate-title">第 {level.levelNumber} 关 · 1 分钟轻松通关！</h2>
           <p className="celebrate-sub">
             {level.emoji} {level.title}
           </p>
 
           <div className="reward-pills">
             <span className="reward-pill">☕ +{earnedBeans} 咖啡豆</span>
-            <span className="reward-pill sage">✨ 收获 {collectedLines.length} 句地道口语</span>
+            <span className="reward-pill sage">✨ 收获 {collectedLines.length} 句地道表达</span>
           </div>
 
           <div className="celebrate-actions">
+            <button type="button" className="btn-sage btn-big" onClick={onExit}>
+              ✅ 今天打卡完成，回首页看印章
+            </button>
             {nextLevel && (
               <button
                 type="button"
                 className="btn-primary btn-big"
                 onClick={() => onSelectLevel(nextLevel.id)}
               >
-                ▶ 直接闯第 {nextLevel.levelNumber} 关：{nextLevel.title.slice(0, 10)}
+                ▶ 意犹未尽，再花 1 分钟闯第 {nextLevel.levelNumber} 关
                 <ArrowRight size={17} />
               </button>
             )}
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', width: '100%' }}>
-              <button
-                type="button"
-                className="btn-soft"
-                style={{ flex: 1 }}
-                onClick={() => {
-                  setIdx(0);
-                  setEarnedBeans(0);
-                  setStumbles(0);
-                  setCollectedLines([]);
-                  setCleared(false);
-                }}
-              >
-                <RotateCcw size={15} /> 再玩一遍
-              </button>
-              <button type="button" className="btn-soft" style={{ flex: 1 }} onClick={onExit}>
-                🗺️ 回到地图
-              </button>
-            </div>
+            <button
+              type="button"
+              className="btn-ghost"
+              style={{ justifyContent: 'center' }}
+              onClick={() => {
+                setIdx(0);
+                setEarnedBeans(0);
+                setStumbles(0);
+                setCollectedLines([]);
+                setCleared(false);
+              }}
+            >
+              <RotateCcw size={14} /> 再玩一遍这关
+            </button>
           </div>
         </div>
 

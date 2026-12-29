@@ -1,6 +1,8 @@
 import React from 'react';
 import { Play, ChevronRight, Sparkles } from 'lucide-react';
 import { CHAPTERS, ORDERED_LEVELS } from '../utils/levelBuilder';
+import { getLocalDateStr } from '../utils/storage';
+import CheckInCard from './CheckInCard';
 
 export default function LevelMap({
   state,
@@ -8,31 +10,39 @@ export default function LevelMap({
   onStartLevel,
   onOpenNotebook,
 }) {
-  // Find the first uncleared level as the glowing "current" level
   const nextLevel =
     ORDERED_LEVELS.find((l) => !state.levelStars[l.id]) || ORDERED_LEVELS[0];
 
   const totalStars = Object.values(state.levelStars || {}).reduce((acc, v) => acc + v, 0);
   const maxStars = ORDERED_LEVELS.length * 3;
   const clearedCount = Object.keys(state.levelStars || {}).length;
+  const checkedToday = (state.checkInDates || []).includes(getLocalDateStr());
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* Hero Launch Card: ONE obvious button, zero decision fatigue! */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* Daily Check-in Habit Stamp Card */}
+      <CheckInCard
+        checkInDates={state.checkInDates || []}
+        todayLevelsCleared={state.todayLevelsCleared || 0}
+      />
+
+      {/* ONE-TAP 1-MINUTE LAUNCH CARD */}
       <section className="map-hero">
         <div className="map-stats-row">
           <span className="map-stat-chip">☕ {state.beans} 豆子</span>
           <span className="map-stat-chip">
             ⭐ {totalStars}/{maxStars} 星
           </span>
-          <span className="map-stat-chip">🔥 {clearedCount}/{ORDERED_LEVELS.length} 关</span>
+          <span className="map-stat-chip">
+            🗺️ {clearedCount}/{ORDERED_LEVELS.length} 关
+          </span>
         </div>
 
         <div className="map-hero-main">
           <div className="map-hero-emoji">{nextLevel.emoji}</div>
           <div style={{ flex: 1 }}>
             <div className="map-hero-kicker">
-              第 {nextLevel.levelNumber} 关 · {nextLevel.duration} · 真人原声带
+              第 {nextLevel.levelNumber} 关 · 只要 3 步（约 1 分钟）
             </div>
             <h1 className="map-hero-title">{nextLevel.title}</h1>
             <div className="map-hero-sub">{nextLevel.subtitle}</div>
@@ -45,13 +55,13 @@ export default function LevelMap({
           onClick={() => onStartLevel(nextLevel.id)}
         >
           <Play size={18} fill="currentColor" />
-          {clearedCount === 0
-            ? '开始第 1 关 · 听听积木怎么拼'
-            : `继续闯第 ${nextLevel.levelNumber} 关`}
+          {checkedToday
+            ? `再多练 1 分钟 · 第 ${nextLevel.levelNumber} 关`
+            : `花 1 分钟完成今日打卡 · 第 ${nextLevel.levelNumber} 关`}
         </button>
       </section>
 
-      {/* Slim 1-line Review Nudge Pill (zero screen clutter!) */}
+      {/* Slim 1-line Review Nudge Pill */}
       {activeReviewCount > 0 && (
         <button type="button" className="slim-review-pill" onClick={onOpenNotebook}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
@@ -64,7 +74,7 @@ export default function LevelMap({
         </button>
       )}
 
-      {/* 4 Chapters S-Curve Winding Level Map */}
+      {/* 5 Chapters · 30 One-Minute Mini-Levels S-Curve Trail */}
       {CHAPTERS.map((chapter) => {
         const chapterLevels = ORDERED_LEVELS.filter((l) => l.category === chapter.id);
         return (
@@ -89,10 +99,15 @@ export default function LevelMap({
               {chapterLevels.map((lvl, i) => {
                 const stars = state.levelStars[lvl.id] || 0;
                 const isCurrent = lvl.id === nextLevel.id;
-                const offsetClass = i === 0 ? 'pos-left' : i === 1 ? 'pos-right' : 'pos-center';
+                const pattern = ['pos-left', 'pos-center', 'pos-right', 'pos-center'];
+                const offsetClass = pattern[i % pattern.length];
                 return (
                   <div key={lvl.id} className={`node-slot ${offsetClass}`}>
-                    {isCurrent && <div className="node-float-tag">点我闯关 👇</div>}
+                    {isCurrent && (
+                      <div className="node-float-tag">
+                        {checkedToday ? '下一关 · 1 分钟 👇' : '点我 1 分钟打卡 👇'}
+                      </div>
+                    )}
                     <button
                       type="button"
                       className={`level-node ${stars > 0 ? 'cleared' : ''} ${isCurrent ? 'current' : ''}`}

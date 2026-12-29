@@ -16,6 +16,7 @@ import {
   saveState,
   addOrUpdateReviewItem,
   toggleFavoriteItem,
+  getLocalDateStr,
 } from './utils/storage';
 import { stopSpeaking } from './utils/speech';
 import { playGentleSuccess, playSoftTap } from './utils/chime';
@@ -61,35 +62,32 @@ export default function App() {
   };
 
   const handleChallengePassed = (beansDelta = 10) => {
-    const today = new Date().toISOString().slice(0, 10);
-    setState((prev) => {
-      let nextStreak = prev.streakDays || 1;
-      if (prev.lastPracticeDate && prev.lastPracticeDate !== today) {
-        const diffDays = Math.round(
-          (new Date(today) - new Date(prev.lastPracticeDate)) / (1000 * 3600 * 24)
-        );
-        nextStreak = diffDays === 1 ? nextStreak + 1 : 1;
-      }
-      return {
-        ...prev,
-        beans: (prev.beans || 0) + beansDelta,
-        todayDate: today,
-        todayChallenges: (prev.todayChallenges || 0) + 1,
-        streakDays: nextStreak,
-        lastPracticeDate: today,
-      };
-    });
+    const today = getLocalDateStr();
+    setState((prev) => ({
+      ...prev,
+      beans: (prev.beans || 0) + beansDelta,
+      todayDate: today,
+      todayChallenges: (prev.todayChallenges || 0) + 1,
+    }));
   };
 
   const handleLevelCleared = (levelId, stars, bonusBeans = 20) => {
-    setState((prev) => ({
-      ...prev,
-      beans: (prev.beans || 0) + bonusBeans,
-      levelStars: {
-        ...prev.levelStars,
-        [levelId]: Math.max(prev.levelStars?.[levelId] || 0, stars),
-      },
-    }));
+    const today = getLocalDateStr();
+    setState((prev) => {
+      const dates = Array.isArray(prev.checkInDates) ? prev.checkInDates : [];
+      const nextDates = dates.includes(today) ? dates : [...dates, today];
+      return {
+        ...prev,
+        beans: (prev.beans || 0) + bonusBeans,
+        todayDate: today,
+        todayLevelsCleared: (prev.todayLevelsCleared || 0) + 1,
+        checkInDates: nextDates,
+        levelStars: {
+          ...prev.levelStars,
+          [levelId]: Math.max(prev.levelStars?.[levelId] || 0, stars),
+        },
+      };
+    });
   };
 
   const handleToggleFavorite = (item) => {
@@ -179,7 +177,7 @@ export default function App() {
             <div className="brand-icon">☕</div>
             <div>
               <div className="brand-title">暖语手账</div>
-              <div className="brand-sub">真人原声 · 轻松闯关学口语</div>
+              <div className="brand-sub">每天 1 分钟 · 真人原声打卡</div>
             </div>
           </div>
 

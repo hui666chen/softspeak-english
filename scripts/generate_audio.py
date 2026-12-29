@@ -128,9 +128,10 @@ async def main():
     ok_count = sum(1 for r in results if r)
     print(f"Synthesized {ok_count}/{len(results)} clips successfully.")
 
-    # Build compact JS lookup map
+    # Build compact JS lookup map & prune unused old audio clips
     default_map = {}
     partner_map = {}
+    used_files = set()
     total_bytes = 0
     for ok, (voice, nkey, fname) in zip(results, meta):
         if not ok:
@@ -138,11 +139,20 @@ async def main():
         p = AUDIO_DIR / fname
         if not p.exists():
             continue
+        used_files.add(fname)
         total_bytes += p.stat().st_size
         if voice == DEFAULT_VOICE:
             default_map[nkey] = fname
         else:
             partner_map[f"{voice}|{nkey}"] = fname
+
+    removed = 0
+    for existing in AUDIO_DIR.glob("*.mp3"):
+        if existing.name not in used_files:
+            existing.unlink(missing_ok=True)
+            removed += 1
+    if removed:
+        print(f"Pruned {removed} unused old MP3 files.")
 
     js = (
         "// Auto-generated studio neural audio manifest (textbook-grade human voices)\n"

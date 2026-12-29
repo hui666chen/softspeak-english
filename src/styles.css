@@ -1837,3 +1837,186 @@ button:focus:not(:focus-visible) {
     transform: translateX(-4px);
   }
 }
+
+
+/* ================================================================
+   Daily Check-in Habit Stamp Card & Monthly Calendar (v2.2)
+   ================================================================ */
+.checkin-card {
+  background: #fffdf9;
+  border: 1.5px solid #e7d9ca;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.checkin-card.checked {
+  background: linear-gradient(145deg, #f1faf4 0%, #fffdf9 100%);
+  border-color: #b7d9c2;
+}
+
+.checkin-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.checkin-status-row {
+  margin-bottom: 5px;
+}
+
+.checkin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.checkin-pill.todo {
+  background: var(--bg-butter);
+  color: #8a5a17;
+}
+
+.checkin-pill.done {
+  background: var(--bg-sage);
+  color: var(--sage-deep);
+}
+
+.checkin-headline {
+  font-size: 15px;
+  color: var(--ink-main);
+  line-height: 1.4;
+}
+
+.week-stamps {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.stamp-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.stamp-weekday {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.stamp-day.today .stamp-weekday {
+  color: var(--accent-deep);
+  font-weight: 800;
+}
+
+.stamp-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px dashed #decab4;
+  background: #faf5ee;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+.stamp-day.today .stamp-circle {
+  border: 2px solid var(--accent);
+  color: var(--accent-deep);
+  background: var(--bg-apricot);
+}
+
+.stamp-day.stamped .stamp-circle {
+  border: 2px solid var(--sage);
+  background: linear-gradient(145deg, #74ac8a, #548c6b);
+  color: #fffdf9;
+  font-size: 16px;
+  box-shadow: 0 4px 10px rgba(84, 140, 107, 0.26);
+  animation: popIn 0.35s ease;
+}
+
+.month-cal {
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 12px;
+  animation: fadeSlideIn 0.18s ease;
+}
+
+.month-cal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--ink-sub);
+  margin-bottom: 8px;
+}
+
+.month-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.month-cell {
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-sub);
+  background: #faf5ee;
+}
+
+.month-cell.empty {
+  background: transparent;
+}
+
+.month-cell.today {
+  border: 1.5px solid var(--accent);
+  color: var(--accent-deep);
+  font-weight: 800;
+}
+
+.month-cell.checked {
+  background: var(--bg-sage);
+  border: 1.5px solid #9cc7ac;
+  font-size: 15px;
+}
+
+.checkin-stamp-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--bg-sage);
+  border: 1.5px solid #96c5a8;
+  color: var(--sage-deep);
+  font-size: 13.5px;
+  font-weight: 800;
+  animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}

@@ -1,19 +1,92 @@
-// LocalStorage persistence for SoftSpeak v2.0 (gamified levels, stars, coffee beans, notebook)
+// LocalStorage persistence for SoftSpeak v2.2 (30 one-minute levels + Daily Check-in Calendar)
 
-const STORAGE_KEY = 'softspeak_state_v2';
-const LEGACY_KEY = 'softspeak_state_v1';
+const STORAGE_KEY = 'softspeak_state_v3';
+const LEGACY_KEYS = ['softspeak_state_v2', 'softspeak_state_v1'];
+
+export function getLocalDateStr(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function calcCurrentStreak(checkInDates = []) {
+  if (!checkInDates || checkInDates.length === 0) return 0;
+  const set = new Set(checkInDates);
+  const cursor = new Date();
+  const todayStr = getLocalDateStr(cursor);
+  // If user hasn't checked in today yet, still count streak up through yesterday!
+  if (!set.has(todayStr)) {
+    cursor.setDate(cursor.getDate() - 1);
+    if (!set.has(getLocalDateStr(cursor))) return 0;
+  }
+  let streak = 0;
+  while (set.has(getLocalDateStr(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+export function getThisWeekDays(checkInDates = []) {
+  const set = new Set(checkInDates);
+  const today = new Date();
+  const todayStr = getLocalDateStr(today);
+  // Monday = 0 ... Sunday = 6
+  const dayOfWeek = (today.getDay() + 6) % 7;
+  const labels = ['一', '二', '三', '四', '五', '六', '日'];
+  return labels.map((label, i) => {
+    const d = new Date(today);
+    d.setDate(today.getDate() - dayOfWeek + i);
+    const dateStr = getLocalDateStr(d);
+    return {
+      label,
+      dayNum: d.getDate(),
+      dateStr,
+      isToday: dateStr === todayStr,
+      checked: set.has(dateStr),
+    };
+  });
+}
+
+export function getCurrentMonthGrid(checkInDates = []) {
+  const set = new Set(checkInDates);
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const todayStr = getLocalDateStr(now);
+  const firstDay = new Date(year, month, 1);
+  const startOffset = (firstDay.getDay() + 6) % 7; // Mon-based
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const cells = [];
+  for (let i = 0; i < startOffset; i += 1) cells.push(null);
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    cells.push({
+      day,
+      dateStr,
+      isToday: dateStr === todayStr,
+      checked: set.has(dateStr),
+    });
+  }
+  return {
+    year,
+    monthLabel: `${year} 年 ${month + 1} 月`,
+    cells,
+  };
+}
 
 export const DEFAULT_SEED_REVIEW = [
   {
     id: 'seed-what-to-do',
-    en: "I usually don't know what to do.",
-    zh: '我通常不知道该干点什么。',
-    rhythm: "I **U**-su-al-ly don't **KNOW** what to **DO**.",
-    orderTip: "中文习惯说“不知道我应该做什么”，英文放在 don't know 后面不用倒装，直接接「what to do」最地道！",
+    en: "I don't know what to do.",
+    zh: '我不知道该做什么。',
+    rhythm: "I don't **KNOW** what to **DO**.",
+    orderTip: "记这 6 个简单词：「I don't know」+「what to do」，不用倒装超顺口！",
     blocks: [
-      { en: 'I usually', zh: '我通常', role: 'who' },
-      { en: "don't know", zh: '不知道', role: 'action' },
-      { en: 'what to do', zh: '该做什么', role: 'what' },
+      { en: "I don't know", zh: '我不知道', role: 'action' },
+      { en: 'what to do.', zh: '做什么。', role: 'what' },
     ],
     reason: '来自你刚才的聊天 ✨',
     addedAt: Date.now() - 3600 * 1000,
@@ -22,14 +95,13 @@ export const DEFAULT_SEED_REVIEW = [
   },
   {
     id: 'seed-light-not-working',
-    en: "The light isn't working, and it's hard on my eyes.",
-    zh: '灯坏了不亮，看书太伤眼睛了。',
-    rhythm: "The **LIGHT** isn't **WORK**-ing, and it's **HARD** on my **EYES**.",
-    orderTip: "“灯坏了”用「isn't working」；“伤眼睛”直接套「hard on my eyes」超自然！",
+    en: "The light isn't working.",
+    zh: '灯坏了不亮了。',
+    rhythm: "The **LIGHT** isn't **WORK**-ing.",
+    orderTip: "东西坏了不用背复杂词，直接说「isn't working」最地道！",
     blocks: [
       { en: 'The light', zh: '这盏灯', role: 'who' },
-      { en: "isn't working", zh: '不亮了/坏了', role: 'action' },
-      { en: "and it's hard on my eyes", zh: '而且很伤眼睛', role: 'extra' },
+      { en: "isn't working.", zh: '不亮了/坏了。', role: 'action' },
     ],
     reason: '来自你刚才的聊天 ✨',
     addedAt: Date.now() - 1800 * 1000,
@@ -39,17 +111,16 @@ export const DEFAULT_SEED_REVIEW = [
 ];
 
 export const DEFAULT_STATE = {
-  speechRate: 0.75, // 0.75 | 1.0
-  assistLevel: 'nanny', // 'nanny' | 'minimal'
+  speechRate: 0.75,
+  assistLevel: 'nanny',
   voiceName: '',
   soundEnabled: true,
-  // Gamification
-  beans: 15, // ☕ starter warm gift!
-  levelStars: {}, // { [levelId]: 1 | 2 | 3 }
-  todayDate: new Date().toISOString().slice(0, 10),
+  beans: 15,
+  levelStars: {}, // { [miniLevelId]: 1|2|3 }
+  checkInDates: [], // ['2026-12-28', ...]
+  todayDate: getLocalDateStr(),
+  todayLevelsCleared: 0,
   todayChallenges: 0,
-  streakDays: 1,
-  lastPracticeDate: '',
   reviewList: DEFAULT_SEED_REVIEW,
   favorites: [],
   aiConfig: {
@@ -62,14 +133,24 @@ export const DEFAULT_STATE = {
 
 export function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      for (const k of LEGACY_KEYS) {
+        const prev = localStorage.getItem(k);
+        if (prev) {
+          raw = prev;
+          break;
+        }
+      }
+    }
     if (!raw) return { ...DEFAULT_STATE };
     const parsed = JSON.parse(raw);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getLocalDateStr();
     const merged = {
       ...DEFAULT_STATE,
       ...parsed,
       levelStars: { ...(parsed.levelStars || {}) },
+      checkInDates: Array.isArray(parsed.checkInDates) ? parsed.checkInDates : [],
       aiConfig: {
         ...DEFAULT_STATE.aiConfig,
         ...(parsed.aiConfig || {}),
@@ -77,6 +158,7 @@ export function loadState() {
     };
     if (merged.todayDate !== today) {
       merged.todayDate = today;
+      merged.todayLevelsCleared = 0;
       merged.todayChallenges = 0;
     }
     return merged;
