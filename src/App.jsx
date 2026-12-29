@@ -24,6 +24,7 @@ import {
   buildMySnapshot,
   syncWithPrivateGist,
 } from './utils/buddySync';
+import { getDueSrsPhrases, recordSrsResult } from './utils/srsEngine';
 import { stopSpeaking } from './utils/speech';
 import { playGentleSuccess, playSoftTap } from './utils/chime';
 import LevelMap from './components/LevelMap';
@@ -125,11 +126,28 @@ export default function App() {
     }));
   };
 
-  const handleLevelCleared = (levelId, stars, bonusBeans = 20, elapsedSeconds = 45) => {
+  const handleSrsReviewed = (phrase, rememberedCleanly) => {
+    setState((prev) => ({
+      ...prev,
+      srsBank: recordSrsResult(prev.srsBank || {}, phrase, rememberedCleanly),
+    }));
+  };
+
+  const handleLevelCleared = (
+    levelId,
+    stars,
+    bonusBeans = 20,
+    elapsedSeconds = 45,
+    heroPhrase = null,
+    rememberedCleanly = true
+  ) => {
     const today = getLocalDateStr();
     setState((prev) => {
       const dates = Array.isArray(prev.checkInDates) ? prev.checkInDates : [];
       const nextDates = dates.includes(today) ? dates : [...dates, today];
+      const nextSrsBank = heroPhrase
+        ? recordSrsResult(prev.srsBank || {}, heroPhrase, rememberedCleanly)
+        : prev.srsBank || {};
       const nextState = {
         ...prev,
         beans: (prev.beans || 0) + bonusBeans,
@@ -138,6 +156,7 @@ export default function App() {
         todayStudySeconds: (prev.todayDate === today ? prev.todayStudySeconds || 0 : 0) + elapsedSeconds,
         totalStudySeconds: (prev.totalStudySeconds || 0) + elapsedSeconds,
         checkInDates: nextDates,
+        srsBank: nextSrsBank,
         levelStars: {
           ...prev.levelStars,
           [levelId]: Math.max(prev.levelStars?.[levelId] || 0, stars),
@@ -226,6 +245,8 @@ export default function App() {
     [state.reviewList]
   );
 
+  const dueSrsCards = useMemo(() => getDueSrsPhrases(state.srsBank || {}, 3), [state.srsBank]);
+
   const playingLevel = useMemo(
     () => (playingLevelId ? getLevelById(playingLevelId) : null),
     [playingLevelId]
@@ -295,6 +316,7 @@ export default function App() {
         {playingLevel ? (
           <LevelPlay
             level={playingLevel}
+            dueSrsCard={dueSrsCards[0] || null}
             state={state}
             onExit={() => {
               stopSpeaking();
@@ -305,6 +327,7 @@ export default function App() {
               setPlayingLevelId(nextId);
             }}
             onLevelCleared={handleLevelCleared}
+            onSrsReviewed={handleSrsReviewed}
             onChallengePassed={handleChallengePassed}
             onToggleFavorite={handleToggleFavorite}
             onAddToReview={handleAddToReview}
@@ -315,6 +338,7 @@ export default function App() {
             {activeTab === 'map' && (
               <LevelMap
                 state={state}
+                dueSrsCount={dueSrsCards.length}
                 activeReviewCount={activeReviews.length}
                 onStartLevel={(id) => {
                   playSoftTap(state.soundEnabled);
@@ -331,6 +355,7 @@ export default function App() {
             {activeTab === 'notebook' && (
               <NotebookView
                 state={state}
+                onSrsReviewed={handleSrsReviewed}
                 onMarkMastered={handleMarkMastered}
                 onDeleteReview={handleDeleteReview}
                 onToggleFavorite={handleToggleFavorite}

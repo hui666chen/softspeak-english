@@ -13,10 +13,20 @@ import {
   BookmarkPlus,
   Share2,
   Flame,
+  Eye,
+  Brain,
 } from 'lucide-react';
 import { buildLevelChallenges, getNextLevel } from '../utils/levelBuilder';
 import { calcCurrentStreak } from '../utils/storage';
 import { buildMySnapshot, buildWeChatShareLink, formatStudyDuration } from '../utils/buddySync';
+import { getStageInfo } from '../utils/srsEngine';
+import {
+  RIGHT_PRAISES,
+  COMEBACK_PRAISES,
+  GENTLE_COMFORTS,
+  DAILY_QUOTES,
+  pickRandom,
+} from '../data/encouragements';
 import {
   speakText,
   stopSpeaking,
@@ -47,60 +57,53 @@ function renderRhythm(rhythmText) {
   );
 }
 
-const HAPPY_CHEERS = [
-  '汪！太顺滑啦，奖励你一颗小星星 ✨',
-  '漂亮！这句老外天天挂嘴边呢 🐾',
-  '神准！布丁给你鼓鼓掌 🎉',
-  '哇塞，开口感越来越像美剧主角啦！',
-];
-
 const CONFETTI_COLORS = ['#E88A5E', '#6BA282', '#F2C14E', '#E88DA1', '#78A6D4', '#B79CED'];
 
 export default function LevelPlay({
   level,
+  dueSrsCard = null,
   state,
   onExit,
   onSelectLevel,
   onLevelCleared,
+  onSrsReviewed,
   onChallengePassed,
   onToggleFavorite,
   onAddToReview,
   onToast,
 }) {
-  const challenges = useMemo(() => buildLevelChallenges(level), [level.id]);
+  const initialQueue = useMemo(
+    () => buildLevelChallenges(level, dueSrsCard),
+    // Freeze initial queue for this level launch so mid-level SRS updates don't reset progress
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [level.id]
+  );
   const nextLevel = useMemo(() => getNextLevel(level.id), [level.id]);
 
+  const [queue, setQueue] = useState(initialQueue);
   const [idx, setIdx] = useState(0);
   const [earnedBeans, setEarnedBeans] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [hadAnyMistake, setHadAnyMistake] = useState(false);
   const [sessionSeconds, setSessionSeconds] = useState(0);
-  const [collectedLines, setCollectedLines] = useState([]);
   const [cleared, setCleared] = useState(false);
 
   // Mascot state
   const [mascotMood, setMascotMood] = useState('idle');
   const [mascotSpeech, setMascotSpeech] = useState('');
 
-  // Per-challenge interactive states
+  // Per-step state
   const [passed, setPassed] = useState(false);
   const [bannerText, setBannerText] = useState('');
   const [bannerTip, setBannerTip] = useState('');
   const [shakingKey, setShakingKey] = useState('');
 
-  // Mode 1: Listen & Pick (with optional peek toggle)
+  // Mode states
   const [revealEn, setRevealEn] = useState(false);
-
-  // Mode 2: Fill-in-the-blank
+  const [blindFlipped, setBlindFlipped] = useState(false);
   const [filledWord, setFilledWord] = useState('');
-
-  // Mode 3: Lego Word-Order Puzzle
   const [placedTiles, setPlacedTiles] = useState([]);
   const [hintTileId, setHintTileId] = useState('');
-
-  // Mode 4: Skit Chat Choice
-  const [pickedReply, setPickedReply] = useState(null);
-
-  // Mode 5: Gentle Dubbing Finale
   const [speakTab, setSpeakTab] = useState('record');
   const [isRecording, setIsRecording] = useState(false);
   const [audioLevel, setAudioLevel] = useState(0);
@@ -114,23 +117,24 @@ export default function LevelPlay({
   const recogRef = useRef(null);
   const audioPlayRef = useRef(null);
   const startTimeRef = useRef(Date.now());
+  const queuedComebackIdsRef = useRef(new Set());
 
-  const current = challenges[idx] || null;
+  const current = queue[idx] || null;
   const isNanny = state.assistLevel === 'nanny';
 
-  // Reset level
   useEffect(() => {
     stopSpeaking();
+    setQueue(initialQueue);
     setIdx(0);
     setEarnedBeans(0);
     setCombo(0);
+    setHadAnyMistake(false);
     setSessionSeconds(0);
-    setCollectedLines([]);
     setCleared(false);
+    queuedComebackIdsRef.current = new Set();
     startTimeRef.current = Date.now();
-  }, [level.id]);
+  }, [initialQueue]);
 
-  // Live gentle study timer while playing
   useEffect(() => {
     if (cleared) return undefined;
     const t = setInterval(() => {
@@ -139,7 +143,7 @@ export default function LevelPlay({
     return () => clearInterval(t);
   }, [cleared, level.id]);
 
-  // Reset per-challenge state
+  // Reset per-challenge state on step change
   useEffect(() => {
     stopSpeaking();
     if (recorderRef.current) recorderRef.current.stop();
@@ -149,10 +153,10 @@ export default function LevelPlay({
     setBannerTip('');
     setShakingKey('');
     setRevealEn(false);
+    setBlindFlipped(false);
     setFilledWord('');
     setPlacedTiles([]);
     setHintTileId('');
-    setPickedReply(null);
     setIsRecording(false);
     setAudioLevel(0);
     setRecordedUrl((prev) => {
@@ -166,33 +170,37 @@ export default function LevelPlay({
 
     if (current && !cleared) {
       const openingLines = {
-        listen_pick: '竖起耳朵听听看，猜猜这句有多好玩 🎧',
-        fill_blank: '快把最灵魂的那个词塞进空格里 ⚡',
-        lego_build: '咔哒咔哒！帮我把彩色积木按顺序拼起来 🧱',
-        chat_choice: '小剧场开演啦！选一句最绝的接住 TA 🎭',
-        gentle_speak: '到你配音秀啦！小声读或心里默读都能盖章 🐾',
+        listen_pick: current.isComeback
+          ? '🔁 刚才那道题杀回马枪啦！这次肯定稳稳拿下 🐾'
+          : '先听一遍今天的主角神句，咱 4 步把它彻底刻进嘴里 🎧',
+        lego_build: current.isComeback
+          ? '🔁 再拼一遍巩固手部记忆，这次超顺的 🧱'
+          : '还是刚才这句！咔哒咔哒拼起来，语序一下就记住啦 🧱',
+        fill_blank: current.isComeback
+          ? '🔁 挖空回马枪来啦！这次一眼看穿 ⚡'
+          : '还是这句！把最灵魂的词挖掉啦，凭印象秒填回去 ⚡',
+        blind_recall: current.isSrsReview
+          ? '🧠 艾宾浩斯遗忘曲线提醒：这句老朋友刚好到复习点啦！'
+          : '🙈 流利说去拐杖绝招！先把英文遮住，在脑子里自己掏出来试试～',
+        gentle_speak: current.partnerLine
+          ? '🎭 小剧场开演！你已经练了 3 遍超熟啦，把这句甩给对方吧！'
+          : '🎙️ 练了 3 遍已经超顺口啦！轻声读一遍（或默读）直接盖章 ☕',
       };
-      setMascotMood('listening');
+      setMascotMood(current.kind === 'listen_pick' || current.kind === 'gentle_speak' ? 'listening' : 'idle');
       setMascotSpeech(openingLines[current.kind] || '一起轻松拿下这题！');
 
       const timer = setTimeout(() => {
-        if (current.kind === 'listen_pick') {
+        if (current.kind === 'listen_pick' || current.kind === 'fill_blank') {
           speakText(current.item.en, {
             rate: state.speechRate,
             voiceName: state.voiceName,
             onEnd: () => setMascotMood((m) => (m === 'listening' ? 'idle' : m)),
           });
-        } else if (current.kind === 'chat_choice') {
+        } else if (current.kind === 'gentle_speak' && current.partnerLine) {
           speakText(current.partnerLine.en, {
             rate: state.speechRate,
             voiceName: state.voiceName,
             partnerName: current.partner?.name || '',
-            onEnd: () => setMascotMood((m) => (m === 'listening' ? 'idle' : m)),
-          });
-        } else if (current.kind === 'fill_blank') {
-          speakText(current.item.en, {
-            rate: state.speechRate,
-            voiceName: state.voiceName,
             onEnd: () => setMascotMood((m) => (m === 'listening' ? 'idle' : m)),
           });
         } else {
@@ -202,30 +210,47 @@ export default function LevelPlay({
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, [idx, level.id, cleared]);
+  }, [idx, queue.length, cleared]);
+
+  // Queue a gentle comeback round at the end of this level (max once per step!)
+  const scheduleComeback = (stepObj) => {
+    setHadAnyMistake(true);
+    const baseId = stepObj.baseStepId || stepObj.id;
+    if (queuedComebackIdsRef.current.has(baseId)) return;
+    queuedComebackIdsRef.current.add(baseId);
+    setQueue((prev) => [
+      ...prev,
+      {
+        ...stepObj,
+        id: `${baseId}-comeback`,
+        baseStepId: baseId,
+        isComeback: true,
+        badge: '🔁 错题回马枪 · 稳稳拿下',
+      },
+    ]);
+  };
 
   const markStepWin = (item, headline, tip, beansDelta = 10) => {
     setPassed(true);
     setCombo((c) => c + 1);
     setMascotMood('happy');
-    setMascotSpeech(HAPPY_CHEERS[(idx + earnedBeans) % HAPPY_CHEERS.length]);
+    const praisePool = current?.isComeback ? COMEBACK_PRAISES : RIGHT_PRAISES;
+    setMascotSpeech(pickRandom(praisePool, idx + earnedBeans + combo));
     setBannerText(headline);
     setBannerTip(tip || item?.orderTip || '');
     setEarnedBeans((b) => b + beansDelta);
-    if (item && item.en) {
-      setCollectedLines((prev) =>
-        prev.some((x) => x.en === item.en) ? prev : [...prev, item]
-      );
-    }
     playGentleSuccess(state.soundEnabled);
     onChallengePassed(beansDelta);
   };
 
-  const nudgeMascot = (msg, key) => {
+  const nudgeMascot = (customHint, key, addComeback = true) => {
     playGentleNudge(state.soundEnabled);
     setCombo(0);
     setMascotMood('nudge');
-    setMascotSpeech(msg);
+    setMascotSpeech(customHint || pickRandom(GENTLE_COMFORTS, idx + earnedBeans));
+    if (addComeback && current && !current.isComeback) {
+      scheduleComeback(current);
+    }
     if (key) {
       setShakingKey(key);
       setTimeout(() => setShakingKey(''), 420);
@@ -234,13 +259,13 @@ export default function LevelPlay({
 
   const handleGoNext = () => {
     stopSpeaking();
-    if (idx + 1 >= challenges.length) {
+    if (idx + 1 >= queue.length) {
       const finalSecs = Math.max(15, Math.round((Date.now() - startTimeRef.current) / 1000));
       setSessionSeconds(finalSecs);
       setCleared(true);
       setMascotMood('party');
       playScenarioComplete(state.soundEnabled);
-      onLevelCleared(level.id, 3, 20, finalSecs);
+      onLevelCleared(level.id, 3, 20, finalSecs, level.hero, !hadAnyMistake);
       setEarnedBeans((b) => b + 20);
     } else {
       setIdx(idx + 1);
@@ -254,30 +279,19 @@ export default function LevelPlay({
       setRevealEn(true);
       markStepWin(
         current.item,
-        '✨ 猜得太准啦！+10 ☕',
+        current.isComeback ? '🔁 回马枪稳稳拿下！+10 ☕' : '✨ 听懂啦！+10 ☕',
         current.item.orderTip || `原句：${current.item.en}`
       );
     } else {
-      nudgeMascot('哎呀差一丢丢！点「偷看英文」或再听一遍试试 🐾', `choice-${cIdx}`);
+      nudgeMascot(
+        '完全没关系！点「偷看英文」再听一遍，关尾咱们顺手回马枪巩固一次 💛',
+        `choice-${cIdx}`,
+        true
+      );
     }
   };
 
-  // ==================== 2. Lightning Fill-in-the-Blank ====================
-  const handlePickBlank = (word, wIdx) => {
-    if (passed) return;
-    if (word.toLowerCase() === current.answer.toLowerCase()) {
-      setFilledWord(word);
-      playTilePop(state.soundEnabled, 3);
-      setTimeout(() => {
-        speakText(current.item.en, { rate: state.speechRate, voiceName: state.voiceName });
-      }, 180);
-      markStepWin(current.item, '⚡ 咔哒！秒填完美！+15 ☕', current.item.orderTip, 15);
-    } else {
-      nudgeMascot(`不是 “${word}” 哦～再听一下原声里缺的那个词 🐾`, `blank-${wIdx}`);
-    }
-  };
-
-  // ==================== 3. Lego Puzzle ====================
+  // ==================== 2. Lego Puzzle ====================
   const handleTapAvailableTile = (tile) => {
     if (passed) return;
     if (placedTiles.some((t) => t.tileId === tile.tileId)) return;
@@ -293,11 +307,16 @@ export default function LevelPlay({
       if (builtEn === targetEn) {
         setTimeout(() => {
           speakText(current.item.en, { rate: state.speechRate, voiceName: state.voiceName });
-        }, 300);
-        markStepWin(current.item, '🧱 积木拼得超顺滑！+15 ☕', current.item.orderTip, 15);
+        }, 280);
+        markStepWin(
+          current.item,
+          current.isComeback ? '🔁 回马枪拼得飞快！+15 ☕' : '🧱 积木拼得超顺！+15 ☕',
+          current.item.orderTip,
+          15
+        );
       } else {
         setTimeout(() => {
-          nudgeMascot('顺序差了一丢丢！点槽里的词块退回来，或找布丁要提示 🐾', 'lego-tray');
+          nudgeMascot('顺序差一丢丢～点上面的词块退回来重排，或找布丁拿小抄 🐾', 'lego-tray', true);
         }, 160);
       }
     }
@@ -328,20 +347,69 @@ export default function LevelPlay({
     if (nextTile) {
       setHintTileId(nextTile.tileId);
       setMascotMood('nudge');
-      setMascotSpeech(`小抄递给你 🐾：下一块点亮着的「${nextTile.en}」！`);
+      setMascotSpeech(`布丁递小抄 🐾：下一块点亮着的「${nextTile.en}」！`);
       playSoftTap(state.soundEnabled);
     }
   };
 
-  // ==================== 4. Skit Chat Choice ====================
-  const handlePickReply = (opt) => {
+  // ==================== 3A. Fill Blank ====================
+  const handlePickBlank = (word, wIdx) => {
     if (passed) return;
-    setPickedReply(opt);
-    speakText(opt.en, { rate: state.speechRate, voiceName: state.voiceName });
-    markStepWin(opt, '🎭 这句接得太绝啦！+10 ☕', opt.orderTip, 10);
+    if (word.toLowerCase() === current.answer.toLowerCase()) {
+      setFilledWord(word);
+      playTilePop(state.soundEnabled, 3);
+      setTimeout(() => {
+        speakText(current.item.en, { rate: state.speechRate, voiceName: state.voiceName });
+      }, 180);
+      markStepWin(
+        current.item,
+        current.isComeback ? '🔁 回马枪秒填成功！+15 ☕' : '⚡ 咔哒！秒填完美！+15 ☕',
+        current.item.orderTip,
+        15
+      );
+    } else {
+      nudgeMascot(`差一点点哦，不是 “${word}”～再听一下原声 💛`, `blank-${wIdx}`, true);
+    }
   };
 
-  // ==================== 5. Gentle Dubbing Finale ====================
+  // ==================== 3B. Liulishuo Blind Recall & Ebbinghaus Flashback ====================
+  const handleFlipBlind = () => {
+    playSoftTap(state.soundEnabled);
+    setBlindFlipped(true);
+    speakText(current.item.en, { rate: state.speechRate, voiceName: state.voiceName });
+  };
+
+  const handleBlindSelfCheck = (remembered) => {
+    if (passed) return;
+    if (current.isSrsReview && onSrsReviewed) {
+      onSrsReviewed(current.item, remembered);
+    }
+    if (remembered) {
+      const nextStageInfo = getStageInfo((current.srsStage || 0) + 1);
+      markStepWin(
+        current.item,
+        current.isSrsReview
+          ? `🧠 遗忘曲线升级 → ${nextStageInfo.label}！+15 ☕`
+          : '🧠 自己掏出来啦！记忆力暴涨 +15 ☕',
+        current.isSrsReview
+          ? `太强啦！大脑成功顶住了遗忘曲线，系统已排在「${nextStageInfo.nextText}」～`
+          : current.item.orderTip || '能遮住英文自己想出来，说明这句已经真正住进你脑子里啦！',
+        15
+      );
+    } else {
+      if (!current.isComeback) {
+        scheduleComeback(current);
+      }
+      setMascotMood('nudge');
+      setMascotSpeech('没关系！刚才使劲回想那 2 秒就已经在强化记忆啦，关尾再闪回一次稳稳拿捏 💛');
+      setPassed(true);
+      setBannerText('💛 已帮你划好重点，关尾回马枪再练 1 次！');
+      setBannerTip(current.item.orderTip || `多听一遍：${current.item.en}`);
+      playSoftTap(state.soundEnabled);
+    }
+  };
+
+  // ==================== 4. Live Skit Dubbing ====================
   const handleToggleRecord = async () => {
     setMicNotice('');
     if (isRecording) {
@@ -361,8 +429,8 @@ export default function LevelPlay({
         setIsRecording(false);
         markStepWin(
           current.item,
-          '🎙️ 勇敢配音成功！+15 ☕',
-          '点「听我的」和「听原声」对比一下，声音超好听！',
+          '🎙️ 勇敢配音拿下！+15 ☕',
+          '练了 4 步一气呵成！点「听我的」和「听原声」对比听听看～',
           15
         );
       },
@@ -407,7 +475,7 @@ export default function LevelPlay({
         const res = compareSpokenGently(current.item.en, finalTxt);
         setMatchResult(res);
         if (res.ratio >= 0.45) {
-          markStepWin(current.item, '🎤 屏幕秒懂你的配音！+15 ☕', res.feedback, 15);
+          markStepWin(current.item, '🎤 屏幕一秒听懂！+15 ☕', res.feedback, 15);
         } else {
           setMicNotice(res.feedback);
         }
@@ -418,7 +486,7 @@ export default function LevelPlay({
           const res = compareSpokenGently(current.item.en, finalTxt);
           setMatchResult(res);
           if (res.ratio >= 0.45) {
-            markStepWin(current.item, '🎤 屏幕秒懂你的配音！+15 ☕', res.feedback, 15);
+            markStepWin(current.item, '🎤 屏幕一秒听懂！+15 ☕', res.feedback, 15);
           }
         }
       },
@@ -436,10 +504,11 @@ export default function LevelPlay({
   };
 
   const handleSilentPass = () => {
+    speakText(current.item.en, { rate: state.speechRate, voiceName: state.voiceName });
     markStepWin(
       current.item,
-      '🤫 默读打卡通关！+10 ☕',
-      '心里默念三遍同样算数，零压力坚持最重要！',
+      '🤫 默念发射成功！+10 ☕',
+      '刚才 4 步已经把这句牢牢刻进脑子里啦，随时想开口都能说出来！',
       10
     );
   };
@@ -447,10 +516,10 @@ export default function LevelPlay({
   const handleShareWinToBuddy = async () => {
     const me = buildMySnapshot(state);
     const link = buildWeChatShareLink(me);
-    const text = `${me.avatar} ${me.name}刚完成了今天 1 分钟口语打卡 ✅（今日已学 ${formatStudyDuration(me.todaySeconds)}，连续 ${me.streak} 天🔥）！快来看看轮到你啦：${link}`;
+    const text = `${me.avatar} ${me.name}刚把「${level.hero.en}」刻进嘴里完成打卡 ✅（今日已学 ${formatStudyDuration(me.todaySeconds)}，连续 ${me.streak} 天🔥）！轮到你啦：${link}`;
     try {
       await navigator.clipboard.writeText(text);
-      if (onToast) onToast('📋 已复制打卡战报！去微信发给你的专属搭子吧');
+      if (onToast) onToast('📋 已复制打卡战报！去微信发给搭子吧');
     } catch {
       window.prompt('复制发微信给搭子：', text);
     }
@@ -458,12 +527,12 @@ export default function LevelPlay({
 
   const isFav = (en) => state.favorites.some((f) => f.en.toLowerCase() === en.toLowerCase());
 
-  // ==================== CELEBRATION SCREEN WITH CONFETTI ====================
+  // ==================== CELEBRATION SCREEN ====================
   if (cleared) {
     const streak = Math.max(1, calcCurrentStreak(state.checkInDates || []));
+    const dailyQuote = pickRandom(DAILY_QUOTES, streak + (state.beans || 0));
     return (
       <div className="celebrate-wrap">
-        {/* Full-card animated confetti shower */}
         <div className="confetti-layer" aria-hidden="true">
           {Array.from({ length: 18 }).map((_, i) => (
             <span
@@ -492,10 +561,45 @@ export default function LevelPlay({
             <span className="star-pop s3">⭐</span>
           </div>
 
-          <h2 className="celebrate-title">1 分钟轻松通关！</h2>
-          <p className="celebrate-sub">
-            {level.emoji} {level.title}
-          </p>
+          <h2 className="celebrate-title">又把 1 句神句焊进嘴里啦！</h2>
+
+          <div className="hero-trophy-box">
+            <div style={{ fontSize: 19, fontWeight: 800, color: 'var(--ink-main)' }}>
+              “{level.hero.en}”
+            </div>
+            <div style={{ fontSize: 13.5, color: 'var(--ink-sub)', marginTop: 3 }}>
+              {level.hero.zh}
+            </div>
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 9 }}>
+              <button
+                type="button"
+                className="btn-soft"
+                style={{ padding: '6px 12px', fontSize: 12.5 }}
+                onClick={() =>
+                  speakText(level.hero.en, { rate: state.speechRate, voiceName: state.voiceName })
+                }
+              >
+                <Volume2 size={14} /> 再听原声
+              </button>
+              <button
+                type="button"
+                className={`btn-soft ${isFav(level.hero.en) ? 'active' : ''}`}
+                style={{ padding: '6px 12px', fontSize: 12.5 }}
+                onClick={() => onToggleFavorite(level.hero)}
+              >
+                <Star size={14} fill={isFav(level.hero.en) ? 'currentColor' : 'none'} />
+                {isFav(level.hero.en) ? '已收藏' : '收藏金句'}
+              </button>
+            </div>
+          </div>
+
+          {/* Ebbinghaus Schedule Notice */}
+          <div className="srs-pill-notice">
+            <Brain size={15} /> 艾宾浩斯曲线已存档：明天布丁会花 10 秒帮你闪回这句，彻底防遗忘！
+          </div>
+
+          {/* Warm Daily Encouragement Note */}
+          <div className="daily-quote-box">💛 {dailyQuote}</div>
 
           <div className="reward-pills">
             <span className="reward-pill">☕ +{earnedBeans} 咖啡豆</span>
@@ -515,62 +619,18 @@ export default function LevelPlay({
                 className="btn-primary btn-big"
                 onClick={() => onSelectLevel(nextLevel.id)}
               >
-                ▶ 意犹未尽，再玩 1 分钟小剧场
+                ▶ 意犹未尽，再拿捏 1 句新神句
                 <ArrowRight size={17} />
               </button>
             )}
           </div>
         </div>
-
-        {collectedLines.length > 0 && (
-          <div className="card">
-            <div style={{ fontSize: 14.5, fontWeight: 700, marginBottom: 10 }}>
-              🎁 刚才学会的神句（点喇叭听真人原声）
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {collectedLines.map((line, i) => (
-                <div
-                  key={`${line.en}-${i}`}
-                  className="card-soft"
-                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}
-                >
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, fontSize: 15 }}>{line.en}</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--ink-sub)' }}>{line.zh}</div>
-                  </div>
-                  <div style={{ display: 'flex', gap: 5, flexShrink: 0 }}>
-                    <button
-                      type="button"
-                      className="btn-soft"
-                      style={{ padding: '7px 9px' }}
-                      onClick={() =>
-                        speakText(line.en, { rate: state.speechRate, voiceName: state.voiceName })
-                      }
-                      aria-label="播放原声"
-                    >
-                      <Volume2 size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      className={`btn-soft ${isFav(line.en) ? 'active' : ''}`}
-                      style={{ padding: '7px 9px' }}
-                      onClick={() => onToggleFavorite(line)}
-                      aria-label="收藏"
-                    >
-                      <Star size={15} fill={isFav(line.en) ? 'currentColor' : 'none'} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     );
   }
 
   if (!current) return null;
-  const progressPct = Math.round(((idx + (passed ? 1 : 0)) / challenges.length) * 100);
+  const progressPct = Math.round(((idx + (passed ? 1 : 0)) / queue.length) * 100);
 
   return (
     <div className="game-screen">
@@ -593,15 +653,26 @@ export default function LevelPlay({
         )}
       </div>
 
-      {/* Expressive Animated Puppy Mascot Companion */}
+      {/* Expressive Animated Puppy Mascot */}
       <MascotDog mood={mascotMood} speech={mascotSpeech} compact={true} />
 
       {/* Main Focused Challenge Card */}
-      <div className="game-card" key={current.id}>
+      <div className="game-card" key={`${current.id}-${idx}`}>
         <div className="game-badge-row">
-          <span className="game-badge">{current.badge}</span>
+          <span
+            className="game-badge"
+            style={
+              current.isComeback
+                ? { background: '#FDF2D7', color: '#8A5A17' }
+                : current.isSrsReview
+                  ? { background: '#E8F3EC', color: '#2F6B4C' }
+                  : undefined
+            }
+          >
+            {current.badge}
+          </span>
           <span className="game-step-num">
-            {idx + 1} / {challenges.length}
+            {idx + 1} / {queue.length}
           </span>
         </div>
 
@@ -655,7 +726,7 @@ export default function LevelPlay({
                   voiceName={state.voiceName}
                   onWordReplayed={(w) => onAddToReview(current.item, `反复听了 “${w}”`)}
                 />
-                <div className="tap-hint-mini">👆 不认识的词点一下，立刻播单读 + 音标和意思</div>
+                <div className="tap-hint-mini">👆 不认识的词点一下，立刻听单读 + 音标中文</div>
               </div>
             )}
 
@@ -680,58 +751,7 @@ export default function LevelPlay({
           </div>
         )}
 
-        {/* ==================== 2. LIGHTNING FILL-IN-THE-BLANK ==================== */}
-        {current.kind === 'fill_blank' && (
-          <div className="game-body">
-            <div className="blank-stage">
-              <div className="blank-sentence">
-                {current.maskedEn.split('_____').map((part, i, arr) => (
-                  <React.Fragment key={i}>
-                    <span>{part}</span>
-                    {i < arr.length - 1 && (
-                      <span className={`blank-slot ${filledWord ? 'filled' : ''}`}>
-                        {filledWord || ' ? '}
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-              <div style={{ fontSize: 14, color: 'var(--ink-sub)', marginTop: 8 }}>
-                {current.item.zh}
-              </div>
-              <button
-                type="button"
-                className="btn-soft"
-                style={{ marginTop: 10, padding: '6px 12px', fontSize: 12.5 }}
-                onClick={() =>
-                  speakText(current.item.en, { rate: 0.75, voiceName: state.voiceName })
-                }
-              >
-                <Volume2 size={14} /> 再听一遍原声找线索
-              </button>
-            </div>
-
-            <div className="blank-options-grid">
-              {current.options.map((w, wIdx) => {
-                const isRight = passed && w.toLowerCase() === current.answer.toLowerCase();
-                const isShaking = shakingKey === `blank-${wIdx}`;
-                return (
-                  <button
-                    key={w}
-                    type="button"
-                    className={`blank-word-btn ${isRight ? 'correct' : ''} ${isShaking ? 'shake' : ''}`}
-                    onClick={() => handlePickBlank(w, wIdx)}
-                    disabled={passed}
-                  >
-                    {w}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* ==================== 3. LEGO WORD-ORDER PUZZLE ==================== */}
+        {/* ==================== 2. LEGO WORD-ORDER PUZZLE ==================== */}
         {current.kind === 'lego_build' && (
           <div className="game-body">
             <div className="lego-target-box">
@@ -762,7 +782,7 @@ export default function LevelPlay({
                     onClick={() => handleRemovePlacedTile(tile.tileId)}
                   >
                     <span className="lego-tile-en">{tile.en}</span>
-                    {isNanny && <span className="lego-tile-zh">{tile.zh}</span>}
+                    {isNanny && tile.zh && <span className="lego-tile-zh">{tile.zh}</span>}
                   </button>
                 ))
               )}
@@ -781,7 +801,7 @@ export default function LevelPlay({
                     onClick={() => handleTapAvailableTile(tile)}
                   >
                     <span className="lego-tile-en">{tile.en}</span>
-                    {isNanny && <span className="lego-tile-zh">{tile.zh}</span>}
+                    {isNanny && tile.zh && <span className="lego-tile-zh">{tile.zh}</span>}
                   </button>
                 );
               })}
@@ -802,116 +822,174 @@ export default function LevelPlay({
           </div>
         )}
 
-        {/* ==================== 4. SKIT CHAT CHOICE ==================== */}
-        {current.kind === 'chat_choice' && (
+        {/* ==================== 3A. LIGHTNING FILL-BLANK ==================== */}
+        {current.kind === 'fill_blank' && (
           <div className="game-body">
-            <div className="bubble-row">
-              <div className="avatar-circle">{current.partner.avatar}</div>
-              <div className="bubble-box">
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: 8,
-                  }}
-                >
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-deep)' }}>
-                    {current.partner.name} · {current.partner.role}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn-soft"
-                    style={{ padding: '4px 9px', fontSize: 12 }}
-                    onClick={() =>
-                      speakText(current.partnerLine.en, {
-                        rate: state.speechRate,
-                        partnerName: current.partner.name,
-                      })
-                    }
-                  >
-                    <Volume2 size={13} /> 重听
-                  </button>
-                </div>
-                <WordChipLine
-                  en={current.partnerLine.en}
-                  wordNotes={current.partnerLine.wordNotes}
-                  showInlineZh={isNanny}
-                  voiceName={state.voiceName}
-                  size="md"
-                />
-                {isNanny && (
-                  <div style={{ fontSize: 13, color: 'var(--ink-sub)', marginTop: 6 }}>
-                    {current.partnerLine.zh}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {pickedReply ? (
-              <div className="bubble-row me" style={{ animation: 'fadeSlideIn 0.2s ease' }}>
-                <div className="avatar-circle">{state.profile?.avatar || '🐶'}</div>
-                <div className="bubble-box">
-                  <div style={{ fontSize: 16, fontWeight: 700 }}>{pickedReply.en}</div>
-                  <div style={{ fontSize: 13, color: 'var(--ink-sub)', marginTop: 3 }}>
-                    {pickedReply.zh}
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-soft"
-                    style={{ marginTop: 8, padding: '5px 10px', fontSize: 12 }}
-                    onClick={() =>
-                      speakText(pickedReply.en, { rate: state.speechRate, voiceName: state.voiceName })
-                    }
-                  >
-                    <Volume2 size={13} /> 再听一遍
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="choice-stack">
-                {current.options.map((opt) => (
-                  <div
-                    key={opt.en}
-                    className="tactile-choice reply-mode"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => handlePickReply(opt)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') handlePickReply(opt);
-                    }}
-                  >
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--ink-main)' }}>
-                        {opt.en}
-                      </div>
-                      <div style={{ fontSize: 12.5, color: 'var(--ink-sub)', marginTop: 2 }}>
-                        {opt.zh}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn-soft"
-                      style={{ padding: '7px 9px', flexShrink: 0 }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        speakText(opt.en, { rate: state.speechRate, voiceName: state.voiceName });
-                      }}
-                      aria-label="先试听"
-                    >
-                      <Volume2 size={15} />
-                    </button>
-                  </div>
+            <div className="blank-stage">
+              <div className="blank-sentence">
+                {current.maskedEn.split('_____').map((part, i, arr) => (
+                  <React.Fragment key={i}>
+                    <span>{part}</span>
+                    {i < arr.length - 1 && (
+                      <span className={`blank-slot ${filledWord ? 'filled' : ''}`}>
+                        {filledWord || ' ? '}
+                      </span>
+                    )}
+                  </React.Fragment>
                 ))}
               </div>
-            )}
+              <div style={{ fontSize: 14, color: 'var(--ink-sub)', marginTop: 8 }}>
+                {current.item.zh}
+              </div>
+              <button
+                type="button"
+                className="btn-soft"
+                style={{ marginTop: 10, padding: '6px 12px', fontSize: 12.5 }}
+                onClick={() =>
+                  speakText(current.item.en, { rate: 0.75, voiceName: state.voiceName })
+                }
+              >
+                <Volume2 size={14} /> 听一遍原声找线索
+              </button>
+            </div>
+
+            <div className="blank-options-grid">
+              {current.options.map((w, wIdx) => {
+                const isRight = passed && w.toLowerCase() === current.answer.toLowerCase();
+                const isShaking = shakingKey === `blank-${wIdx}`;
+                return (
+                  <button
+                    key={w}
+                    type="button"
+                    className={`blank-word-btn ${isRight ? 'correct' : ''} ${isShaking ? 'shake' : ''}`}
+                    onClick={() => handlePickBlank(w, wIdx)}
+                    disabled={passed}
+                  >
+                    {w}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
-        {/* ==================== 5. GENTLE DUBBING FINALE ==================== */}
+        {/* ==================== 3B. BLIND RECALL (LIULISHUO ACTIVE EXTRACTION & SRS FLASHBACK) ==================== */}
+        {current.kind === 'blind_recall' && (
+          <div className="game-body">
+            <div className="blind-card">
+              <div style={{ fontSize: 12.5, color: 'var(--ink-muted)', marginBottom: 6 }}>
+                看着中文，在脑子里先想 2 秒这句英文怎么说：
+              </div>
+              <div style={{ fontSize: 21, fontWeight: 800, color: 'var(--ink-main)' }}>
+                “{current.item.zh}”
+              </div>
+
+              {!blindFlipped ? (
+                <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
+                  <button
+                    type="button"
+                    className="btn-primary btn-big"
+                    onClick={handleFlipBlind}
+                  >
+                    <Eye size={17} /> 想好啦！掀开卡片核对原声
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ fontSize: 12.5 }}
+                    onClick={() =>
+                      speakText(current.item.en, { rate: 0.75, voiceName: state.voiceName })
+                    }
+                  >
+                    <Volume2 size={14} /> 先悄悄听一下声音提示
+                  </button>
+                </div>
+              ) : (
+                <div className="blind-revealed">
+                  <WordChipLine
+                    en={current.item.en}
+                    wordNotes={current.item.wordNotes}
+                    showInlineZh={false}
+                    voiceName={state.voiceName}
+                  />
+                  <div style={{ marginTop: 8 }}>
+                    <button
+                      type="button"
+                      className="btn-soft"
+                      style={{ padding: '5px 11px', fontSize: 12 }}
+                      onClick={() =>
+                        speakText(current.item.en, { rate: state.speechRate, voiceName: state.voiceName })
+                      }
+                    >
+                      <Volume2 size={13} /> 再听一遍原声
+                    </button>
+                  </div>
+
+                  {!passed && (
+                    <div className="recall-judge-row">
+                      <button
+                        type="button"
+                        className="btn-soft"
+                        style={{ flex: 1, padding: '12px 10px' }}
+                        onClick={() => handleBlindSelfCheck(false)}
+                      >
+                        💡 差一点，待会再练 1 次
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-sage"
+                        style={{ flex: 1, padding: '12px 10px' }}
+                        onClick={() => handleBlindSelfCheck(true)}
+                      >
+                        🎉 我想起来啦！
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 4. LIVE SKIT DUBBING FINALE ==================== */}
         {current.kind === 'gentle_speak' && (
           <div className="game-body">
+            {/* Partner setup bubble so user uses the mastered hero phrase in a REAL skit! */}
+            {current.partnerLine && current.partner && (
+              <div className="bubble-row">
+                <div className="avatar-circle">{current.partner.avatar}</div>
+                <div className="bubble-box" style={{ padding: '11px 14px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-deep)' }}>
+                      {current.partner.name} · {current.partner.role} 对你说：
+                    </span>
+                    <button
+                      type="button"
+                      className="btn-soft"
+                      style={{ padding: '3px 8px', fontSize: 11.5 }}
+                      onClick={() =>
+                        speakText(current.partnerLine.en, {
+                          rate: state.speechRate,
+                          partnerName: current.partner.name,
+                        })
+                      }
+                    >
+                      <Volume2 size={12} /> 重听
+                    </button>
+                  </div>
+                  <div style={{ fontSize: 15.5, fontWeight: 700 }}>{current.partnerLine.en}</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--ink-sub)', marginTop: 2 }}>
+                    {current.partnerLine.zh}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Your Hero Reply Card */}
             <div className="sentence-stage">
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--sage-deep)', marginBottom: 6 }}>
+                ✨ 用你刚练熟的这句神句回敬 TA：
+              </div>
               <WordChipLine
                 en={current.item.en}
                 wordNotes={current.item.wordNotes}
@@ -924,7 +1002,7 @@ export default function LevelPlay({
                 {current.item.zh}
               </div>
               {current.item.rhythm && (
-                <div className="rhythm-mini">🎵 演戏重音：{renderRhythm(current.item.rhythm)}</div>
+                <div className="rhythm-mini">🎵 重音节拍：{renderRhythm(current.item.rhythm)}</div>
               )}
               <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                 <button
@@ -996,7 +1074,9 @@ export default function LevelPlay({
                     </div>
                   ) : (
                     <div style={{ fontSize: 13, color: 'var(--ink-sub)' }}>
-                      {recordedUrl ? '配音录好啦！点下面听对比 ✨' : '点麦克风小声演一遍（纯本机不上传、不打分）'}
+                      {recordedUrl
+                        ? '配音录好啦！点下面听对比 ✨'
+                        : '点麦克风小声演一遍（纯本机不上传、不打分）'}
                     </div>
                   )}
                   {recordedUrl && (
@@ -1042,7 +1122,7 @@ export default function LevelPlay({
             {!passed && (
               <div style={{ textAlign: 'center' }}>
                 <button type="button" className="btn-ghost" onClick={handleSilentPass}>
-                  🤫 今天不想出声，心里默读直接打卡 →
+                  🤫 今天不想出声，心里默念发射打卡 →
                 </button>
               </div>
             )}
@@ -1057,12 +1137,12 @@ export default function LevelPlay({
             <div style={{ fontWeight: 800, fontSize: 15.5, color: 'var(--sage-deep)' }}>
               {bannerText}
             </div>
-            {(current.item || pickedReply) && (
+            {current.item && (
               <button
                 type="button"
                 className="btn-ghost"
                 style={{ fontSize: 12, padding: '4px 8px' }}
-                onClick={() => onAddToReview(current.item || pickedReply, '小剧场里顺手记下的神句')}
+                onClick={() => onAddToReview(current.item, '顺手收藏进小本本')}
               >
                 <BookmarkPlus size={14} /> 记进小本本
               </button>
@@ -1070,7 +1150,7 @@ export default function LevelPlay({
           </div>
           {bannerTip && <div className="win-drawer-tip">💡 {bannerTip}</div>}
           <button type="button" className="btn-sage btn-big" onClick={handleGoNext}>
-            {idx + 1 >= challenges.length ? '盖上今日咖啡印章 ☕✨' : '继续下一题'} <ArrowRight size={17} />
+            {idx + 1 >= queue.length ? '盖上今日咖啡印章 ☕✨' : '继续下一步'} <ArrowRight size={17} />
           </button>
         </div>
       )}

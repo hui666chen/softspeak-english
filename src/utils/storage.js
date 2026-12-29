@@ -135,6 +135,7 @@ export const DEFAULT_STATE = {
     seat: 'A',
   },
   reviewList: DEFAULT_SEED_REVIEW,
+  srsBank: {}, // Ebbinghaus forgetting-curve memory vault { [id]: { stage, nextReviewAt, ... } }
   favorites: [],
   aiConfig: {
     baseUrl: '',
@@ -163,6 +164,7 @@ export function loadState() {
       ...DEFAULT_STATE,
       ...parsed,
       levelStars: { ...(parsed.levelStars || {}) },
+      srsBank: { ...(parsed.srsBank || {}) },
       checkInDates: Array.isArray(parsed.checkInDates) ? parsed.checkInDates : [],
       profile: {
         ...DEFAULT_STATE.profile,
