@@ -2058,3 +2058,396 @@ button:focus:not(:focus-visible) {
   border-color: var(--ink-main);
   color: #fffdf9;
 }
+
+
+/* ================================================================
+   SoftSpeak v4.0 — Animated Puppy Mascot, 2-Seat Buddy Space,
+   Lightning Fill-Blank, Combo Flame & Confetti Celebration!
+   ================================================================ */
+
+/* ---------------- Animated Mascot Puppy ---------------- */
+.mascot-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mascot-avatar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease;
+}
+
+.mascot-avatar.mood-idle {
+  animation: mascotFloat 2.8s ease-in-out infinite;
+}
+
+.mascot-avatar.mood-listening {
+  animation: mascotTilt 1.2s ease-in-out infinite;
+}
+
+.mascot-avatar.mood-happy,
+.mascot-avatar.mood-party {
+  animation: mascotJump 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.mascot-avatar.mood-nudge {
+  animation: gentleShake 0.45s ease;
+}
+
+.mascot-eyes {
+  transform-origin: 60px 58px;
+  animation: mascotBlink 4.2s infinite;
+}
+
+.mascot-sparkles {
+  animation: bounceFloat 1.2s ease-in-out infinite;
+}
+
+.mascot-bubble {
+  flex: 1;
+  position: relative;
+  background: #fffdf9;
+  border: 1.5px solid #ead8c6;
+  border-radius: 18px 18px 18px 6px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-main);
+  line-height: 1.45;
+  box-shadow: 0 4px 14px rgba(96, 66, 44, 0.06);
+}
+
+.mascot-bubble.mood-happy {
+  background: var(--bg-sage);
+  border-color: #a8d2b7;
+  color: var(--sage-deep);
+}
+
+.mascot-bubble.mood-nudge {
+  background: var(--bg-butter);
+  border-color: #ebd08d;
+  color: #7d5214;
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes mascotTilt {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes mascotJump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-9px) scale(1.06); }
+}
+
+@keyframes mascotBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+
+/* ---------------- Combo Flame Pill ---------------- */
+.combo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f39c4b, #e0633a);
+  color: #fffdf9;
+  font-size: 12.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(224, 99, 58, 0.3);
+  animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------------- Lightning Fill-in-the-Blank ---------------- */
+.blank-stage {
+  background: #fcf6ee;
+  border: 1.5px solid #edd9c4;
+  border-radius: 20px;
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.blank-sentence {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--ink-main);
+  line-height: 1.5;
+}
+
+.blank-slot {
+  display: inline-block;
+  min-width: 72px;
+  margin: 0 4px;
+  padding: 2px 12px;
+  border-radius: 12px;
+  background: #fffdf9;
+  border: 2px dashed var(--accent);
+  color: var(--accent-deep);
+  transition: all 0.2s ease;
+}
+
+.blank-slot.filled {
+  background: var(--bg-sage);
+  border-style: solid;
+  border-color: var(--sage);
+  color: var(--sage-deep);
+  animation: popIn 0.28s ease;
+}
+
+.blank-options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.blank-word-btn {
+  padding: 14px 10px;
+  border-radius: 18px;
+  background: #fffdf9;
+  border: 1.5px solid #e5d5c3;
+  box-shadow: 0 5px 0 #e2cfbc;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--ink-main);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+}
+
+.blank-word-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #fffaf4;
+}
+
+.blank-word-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #e2cfbc;
+}
+
+.blank-word-btn.correct {
+  background: var(--bg-sage);
+  border-color: var(--sage);
+  color: var(--sage-deep);
+  box-shadow: 0 5px 0 #8ab89d;
+}
+
+/* ---------------- Confetti Shower ---------------- */
+.celebrate-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -16px;
+  width: 9px;
+  height: 15px;
+  border-radius: 3px;
+  opacity: 0.92;
+  animation: confettiDrop 2.2s ease-out forwards;
+}
+
+@keyframes confettiDrop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(420px) rotate(520deg);
+    opacity: 0;
+  }
+}
+
+/* ---------------- Exclusive 2-Person Buddy Space ---------------- */
+.buddy-section {
+  background: linear-gradient(145deg, #fffdf9 0%, #f9f2e8 100%);
+  border: 1.5px solid #eadbc9;
+  border-radius: 24px;
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.buddy-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.buddy-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink-sub);
+}
+
+.buddy-seats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.seat-card {
+  text-align: left;
+  background: #fffdf9;
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: transform 0.14s ease, border-color 0.16s ease;
+}
+
+.seat-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.seat-card.checked {
+  background: linear-gradient(145deg, #f2faf4 0%, #fffdf9 100%);
+  border-color: #b7d9c2;
+}
+
+.seat-card.empty-seat {
+  border-style: dashed;
+  border-color: #dfb495;
+  background: #fffaf4;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px 10px;
+}
+
+.empty-seat-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--bg-apricot);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.seat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.seat-avatar {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.seat-status {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.seat-status.done {
+  background: var(--bg-sage);
+  color: var(--sage-deep);
+}
+
+.seat-status.wait {
+  background: var(--bg-butter);
+  color: #8a5a17;
+}
+
+.seat-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-main);
+}
+
+.seat-metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-sub);
+}
+
+.seat-metrics span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.seat-sub {
+  font-size: 11px;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+/* ---------------- Modal Sheet ---------------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(59, 45, 36, 0.36);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+@media (min-width: 600px) {
+  .modal-backdrop {
+    align-items: center;
+  }
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 460px;
+  background: #fffdf9;
+  border-radius: 26px;
+  padding: 18px;
+  box-shadow: var(--shadow-float);
+  animation: fadeSlideIn 0.2s ease;
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.spin {
+  animation: spinAnim 0.9s linear infinite;
+}
+
+@keyframes spinAnim {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

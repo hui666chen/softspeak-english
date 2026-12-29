@@ -1,73 +1,63 @@
-// Splits the 15 curriculum topics into 30 bite-sized 1-minute micro-levels (3 steps each!)
-// Perfect for a 30-day "1 minute a day" daily check-in habit!
+// Splits the 10 hilarious, practical mini-skits into 20 bite-sized 1-minute check-in cards (3 fun steps each!)
+// Variety of 5 Duolingo-style game modes:
+//   - listen_pick  (🎧 盲听猜梗)
+//   - fill_blank   (⚡ 闪电填空)
+//   - lego_build   (🧱 彩色积木拼句)
+//   - chat_choice  (🎭 小剧场过招)
+//   - gentle_speak (🎙️ 轻声配音秀)
 
 import { SCENARIOS } from '../data/curriculum';
 
 export const CHAPTERS = [
   {
-    id: 'short',
+    id: 'vibe',
     num: 1,
-    title: '第一章 · 2~4 词开口破冰',
-    subtitle: '超短初中词，每天 1 分钟轻松建立自信',
-    emoji: '✨',
+    title: '美剧高频嘴替',
+    subtitle: '2~4 个简单词演活美剧主角，开口超带感',
+    emoji: '🎭',
     color: '#FDF2D7',
     accent: '#9A6314',
   },
   {
-    id: 'daily',
+    id: 'mood',
     num: 2,
-    title: '第二章 · 轻松日常闲聊',
-    subtitle: '4~6 词简单句，聊累了、吃啥、过周末',
-    emoji: '☕',
+    title: '摸鱼、吃货与吃瓜',
+    subtitle: '打工人自救、减肥破功、闺蜜吃瓜，句句有梗',
+    emoji: '🦥',
     color: '#FBE9DC',
     accent: '#C7693F',
   },
   {
-    id: 'life',
+    id: 'street',
     num: 3,
-    title: '第三章 · 点餐逛街 & 住酒店',
-    subtitle: '简单短句搞定点咖啡、买东西、问 Wi-Fi',
-    emoji: '🥐',
+    title: '逛街剁手 & 旅游救急',
+    subtitle: '社恐逛街、手机没电、找厕所去冰，真能救命',
+    emoji: '🛍️',
     color: '#E8F3EC',
     accent: '#3B7254',
   },
   {
-    id: 'work',
-    num: 4,
-    title: '第四章 · 简单社交与沟通',
-    subtitle: '打招呼、请说慢点、几句话同步进度',
-    emoji: '📚',
-    color: '#F0ECF9',
-    accent: '#5B498B',
-  },
-  {
     id: 'trade',
-    num: 5,
-    title: '第五章 · 外贸生意轻松入门',
-    subtitle: '全用初中简单词，递样品、聊价、接客户',
+    num: 4,
+    title: '外贸名场面小剧场',
+    subtitle: '展会留客、老外砍价反杀、带老外吃中国火锅！',
     emoji: '🌍',
     color: '#E6F1FA',
     accent: '#2D6086',
   },
 ];
 
-// Friendly short titles for each half so every 1-minute mini-level feels clear and distinct
 const MINI_TITLES = {
-  'short-react': { a: '万能接话（上）· 3 句超短回应', b: '万能接话（下）· 收到 & 别客气' },
-  'short-mood': { a: '说心情（上）· 累了 & 歇会儿', b: '说心情（下）· 够了 & 感觉超棒' },
-  'short-rescue': { a: '救场句（上）· 等一下 & 查一下', b: '救场句（下）· 再说一遍 & 慢点说' },
-  'daily-unwind': { a: '忙完喘口气（上）· 聊累了', b: '忙完喘口气（下）· 歇会儿晚安' },
-  'daily-food': { a: '晚饭吃什么（上）· 吃面或外卖', b: '晚饭吃什么（下）· 不吃辣 & AA' },
-  'daily-weekend': { a: '周末怎么过（上）· 睡懒觉宅家', b: '周末怎么过（下）· 分享好剧' },
-  'life-cafe': { a: '咖啡馆点单（上）· 冰拿铁少冰', b: '咖啡馆点单（下）· 带走 & 刷卡' },
-  'life-shopping': { a: '逛街买东西（上）· 随便看看', b: '逛街买东西（下）· 买单 & 要袋子' },
-  'life-travel': { a: '住酒店问路（上）· 订房问 Wi-Fi', b: '住酒店问路（下）· 退房 & 找商店' },
-  'work-greet': { a: '新朋友破冰（上）· 轻松打招呼', b: '新朋友破冰（下）· 开始 & 共享屏幕' },
-  'work-ask': { a: '礼貌请教（上）· 请说慢一点', b: '礼貌请教（下）· 记笔记 & 道谢' },
-  'work-update': { a: '同步进度（上）· 修好跑得顺', b: '同步进度（下）· 明天发你' },
-  'trade-expo': { a: '展会破冰（上）· 迎客 & 递样品', b: '展会破冰（下）· 问数量加好友' },
-  'trade-quote': { a: '聊价寄样（上）· 简单接砍价', b: '聊价寄样（下）· 三天发货跟单' },
-  'trade-dinner': { a: '接待客户（上）· 接人 & 逛厂', b: '接待客户（下）· 问忌口 & 送机' },
+  'vibe-drama': { a: '美剧嘴替（上）· 甩锅与打气', b: '美剧嘴替（下）· 包在我身上' },
+  'vibe-chat': { a: '绝绝子接话（上）· 小事一桩', b: '绝绝子接话（下）· 英明决定' },
+  'mood-lazy': { a: '摸鱼自救（上）· 咖啡救我一命', b: '摸鱼自救（下）· 到周五了吗？' },
+  'mood-foodie': { a: '吃货破功（上）· 减肥明天再说', b: '吃货破功（下）· 再吃最后一口' },
+  'mood-gossip': { a: '闺蜜吃瓜（上）· 快全告诉我！', b: '闺蜜吃瓜（下）· 不是吧真的吗' },
+  'street-shop': { a: '社恐逛街（上）· 我就随便看看', b: '社恐逛街（下）· 快拿走我的钱' },
+  'street-sos': { a: '旅游救急（上）· 我手机没电了！', b: '旅游救急（下）· 千万别加冰！' },
+  'trade-booth': { a: '展会社牛（上）· 等等快看这个！', b: '展会社牛（下）· 现货 & 加好友' },
+  'trade-bargain': { a: '砍价拉锯（上）· 哥你要我命啦', b: '砍价拉锯（下）· 握手成交！' },
+  'trade-hotpot': { a: '带老外吃火锅（上）· 小心超级烫', b: '带老外吃火锅（下）· 干杯 & 送机' },
 };
 
 function deterministicShuffle(arr, seedStr) {
@@ -88,27 +78,24 @@ function deterministicShuffle(arr, seedStr) {
 }
 
 const DISTRACTOR_ZH = [
-  '今天天气真不错，适合出门晒太阳。',
-  '不好意思，请问洗手间在哪个方向？',
-  '麻烦给我来一杯去冰的拿铁。',
-  '我最近在看一部特别好笑的轻喜剧。',
-  '这个周末我打算在家好好睡个懒觉。',
-  '没关系，慢慢来一点都不着急。',
-  '请问这里的 Wi-Fi 密码是多少呀？',
-  '我今天太累了，只想早点躺下休息。',
-  '这件衣服挺合身的，我就买它啦。',
-  '我明天早上把整理好的结果发给你。',
-  '听起来是个很棒的主意，我没意见！',
-  '抱歉我没听清，能稍微说慢一点吗？',
-  '谢谢你讲得这么清楚，这下完全懂了。',
-  '今晚点外卖吧，我有点懒得出门。',
-  '我们有现货样品，三天之内就能给您寄出。',
-  '如果是试单，我们可以先从小批量开始合作。',
-  '很高兴见到您，祝您回程一路平安！',
+  '我手机彻底没电关机了！',
+  '减肥明天再开始！',
+  '这可不怪我！',
+  '咖啡真是救了我一命！',
+  '快拿走我的钱，我要买！',
+  '不是吧，真的假的？',
+  '哈哈，您这砍价要我命啦！',
+  '小心哦，超级烫！',
+  '干杯！祝咱们生意红火！',
+  '我就随便逛逛，谢谢！',
+  '成交！握手一言为定！',
+  '现在到周五了吗？',
+  '送您一个免费小礼物！',
+  '祝您平安飞回家！',
 ];
 
 function buildDistractors(correctZh, seedStr) {
-  const pool = DISTRACTOR_ZH.filter((d) => d !== correctZh && !correctZh.includes(d.slice(0, 4)));
+  const pool = DISTRACTOR_ZH.filter((d) => d !== correctZh && !correctZh.includes(d.slice(0, 3)));
   const shuffled = deterministicShuffle(pool, seedStr);
   return deterministicShuffle(
     [
@@ -120,7 +107,22 @@ function buildDistractors(correctZh, seedStr) {
   );
 }
 
-// Expand 15 scenarios into 30 bite-sized 1-minute micro-levels!
+function makeFillBlankChallenge(id, item, prompt, seedStr) {
+  if (!item || !item.blankWord || !item.blankChoices) return null;
+  const escaped = item.blankWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const masked = item.en.replace(new RegExp(`\\b${escaped}\\b`, 'i'), '_____');
+  return {
+    id,
+    kind: 'fill_blank',
+    badge: '⚡ 闪电填空',
+    prompt: prompt || '点下面最对味的单词，把这句神句补完整！',
+    item,
+    maskedEn: masked,
+    answer: item.blankWord,
+    options: deterministicShuffle(item.blankChoices, seedStr),
+  };
+}
+
 export const ORDERED_LEVELS = CHAPTERS.flatMap((ch) =>
   SCENARIOS.filter((s) => s.category === ch.id).flatMap((sc) => {
     const names = MINI_TITLES[sc.id] || {
@@ -134,7 +136,7 @@ export const ORDERED_LEVELS = CHAPTERS.flatMap((ch) =>
         baseScenarioId: sc.id,
         part: 'a',
         title: names.a,
-        duration: '约 1 分钟 · 3 步',
+        duration: '1 分钟',
       },
       {
         ...sc,
@@ -142,7 +144,7 @@ export const ORDERED_LEVELS = CHAPTERS.flatMap((ch) =>
         baseScenarioId: sc.id,
         part: 'b',
         title: names.b,
-        duration: '约 1 分钟 · 3 步',
+        duration: '1 分钟',
       },
     ];
   })
@@ -157,45 +159,44 @@ export function getLevelById(id) {
 
 export function getNextLevel(currentId) {
   const idx = ORDERED_LEVELS.findIndex((l) => l.id === currentId);
-  if (idx === -1 || idx + 1 >= ORDERED_LEVELS.length) return null;
+  if (idx === -1 || idx + 1 >= ORDERED_LEVELS.length) return ORDERED_LEVELS[0];
   return ORDERED_LEVELS[idx + 1];
 }
 
-/**
- * Generates EXACTLY 3 ultra-light, zero-stress steps (~60 seconds!) for each mini-level.
- */
 export function buildLevelChallenges(level) {
   if (!level) return [];
 
-  // Type A: Golden Phrases split into 2 mini-levels (3 steps each!)
+  // Type A: Expressive Phrases -> Listen -> Fill Blank / Lego -> Gentle Dubbing
   if (level.type === 'phrases') {
     const p = level.phrases || [];
     if (level.part === 'a') {
+      const step2 =
+        makeFillBlankChallenge(`${level.id}-2`, p[1], p[1]?.context, `${level.id}-fb`) || {
+          id: `${level.id}-2`,
+          kind: 'lego_build',
+          badge: '🧱 积木拼句',
+          prompt: p[1]?.context || '点积木拼出来！',
+          item: p[1],
+          tiles: deterministicShuffle(
+            (p[1]?.blocks || []).map((b, i) => ({ ...b, tileId: `ta-${i}` })),
+            `${level.id}-1`
+          ),
+        };
       return [
         p[0] && {
           id: `${level.id}-1`,
           kind: 'listen_pick',
-          badge: '🎧 第 1 步 · 听音秒懂',
-          prompt: p[0].context || '听一遍真人原声，选出它的意思',
+          badge: '🎧 盲听猜梗',
+          prompt: p[0].context || '先听真人原声，猜猜老外在说什么！',
           item: p[0],
           choices: buildDistractors(p[0].zh, `${level.id}-0`),
         },
-        p[1] && {
-          id: `${level.id}-2`,
-          kind: 'lego_build',
-          badge: '🧱 第 2 步 · 积木拼句',
-          prompt: p[1].context || '点彩色积木，把这句拼出来！',
-          item: p[1],
-          tiles: deterministicShuffle(
-            p[1].blocks.map((b, i) => ({ ...b, tileId: `ta-${i}` })),
-            `${level.id}-1`
-          ),
-        },
+        step2,
         p[2] && {
           id: `${level.id}-3`,
           kind: 'gentle_speak',
-          badge: '🎙️ 第 3 步 · 轻声打卡',
-          prompt: p[2].context || '最后一句！轻轻跟读或默读就能打卡通关',
+          badge: '🎙️ 轻声配音秀',
+          prompt: p[2].context || '轮到你配音啦！轻轻跟读（或点下面默读打卡）',
           item: p[2],
         },
       ].filter(Boolean);
@@ -206,65 +207,72 @@ export function buildLevelChallenges(level) {
       p[3] && {
         id: `${level.id}-1`,
         kind: 'listen_pick',
-        badge: '🎧 第 1 步 · 听音秒懂',
-        prompt: p[3].context || '听一遍真人原声，选出它的意思',
+        badge: '🎧 盲听猜梗',
+        prompt: p[3].context || '听原声，选出最贴切的意思！',
         item: p[3],
         choices: buildDistractors(p[3].zh, `${level.id}-3`),
       },
       p[4] && {
         id: `${level.id}-2`,
         kind: 'lego_build',
-        badge: '🧱 第 2 步 · 积木拼句',
-        prompt: p[4].context || '点彩色积木，把这句拼出来！',
+        badge: '🧱 积木拼句',
+        prompt: p[4].context || '把彩色积木按顺序拼好！',
         item: p[4],
         tiles: deterministicShuffle(
           p[4].blocks.map((b, i) => ({ ...b, tileId: `tb-${i}` })),
           `${level.id}-4`
         ),
       },
-      p[4] && {
+      p[3] && {
         id: `${level.id}-3`,
         kind: 'gentle_speak',
-        badge: '🎙️ 第 3 步 · 轻声打卡',
-        prompt: '趁热打铁，把刚才拼好的金句轻声读一遍（或默读通关）！',
-        item: p[4],
+        badge: '🎙️ 轻声配音秀',
+        prompt: '最后一句配音打卡，拿下今日咖啡印章！',
+        item: p[3],
       },
     ].filter(Boolean);
   }
 
-  // Type B: Multi-turn dialogue split into Part A (Turns 0-1, zero-mic fun!) & Part B (Turns 2-3, gentle finale!)
+  // Type B: Funny Mini-Skits split into Part A (3 fun steps!) & Part B (3 fun steps!)
   const t = level.turns || [];
 
   if (level.part === 'a') {
     const turn0 = t[0];
     const turn1 = t[1];
-    const legoItem =
-      turn0 && (turn0.options.find((o) => o.blocks && o.blocks.length >= 3) || turn0.options[0]);
+    const blankCand = turn0?.options.find((o) => o.blankWord) || turn0?.options[0];
+    const step2 =
+      makeFillBlankChallenge(
+        `${level.id}-2`,
+        blankCand,
+        `填进那个最灵魂的单词，完成「${blankCand?.zh}」`,
+        `${level.id}-fb0`
+      ) || {
+        id: `${level.id}-2`,
+        kind: 'lego_build',
+        badge: '🧱 积木拼句',
+        prompt: '按顺序点积木拼出来！',
+        item: blankCand,
+        tiles: deterministicShuffle(
+          (blankCand?.blocks || []).map((b, i) => ({ ...b, tileId: `t0-${i}` })),
+          `${level.id}-lego`
+        ),
+      };
+
     return [
       turn0 && turn0.options[0] && {
         id: `${level.id}-1`,
         kind: 'listen_pick',
-        badge: '🎧 第 1 步 · 听音秒懂',
-        prompt: '轻松热身：听一遍真人原声，选出意思',
+        badge: '🎧 盲听猜梗',
+        prompt: '先听一句超有梗的真人原声，猜猜什么意思！',
         item: turn0.options[0],
         choices: buildDistractors(turn0.options[0].zh, `${level.id}-t0`),
       },
-      legoItem && {
-        id: `${level.id}-2`,
-        kind: 'lego_build',
-        badge: '🧱 第 2 步 · 积木拼句',
-        prompt: '像搭积木一样，按顺序点词块拼出英文！',
-        item: legoItem,
-        tiles: deterministicShuffle(
-          legoItem.blocks.map((b, i) => ({ ...b, tileId: `t0-${i}` })),
-          `${level.id}-lego`
-        ),
-      },
+      step2,
       turn1 && {
         id: `${level.id}-3`,
         kind: 'chat_choice',
-        badge: '💬 第 3 步 · 实战接话通关',
-        prompt: `${level.partner.name} 对你说话啦，挑一句回 TA 就通关打卡！`,
+        badge: '🎭 小剧场过招',
+        prompt: `${level.partner.name} 说话啦，选一句最绝的接住 TA 就打卡！`,
         partner: level.partner,
         partnerLine: turn1.partnerLine,
         options: turn1.options,
@@ -272,30 +280,30 @@ export function buildLevelChallenges(level) {
     ].filter(Boolean);
   }
 
-  // Part B: Turns 2 & 3 -> Lego + NPC Chat + 1-sentence Gentle Speak Finale
+  // Part B: Lego Puzzle + Skit Reply + Dubbing Finale!
   const turn2 = t[2];
   const turn3 = t[3];
-  const legoItem2 =
-    turn2 && (turn2.options.find((o) => o.blocks && o.blocks.length >= 3) || turn2.options[0]);
+  const legoItem =
+    turn2 && (turn2.options.find((o) => o.blocks && o.blocks.length >= 2) || turn2.options[0]);
   const speakItem = (turn3 && turn3.options[0]) || (turn2 && turn2.options[0]);
 
   return [
-    legoItem2 && {
+    legoItem && {
       id: `${level.id}-1`,
       kind: 'lego_build',
-      badge: '🧱 第 1 步 · 积木拼句',
-      prompt: '先拼一句超实用的核心表达！',
-      item: legoItem2,
+      badge: '🧱 积木拼句',
+      prompt: '咔哒咔哒！按顺序点积木拼出这句神句',
+      item: legoItem,
       tiles: deterministicShuffle(
-        legoItem2.blocks.map((b, i) => ({ ...b, tileId: `t2-${i}` })),
+        legoItem.blocks.map((b, i) => ({ ...b, tileId: `t2-${i}` })),
         `${level.id}-lego2`
       ),
     },
     turn3 && {
       id: `${level.id}-2`,
       kind: 'chat_choice',
-      badge: '💬 第 2 步 · 情景接话',
-      prompt: `接住 ${level.partner.name} 这句话，马上就到最后一步啦！`,
+      badge: '🎭 小剧场收尾',
+      prompt: `再接住 ${level.partner.name} 这句，马上配音打卡！`,
       partner: level.partner,
       partnerLine: turn3.partnerLine,
       options: turn3.options,
@@ -303,8 +311,8 @@ export function buildLevelChallenges(level) {
     speakItem && {
       id: `${level.id}-3`,
       kind: 'gentle_speak',
-      badge: '🎙️ 第 3 步 · 轻声打卡',
-      prompt: '最后一步！轻轻读一遍（不想出声点下方直接默读打卡）',
+      badge: '🎙️ 轻声配音秀',
+      prompt: '演一下这句名台词！（不想出声点下面默读直接盖章）',
       item: speakItem,
     },
   ].filter(Boolean);

@@ -18,6 +18,11 @@ import {
   toggleFavoriteItem,
   getLocalDateStr,
 } from './utils/storage';
+import {
+  readBuddyFromUrlHash,
+  buildMySnapshot,
+  syncWithPrivateGist,
+} from './utils/buddySync';
 import { stopSpeaking } from './utils/speech';
 import { playGentleSuccess, playSoftTap } from './utils/chime';
 import LevelMap from './components/LevelMap';
@@ -28,7 +33,7 @@ import SettingsView from './components/SettingsView';
 
 export default function App() {
   const [state, setState] = useState(() => loadState());
-  const [activeTab, setActiveTab] = useState('map'); // 'map' | 'notebook' | 'chat' | 'settings'
+  const [activeTab, setActiveTab] = useState('map');
   const [playingLevelId, setPlayingLevelId] = useState(null);
   const [toast, setToast] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
@@ -40,6 +45,33 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [activeTab, playingLevelId]);
+
+  // Auto-import buddy status if user opened a WeChat share link (#buddy=...)
+  useEffect(() => {
+    const incoming = readBuddyFromUrlHash();
+    if (incoming) {
+      setState((prev) => ({ ...prev, buddy: incoming }));
+      setToast(`👯 已同步「${incoming.name}」的今日打卡和学习时长！`);
+      window.setTimeout(() => setToast(''), 3200);
+    }
+  }, []);
+
+  // Optional automatic real-time cloud sync on app launch if configured
+  useEffect(() => {
+    if (state.cloudSync?.gistId && state.cloudSync?.token) {
+      syncWithPrivateGist({
+        gistId: state.cloudSync.gistId,
+        token: state.cloudSync.token,
+        seat: state.cloudSync.seat,
+        mySnapshot: buildMySnapshot(state),
+      }).then((res) => {
+        if (res.ok && res.buddy) {
+          setState((prev) => ({ ...prev, buddy: res.buddy }));
+        }
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const handler = (e) => {
@@ -53,7 +85,7 @@ export default function App() {
   const showToast = (msg) => {
     setToast(msg);
     window.clearTimeout(window.__softspeakToastTimer);
-    window.__softspeakToastTimer = window.setTimeout(() => setToast(''), 2500);
+    window.__softspeakToastTimer = window.setTimeout(() => setToast(''), 2800);
   };
 
   const updateSetting = (key, value) => {
@@ -71,22 +103,39 @@ export default function App() {
     }));
   };
 
-  const handleLevelCleared = (levelId, stars, bonusBeans = 20) => {
+  const handleLevelCleared = (levelId, stars, bonusBeans = 20, elapsedSeconds = 45) => {
     const today = getLocalDateStr();
     setState((prev) => {
       const dates = Array.isArray(prev.checkInDates) ? prev.checkInDates : [];
       const nextDates = dates.includes(today) ? dates : [...dates, today];
-      return {
+      const nextState = {
         ...prev,
         beans: (prev.beans || 0) + bonusBeans,
         todayDate: today,
         todayLevelsCleared: (prev.todayLevelsCleared || 0) + 1,
+        todayStudySeconds: (prev.todayDate === today ? prev.todayStudySeconds || 0 : 0) + elapsedSeconds,
+        totalStudySeconds: (prev.totalStudySeconds || 0) + elapsedSeconds,
         checkInDates: nextDates,
         levelStars: {
           ...prev.levelStars,
           [levelId]: Math.max(prev.levelStars?.[levelId] || 0, stars),
         },
       };
+
+      // Push immediately to private 2-seat cloud Gist if enabled!
+      if (nextState.cloudSync?.gistId && nextState.cloudSync?.token) {
+        syncWithPrivateGist({
+          gistId: nextState.cloudSync.gistId,
+          token: nextState.cloudSync.token,
+          seat: nextState.cloudSync.seat,
+          mySnapshot: buildMySnapshot(nextState),
+        }).then((res) => {
+          if (res.ok && res.buddy) {
+            setState((curr) => ({ ...curr, buddy: res.buddy }));
+          }
+        });
+      }
+      return nextState;
     });
   };
 
@@ -115,7 +164,7 @@ export default function App() {
       reviewList: addOrUpdateReviewItem(
         prev.reviewList,
         item,
-        `对单词 “${word}” 多听了几遍，顺手帮你记下啦`
+        `对单词 “${word}” 多听了几遍，布丁帮你记下啦 🐾`
       ),
     }));
     showToast(`📌 已帮记下 “${word}” 进小本本`);
@@ -145,7 +194,7 @@ export default function App() {
     installPrompt.prompt();
     const res = await installPrompt.userChoice;
     if (res && res.outcome === 'accepted') {
-      showToast('🎉 已安装到桌面，随时点开闯一关！');
+      showToast('🎉 已安装到桌面，随时点开打卡！');
       setInstallPrompt(null);
     }
   };
@@ -162,7 +211,6 @@ export default function App() {
 
   return (
     <div className={`app-shell ${playingLevel ? 'in-game' : ''}`}>
-      {/* Hide global top header while inside a focused game level! */}
       {!playingLevel && (
         <header className="top-header">
           <div
@@ -174,10 +222,10 @@ export default function App() {
               setActiveTab('map');
             }}
           >
-            <div className="brand-icon">☕</div>
+            <div className="brand-icon">🐶</div>
             <div>
               <div className="brand-title">暖语手账</div>
-              <div className="brand-sub">每天 1 分钟 · 真人原声打卡</div>
+              <div className="brand-sub">每天 1 分钟 · 两人专属口语打卡</div>
             </div>
           </div>
 
@@ -186,7 +234,6 @@ export default function App() {
               type="button"
               className={`pill-toggle ${state.speechRate === 0.75 ? 'active' : ''}`}
               onClick={() => updateSetting('speechRate', state.speechRate === 0.75 ? 1.0 : 0.75)}
-              title="切换语速"
             >
               {state.speechRate === 0.75 ? (
                 <>
@@ -205,7 +252,6 @@ export default function App() {
               onClick={() =>
                 updateSetting('assistLevel', state.assistLevel === 'nanny' ? 'minimal' : 'nanny')
               }
-              title="切换中文保姆提示"
             >
               {state.assistLevel === 'nanny' ? (
                 <>
@@ -240,6 +286,7 @@ export default function App() {
             onChallengePassed={handleChallengePassed}
             onToggleFavorite={handleToggleFavorite}
             onAddToReview={handleAddToReview}
+            onToast={showToast}
           />
         ) : (
           <>
@@ -252,6 +299,10 @@ export default function App() {
                   setPlayingLevelId(id);
                 }}
                 onOpenNotebook={() => setActiveTab('notebook')}
+                onUpdateProfile={(profile) => setState((prev) => ({ ...prev, profile }))}
+                onUpdateBuddy={(buddy) => setState((prev) => ({ ...prev, buddy }))}
+                onUpdateCloudSync={(cloudSync) => setState((prev) => ({ ...prev, cloudSync }))}
+                onToast={showToast}
               />
             )}
 
@@ -284,7 +335,7 @@ export default function App() {
                 onUpdateSetting={updateSetting}
                 onResetProgress={() => {
                   setState({ ...DEFAULT_STATE });
-                  showToast('已恢复初始闯关进度～');
+                  showToast('已恢复初始状态～');
                 }}
               />
             )}
@@ -292,7 +343,6 @@ export default function App() {
         )}
       </main>
 
-      {/* Bottom Tab Bar (hidden during focused level gameplay so screen stays 100% clean!) */}
       {!playingLevel && (
         <nav className="bottom-nav" aria-label="主导航">
           <button

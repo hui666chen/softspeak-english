@@ -54,7 +54,7 @@ def collect_items():
     # Detect partner names by splitting on scenario blocks
     # Also extract every `en: '...'` in curriculum.js & storage.js for DEFAULT_VOICE
     # and specifically tag partnerLine with partner voice
-    scenarios_raw = re.split(r"(?=\{\s*id:\s*'(?:daily|life|short|work|trade)-)", curr_txt)
+    scenarios_raw = re.split(r"(?=\{\s*id:\s*'(?:vibe|mood|street|trade|daily|life|short|work)-)", curr_txt)
     for chunk in scenarios_raw[1:]:
         pm = re.search(r"partner:\s*\{\s*name:\s*'([^']+)'", chunk)
         p_voice = PARTNER_VOICES.get(pm.group(1), DEFAULT_VOICE) if pm else DEFAULT_VOICE

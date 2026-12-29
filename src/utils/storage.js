@@ -1,7 +1,8 @@
-// LocalStorage persistence for SoftSpeak v2.2 (30 one-minute levels + Daily Check-in Calendar)
+// LocalStorage persistence for SoftSpeak v4.0
+// Includes daily check-in stamps, exact study-time timer, and exclusive 2-seat Buddy Space
 
-const STORAGE_KEY = 'softspeak_state_v3';
-const LEGACY_KEYS = ['softspeak_state_v2', 'softspeak_state_v1'];
+const STORAGE_KEY = 'softspeak_state_v4';
+const LEGACY_KEYS = ['softspeak_state_v3', 'softspeak_state_v2', 'softspeak_state_v1'];
 
 export function getLocalDateStr(date = new Date()) {
   const y = date.getFullYear();
@@ -15,7 +16,6 @@ export function calcCurrentStreak(checkInDates = []) {
   const set = new Set(checkInDates);
   const cursor = new Date();
   const todayStr = getLocalDateStr(cursor);
-  // If user hasn't checked in today yet, still count streak up through yesterday!
   if (!set.has(todayStr)) {
     cursor.setDate(cursor.getDate() - 1);
     if (!set.has(getLocalDateStr(cursor))) return 0;
@@ -32,7 +32,6 @@ export function getThisWeekDays(checkInDates = []) {
   const set = new Set(checkInDates);
   const today = new Date();
   const todayStr = getLocalDateStr(today);
-  // Monday = 0 ... Sunday = 6
   const dayOfWeek = (today.getDay() + 6) % 7;
   const labels = ['一', '二', '三', '四', '五', '六', '日'];
   return labels.map((label, i) => {
@@ -56,7 +55,7 @@ export function getCurrentMonthGrid(checkInDates = []) {
   const month = now.getMonth();
   const todayStr = getLocalDateStr(now);
   const firstDay = new Date(year, month, 1);
-  const startOffset = (firstDay.getDay() + 6) % 7; // Mon-based
+  const startOffset = (firstDay.getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
   const cells = [];
@@ -79,31 +78,32 @@ export function getCurrentMonthGrid(checkInDates = []) {
 
 export const DEFAULT_SEED_REVIEW = [
   {
-    id: 'seed-what-to-do',
-    en: "I don't know what to do.",
-    zh: '我不知道该做什么。',
-    rhythm: "I don't **KNOW** what to **DO**.",
-    orderTip: "记这 6 个简单词：「I don't know」+「what to do」，不用倒装超顺口！",
+    id: 'seed-not-my-fault',
+    en: 'Not my fault!',
+    zh: '这可不怪我！',
+    rhythm: '**NOT** my **FAULT**!',
+    orderTip: '美剧最解气的 3 词甩锅神句，fault = 过错！',
     blocks: [
-      { en: "I don't know", zh: '我不知道', role: 'action' },
-      { en: 'what to do.', zh: '做什么。', role: 'what' },
+      { en: 'Not', zh: '不是', role: 'extra' },
+      { en: 'my fault!', zh: '我的错！', role: 'what' },
     ],
-    reason: '来自你刚才的聊天 ✨',
+    reason: '布丁小狗送你的入门小抄 🐾',
     addedAt: Date.now() - 3600 * 1000,
     practiceCount: 0,
     mastered: false,
   },
   {
-    id: 'seed-light-not-working',
-    en: "The light isn't working.",
-    zh: '灯坏了不亮了。',
-    rhythm: "The **LIGHT** isn't **WORK**-ing.",
-    orderTip: "东西坏了不用背复杂词，直接说「isn't working」最地道！",
+    id: 'seed-diet-tomorrow',
+    en: 'Diet starts tomorrow!',
+    zh: '减肥明天再开始！',
+    rhythm: '**DI**-et **STARTS** to-**MOR**-row!',
+    orderTip: '全世界吃货统一暗号，3 个简单词直接脱口而出！',
     blocks: [
-      { en: 'The light', zh: '这盏灯', role: 'who' },
-      { en: "isn't working.", zh: '不亮了/坏了。', role: 'action' },
+      { en: 'Diet', zh: '减肥', role: 'who' },
+      { en: 'starts', zh: '开始', role: 'action' },
+      { en: 'tomorrow!', zh: '在明天！', role: 'time' },
     ],
-    reason: '来自你刚才的聊天 ✨',
+    reason: '布丁小狗送你的吃货小抄 🐾',
     addedAt: Date.now() - 1800 * 1000,
     practiceCount: 0,
     mastered: false,
@@ -116,11 +116,24 @@ export const DEFAULT_STATE = {
   voiceName: '',
   soundEnabled: true,
   beans: 15,
-  levelStars: {}, // { [miniLevelId]: 1|2|3 }
-  checkInDates: [], // ['2026-12-28', ...]
+  levelStars: {},
+  checkInDates: [],
   todayDate: getLocalDateStr(),
   todayLevelsCleared: 0,
   todayChallenges: 0,
+  todayStudySeconds: 0,
+  totalStudySeconds: 0,
+  profile: {
+    name: '我',
+    avatar: '🐶',
+    cheerNote: '今天也要一起打卡呀 ☕',
+  },
+  buddy: null, // Strictly ONE exclusive friend slot!
+  cloudSync: {
+    gistId: '',
+    token: '',
+    seat: 'A',
+  },
   reviewList: DEFAULT_SEED_REVIEW,
   favorites: [],
   aiConfig: {
@@ -151,6 +164,14 @@ export function loadState() {
       ...parsed,
       levelStars: { ...(parsed.levelStars || {}) },
       checkInDates: Array.isArray(parsed.checkInDates) ? parsed.checkInDates : [],
+      profile: {
+        ...DEFAULT_STATE.profile,
+        ...(parsed.profile || {}),
+      },
+      cloudSync: {
+        ...DEFAULT_STATE.cloudSync,
+        ...(parsed.cloudSync || {}),
+      },
       aiConfig: {
         ...DEFAULT_STATE.aiConfig,
         ...(parsed.aiConfig || {}),
@@ -160,6 +181,7 @@ export function loadState() {
       merged.todayDate = today;
       merged.todayLevelsCleared = 0;
       merged.todayChallenges = 0;
+      merged.todayStudySeconds = 0;
     }
     return merged;
   } catch {
